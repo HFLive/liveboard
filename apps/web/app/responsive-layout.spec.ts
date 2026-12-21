@@ -32,6 +32,27 @@ const reviewCss = readFileSync(
 const adminCss = readFileSync("app/app/admin/admin.css", "utf8");
 
 describe("responsive workspace contracts", () => {
+  it("keeps shared data rows contiguous and their hover corners square", () => {
+    expect(redesignCss).toMatch(/\.workspace \.table\s*{\s*border-spacing: 0;/);
+    expect(redesignCss).toMatch(
+      /\.workspace \.table :is\(th, td\)\s*{\s*border-bottom: 1px solid var\(--line\);\s*border-radius: 0;/,
+    );
+    expect(redesignCss).toMatch(
+      /\.workspace \.responsive-table tbody tr\s*{\s*border-bottom: 1px solid var\(--line\);\s*border-radius: 0;/,
+    );
+    expect(redesignCss).not.toMatch(/border-spacing: 0 [1-9]\d*px/);
+    expect(contentCss).not.toMatch(/border-spacing: 0 [1-9]\d*px/);
+  });
+
+  it("uses the same thin focus border for standard fields and search groups", () => {
+    expect(redesignCss).toMatch(
+      /\.table-input:focus\s*{\s*border-color: var\(--text-soft\);\s*background: var\(--fill-subtle\);\s*outline: none;\s*box-shadow: none;/,
+    );
+    expect(redesignCss).toMatch(
+      /\.permission-group-search:focus-within\s*{\s*border-color: var\(--text-soft\);\s*background: var\(--fill-subtle\);\s*box-shadow: none;/,
+    );
+  });
+
   it("uses a top navigation and a single-column profile at mobile widths", () => {
     expect(redesignCss).toContain("grid-template-columns: minmax(0, 1fr);");
     expect(redesignCss).toMatch(
@@ -73,7 +94,7 @@ describe("responsive workspace contracts", () => {
 
   it("keeps management navigation reachable on narrow screens", () => {
     expect(adminCss).toMatch(
-      /@media \(max-width: 820px\)[\s\S]*?\.admin-context-nav\s*{[\s\S]*?display: flex;[\s\S]*?overflow-x: auto/,
+      /@media \(max-width: 820px\)[\s\S]*?\.admin-shell\s*{[\s\S]*?grid-template-columns: 148px minmax\(0, 1fr\)/,
     );
     expect(adminCss).not.toMatch(
       /@media \(max-width: 820px\)[\s\S]*?\.admin-context-nav\s*{\s*display: none/,

@@ -1,9 +1,10 @@
 "use client";
 
-import { Check, Copy, X } from "lucide-react";
+import { Check, Copy, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import {
+  apiResourceUrl,
   createApiToken,
   deactivateApiToken,
   deleteApiToken,
@@ -16,6 +17,8 @@ import {
 } from "@/lib/api";
 import { formatDateTimeWithYear, formatRelativeTime } from "@/lib/labels";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
+import { AdminSectionSwitch } from "@/components/admin/AdminSectionSwitch";
+import { SkeletonRows } from "@/components/system/ProgressiveLoading";
 
 interface CreatedToken extends CreateApiTokenResult {
   name: string;
@@ -25,7 +28,7 @@ interface CreatedToken extends CreateApiTokenResult {
 /** 生成把令牌配置进 Claude Code 的命令（多行，可直接粘贴到终端）。 */
 const mcpAddCommand = (token: string) =>
   `claude mcp add liveboard \\
-  --transport http https://board.hsfz.live/api/mcp \\
+  --transport http ${new URL(apiResourceUrl("/mcp"), window.location.origin).href} \\
   --header "Authorization: Bearer ${token}"`;
 
 export function ApiTokensClient() {
@@ -52,21 +55,45 @@ export function ApiTokensClient() {
     "deactivate" | "restore" | "delete" | null
   >(null);
   const [filterUserId, setFilterUserId] = useState("all");
+  const [query, setQuery] = useState("");
+  const [scope, setScope] = useState<"all" | "active" | "inactive">("all");
+  const [loading, setLoading] = useState(true);
+
+  function isActive(token: ApiTokenSummary) {
+    return (
+      token.revokedAt === null &&
+      (token.expiresAt === null ||
+        new Date(token.expiresAt).getTime() > Date.now())
+    );
+  }
 
   const visibleTokens = useMemo(
     () =>
-      filterUserId === "all"
-        ? tokens
-        : tokens.filter((token) => token.userId === filterUserId),
-    [filterUserId, tokens],
+      tokens.filter(
+        (token) =>
+          (filterUserId === "all" || token.userId === filterUserId) &&
+          (scope === "all" || (scope === "active") === isActive(token)) &&
+          `${token.name} ${token.username} ${token.tokenPrefix}`
+            .toLocaleLowerCase()
+            .includes(query.trim().toLocaleLowerCase()),
+      ),
+    [filterUserId, tokens, query, scope],
   );
 
   useEffect(() => {
-    Promise.all([getMe(), listApiTokens(), listUsers()])
-      .then(([meResult, tokenResult, userResult]) => {
+    void listApiTokens()
+      .then(({ tokens }) => setTokens(tokens))
+      .catch((caught) =>
+        setError(caught instanceof Error ? caught.message : "加载访问令牌失败"),
+      )
+      .finally(() => setLoading(false));
+    void getMe()
+      .then(async (meResult) => {
         const me = meResult.user;
         setIsSuperAdmin(me.systemRole === "super_admin");
-        setTokens(tokenResult.tokens);
+        setUserId(me.id);
+        if (me.systemRole !== "super_admin") return;
+        const userResult = await listUsers();
         const activeUsers = userResult.users
           .filter((user) => user.status === "active")
           .map((user) => ({
@@ -75,12 +102,6 @@ export function ApiTokensClient() {
             displayName: user.displayName,
           }));
         setUsers(activeUsers);
-        if (me.systemRole === "super_admin") {
-          const firstUser = activeUsers[0];
-          if (firstUser) setUserId(firstUser.id);
-        } else {
-          setUserId(me.id);
-        }
       })
       .catch((caught) => {
         setError(caught instanceof Error ? caught.message : "加载访问令牌失败");
@@ -233,7 +254,6 @@ export function ApiTokensClient() {
             创建令牌
           </button>
         }
-        category="系统与服务"
         description="供 MCP 等外部客户端以用户身份调用 API 的个人访问令牌。"
         title="访问令牌"
       />
@@ -247,6 +267,31 @@ export function ApiTokensClient() {
             <h2>已创建的令牌</h2>
             <p>令牌明文只在创建后显示一次，之后只能停用或删除。</p>
           </div>
+        </div>
+        <AdminSectionSwitch
+          label="令牌状态"
+          value={scope}
+          onChange={setScope}
+          options={[
+            {
+              value: "all",
+              label: "全部令牌",
+              count: loading ? undefined : tokens.length,
+            },
+            { value: "active", label: "有效" },
+            { value: "inactive", label: "已失效" },
+          ]}
+        />
+        <div className="admin-list-toolbar token-filter-toolbar">
+          <label className="search-field">
+            <Search aria-hidden="true" />
+            <input
+              aria-label="搜索令牌"
+              placeholder="搜索名称、账号或令牌前缀"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
           {isSuperAdmin ? (
             <label className="token-list-filter">
               <span>按用户筛选</span>
@@ -266,9 +311,13 @@ export function ApiTokensClient() {
           ) : null}
         </div>
 
-        {visibleTokens.length === 0 ? (
+        {loading ? (
+          <SkeletonRows compact count={4} />
+        ) : visibleTokens.length === 0 ? (
           <p className="token-list-empty">
-            还没有令牌。创建后即可在客户端配置中使用。
+            {tokens.length
+              ? "没有匹配的令牌。"
+              : "还没有令牌。创建后即可在客户端配置中使用。"}
           </p>
         ) : (
           <ul className="token-rows">
@@ -298,14 +347,18 @@ export function ApiTokensClient() {
                       <span>
                         过期于 {formatDateTimeWithYear(token.expiresAt)}
                       </span>
-                    ) : null}
+                    ) : (
+                      <span>无到期时间</span>
+                    )}
                   </div>
                   <div className="token-row-actions">
                     {revoked ? (
                       <span className="token-status">已停用</span>
                     ) : expired ? (
                       <span className="token-status">已过期</span>
-                    ) : null}
+                    ) : (
+                      <span className="token-status active">有效</span>
+                    )}
                     {revoked ? (
                       <button
                         className="button secondary"

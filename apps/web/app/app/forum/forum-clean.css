@@ -133,13 +133,17 @@
   max-width: 420px;
   min-height: 36px;
   min-width: 220px;
-  border-color: var(--line);
+  border-color: transparent;
   background: var(--fill-subtle);
 }
 
+.forum-home .forum-search:hover {
+  background: var(--fill-hover);
+}
+
 .forum-home .forum-search:focus-within {
-  border-color: var(--line-strong);
-  background: var(--bg);
+  border-color: var(--text-soft);
+  background: var(--fill-subtle);
 }
 
 .forum-home .forum-sort-control {
@@ -170,9 +174,9 @@
 
 .forum-home .forum-thread-list {
   display: grid;
-  gap: 3px;
+  gap: 0;
   margin: 0;
-  padding-top: 6px;
+  padding-top: 0;
   overflow: hidden;
   border: 0;
   border-radius: 0;
@@ -185,8 +189,8 @@
   align-items: start;
   gap: 12px;
   min-height: 0;
-  margin-inline: 8px;
-  border: 0;
+  margin-inline: 0;
+  border-bottom: 1px solid var(--line);
   background: transparent;
   color: var(--text);
   padding: 11px 16px 12px;
@@ -197,7 +201,7 @@
 }
 
 .forum-home .forum-thread-skeleton {
-  border: 0;
+  border-bottom: 1px solid var(--line);
 }
 
 .forum-home .forum-topic:hover {
@@ -817,8 +821,6 @@
 
 .forum-thread-detail .forum-reply-form .textarea {
   min-height: 104px;
-  border-color: var(--line);
-  background: #fff;
 }
 
 /* 发帖页保留完整工作区，但把阅读和输入动作收进居中的可读栏。 */

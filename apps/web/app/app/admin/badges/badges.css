@@ -12,6 +12,27 @@
 .badge-catalog {
   min-width: 0;
   padding-right: 18px;
+  border-right: 1px solid var(--line);
+}
+.badge-catalog-search {
+  margin-bottom: 8px;
+  width: 100%;
+}
+.badge-detail .admin-section-switch {
+  margin-top: 7px;
+}
+.badge-admin-layout.is-empty {
+  grid-template-columns: minmax(0, 1fr);
+}
+.badge-admin-layout.is-empty .badge-catalog {
+  border: 0;
+  padding: 0;
+}
+.badge-admin-layout.is-empty .badge-catalog .empty-panel {
+  align-items: flex-start;
+  justify-items: start;
+  text-align: left;
+  padding: 18px 0;
 }
 
 .badge-catalog .panel-head,
@@ -88,7 +109,7 @@
 
 .badge-member-toolbar {
   display: grid;
-  grid-template-columns: minmax(180px, 320px) 150px;
+  grid-template-columns: minmax(0, 1fr) minmax(100px, 150px);
   gap: 8px;
   padding: 10px 0;
 }

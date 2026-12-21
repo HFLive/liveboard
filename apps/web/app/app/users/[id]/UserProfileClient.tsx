@@ -10,7 +10,7 @@ import {
   getUserProfile,
   getUserPublicActivity,
 } from "@/lib/api";
-import { APP_ROUTES, forumThread } from "@/lib/routes";
+import { APP_ROUTES, forumThread, privateChat } from "@/lib/routes";
 import { formatRelativeTime } from "@/lib/labels";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { UserBadges } from "@/components/UserBadges";
@@ -77,7 +77,15 @@ export function UserProfileClient({ userId }: { userId: string }) {
                   <Settings aria-hidden="true" className="button-icon" />
                   资料设置
                 </Link>
-              ) : null}
+              ) : (
+                <Link
+                  className="button secondary"
+                  href={privateChat(profile.id)}
+                >
+                  <MessageSquare aria-hidden="true" className="button-icon" />
+                  发起私聊
+                </Link>
+              )}
             </div>
             <p
               className={

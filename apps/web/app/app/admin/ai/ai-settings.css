@@ -1,14 +1,42 @@
 .ai-settings-page {
   min-width: 0;
 }
+.ai-service-overview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.ai-service-overview > div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 2px 12px;
+}
+.ai-service-overview > div:first-child {
+  padding-left: 0;
+}
+.ai-service-overview > div + div {
+  border-left: 1px solid var(--line);
+}
+.ai-service-overview span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.ai-service-overview strong {
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 .ai-settings-page .ai-settings-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 28px;
-  width: min(900px, 100%);
+  width: 100%;
   min-width: 0;
-  margin-inline: auto;
+  margin-inline: 0;
 }
 
 .ai-settings-page .ai-panel {
@@ -21,6 +49,10 @@
 .ai-settings-page .ai-panel + .ai-panel {
   border-top: 1px solid var(--line);
   padding-top: 24px;
+}
+.ai-settings-page .ai-panel[hidden] + .ai-panel {
+  border-top: 0;
+  padding-top: 0;
 }
 
 .ai-settings-page .ai-panel > .panel-head {
@@ -117,7 +149,6 @@
 
 .ai-settings-page .ai-call-limit-control .input {
   width: 82px;
-  background: var(--fill-subtle);
 }
 
 .ai-settings-page .ai-config-list {

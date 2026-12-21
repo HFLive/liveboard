@@ -47,6 +47,19 @@ export default function AppTabs() {
         }}
       />
       <Tabs.Screen
+        name="private-chat/index"
+        options={{
+          title: "私聊",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons
+              color={color}
+              name="chatbubble-ellipses-outline"
+              size={size}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="ai/index"
         options={{
           title: "AI",

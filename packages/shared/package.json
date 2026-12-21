@@ -17,6 +17,10 @@
     "./resource-name": {
       "types": "./dist/resource-name.d.ts",
       "default": "./dist/resource-name.js"
+    },
+    "./private-chat": {
+      "types": "./dist/private-chat.d.ts",
+      "default": "./dist/private-chat.js"
     }
   },
   "scripts": {

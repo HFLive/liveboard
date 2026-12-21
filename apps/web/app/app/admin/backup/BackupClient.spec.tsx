@@ -137,6 +137,9 @@ describe("BackupClient", () => {
 
   it("保存设置调用 updateBackupSettings", async () => {
     render(<BackupClient />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "自动备份设置" }),
+    );
     await waitFor(() => {
       expect(screen.getByText("启用自动备份")).toBeTruthy();
     });

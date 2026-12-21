@@ -8,18 +8,18 @@
   margin: 0;
 }
 
-/* 提交队列：行之间用间距分隔，hover 用全局统一圆角灰底。 */
+/* 提交队列沿用全局连续列表样式。 */
 .review-page .submission-list {
   display: grid;
-  gap: 2px;
+  gap: 0;
   max-height: calc(100vh - 260px);
   overflow-y: auto;
   padding-inline: 10px;
 }
 
 .review-page .submission-row {
-  border: 0;
-  border-radius: 10px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
   background: transparent;
   padding: 10px 12px;
   cursor: pointer;

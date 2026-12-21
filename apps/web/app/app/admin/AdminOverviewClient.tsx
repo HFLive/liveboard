@@ -1,42 +1,57 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { useEffect, useState } from "react";
-import type { SystemRole } from "@liveboard/shared";
+import { ChevronRight, Search, X } from "lucide-react";
+import { useState } from "react";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
-import {
-  adminNavGroups,
-  adminOverviewItem,
-} from "@/components/admin/adminNavigation";
-import { getMe } from "@/lib/api";
+import { useAdminAccess } from "@/components/admin/AdminAccessProvider";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 
 export function AdminOverviewClient() {
-  const [role, setRole] = useState<SystemRole | null>(null);
+  const { groups } = useAdminAccess();
+  const [query, setQuery] = useState("");
   useDocumentTitle("管理中心");
-
-  useEffect(() => {
-    getMe()
-      .then((result) => setRole(result.user.systemRole))
-      .catch(() => setRole(null));
-  }, []);
+  const term = query.trim().toLowerCase();
+  const visibleGroups = groups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) =>
+        `${group.label} ${item.label} ${item.description}`
+          .toLowerCase()
+          .includes(term),
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
 
   return (
     <div className="workspace admin-workspace admin-page admin-page--standard admin-overview-page">
       <AdminPageHeader
-        category="管理中心"
-        description="管理成员、内容和系统服务。"
+        description="选择管理工具，处理人员、资源和站点设置。"
         title="管理总览"
+        actions={
+          <label className="admin-tool-search">
+            <Search aria-hidden="true" />
+            <input
+              aria-label="搜索管理工具"
+              placeholder="搜索管理工具"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            {query ? (
+              <button
+                type="button"
+                aria-label="清空搜索"
+                onClick={() => setQuery("")}
+              >
+                <X aria-hidden="true" />
+              </button>
+            ) : null}
+          </label>
+        }
       />
 
       <div className="admin-overview-groups">
-        {adminNavGroups.map((group) => {
-          const visibleItems = group.items.filter(
-            (item) => !("superAdminOnly" in item) || role === "super_admin",
-          );
-          if (visibleItems.length === 0) return null;
-
+        {visibleGroups.map((group) => {
           return (
             <section className="admin-overview-group" key={group.label}>
               <div className="admin-overview-group-head">
@@ -44,7 +59,7 @@ export function AdminOverviewClient() {
                 <p>{group.description}</p>
               </div>
               <div className="admin-overview-links">
-                {visibleItems.map((item) => {
+                {group.items.map((item) => {
                   const Icon = item.icon;
                   return (
                     <Link href={item.href} key={item.href}>
@@ -53,7 +68,7 @@ export function AdminOverviewClient() {
                         <strong>{item.label}</strong>
                         <small>{item.description}</small>
                       </span>
-                      <ArrowRight aria-hidden="true" />
+                      <ChevronRight aria-hidden="true" />
                     </Link>
                   );
                 })}
@@ -62,8 +77,18 @@ export function AdminOverviewClient() {
           );
         })}
       </div>
-
-      <span className="sr-only">{adminOverviewItem.description}</span>
+      {term && visibleGroups.length === 0 ? (
+        <div className="admin-access-message" role="status">
+          没有匹配的管理工具
+          <button
+            className="button secondary"
+            type="button"
+            onClick={() => setQuery("")}
+          >
+            清空搜索
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -21,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import {
+  apiResourceUrl,
   bulkUpdateUserStatus,
   createUserTag,
   createUser,
@@ -47,6 +48,7 @@ import {
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { AutoTextarea } from "@/components/AutoTextarea";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { AdminSectionSwitch } from "@/components/admin/AdminSectionSwitch";
 import {
   FeedbackNotice,
   useFeedbackNotice,
@@ -235,7 +237,7 @@ export function UserManagementClient() {
   );
   const [batchUpdating, setBatchUpdating] = useState(false);
   const [loadingUsers, setLoadingUsers] = useState(true);
-  const [authMode, setAuthMode] = useState<AuthMode>("local");
+  const [authMode, setAuthMode] = useState<AuthMode | null>(null);
   const [authProfileUrl, setAuthProfileUrl] = useState("");
   const [editingIdentity, setEditingIdentity] =
     useState<AdminHfliveIdentityDetail | null>(null);
@@ -244,7 +246,7 @@ export function UserManagementClient() {
   const parsedImport = useMemo(() => parseUserImportCsv(csvText), [csvText]);
   const editingUser = users.find((user) => user.id === editingUserId) ?? null;
   const actorIsSuperAdmin = actor?.systemRole === "super_admin";
-  const hfliveEnabled = authMode !== "local";
+  const hfliveEnabled = authMode !== null && authMode !== "local";
   const ssoOnly = authMode === "hflive_oidc";
   const needsIdentityAttention = (user: AdminUserSummary) =>
     user.hflive?.linked &&
@@ -265,7 +267,9 @@ export function UserManagementClient() {
           user.tags?.some((tag) => tag.id === tagFilter)) &&
         (!normalizedQuery ||
           user.displayName.toLowerCase().includes(normalizedQuery) ||
-          user.username.toLowerCase().includes(normalizedQuery)),
+          user.username.toLowerCase().includes(normalizedQuery) ||
+          user.realName?.toLowerCase().includes(normalizedQuery) ||
+          user.identityLabel?.toLowerCase().includes(normalizedQuery)),
     );
   }, [
     query,
@@ -277,21 +281,65 @@ export function UserManagementClient() {
     authMode,
   ]);
 
+  const selectableUsers = useMemo(
+    () =>
+      filteredUsers.filter(
+        (user) =>
+          actor &&
+          user.id !== actor.id &&
+          (actorIsSuperAdmin || user.systemRole === "member"),
+      ),
+    [actor, actorIsSuperAdmin, filteredUsers],
+  );
+  const selectedCount = selectableUsers.filter((user) =>
+    selectedUserIds.has(user.id),
+  ).length;
+  const allSelected =
+    selectableUsers.length > 0 && selectedCount === selectableUsers.length;
+  const hasFilters =
+    Boolean(query.trim()) ||
+    roleFilter !== "all" ||
+    statusFilter !== "all" ||
+    identityFilter !== "all" ||
+    tagFilter !== "all";
+
+  useEffect(() => {
+    const visible = new Set(selectableUsers.map((user) => user.id));
+    setSelectedUserIds((current) => {
+      const next = new Set([...current].filter((id) => visible.has(id)));
+      return current.size === next.size ? current : next;
+    });
+  }, [selectableUsers]);
+
+  function resetFilters() {
+    setQuery("");
+    setRoleFilter("all");
+    setStatusFilter("all");
+    setIdentityFilter("all");
+    setTagFilter("all");
+  }
+
+  async function loadUserList() {
+    const result = await listUsers();
+    setUsers(result.users);
+  }
+
+  async function loadTagList() {
+    const result = await listUserTags();
+    setTags(result.tags);
+  }
+
   async function loadUsers() {
-    const [userResult, tagResult] = await Promise.all([
-      listUsers(),
-      listUserTags(),
-    ]);
-    setUsers(userResult.users);
-    setTags(tagResult.tags);
+    await Promise.all([loadUserList(), loadTagList()]);
   }
 
   useEffect(() => {
-    loadUsers()
+    loadUserList()
       .catch((caught) => {
         setError(caught instanceof Error ? caught.message : "加载成员失败");
       })
       .finally(() => setLoadingUsers(false));
+    void loadTagList().catch(() => setError("加载标签失败，请稍后重试"));
     getMe()
       .then((result) => setActor(result.user))
       .catch(() => setActor(null));
@@ -300,7 +348,7 @@ export function UserManagementClient() {
         setAuthMode(result.mode);
         setAuthProfileUrl(result.profileUrl);
       })
-      .catch(() => setAuthMode("local"));
+      .catch(() => setError("加载登录方式失败，请稍后重试"));
   }, []);
 
   async function onCreateUser(event: FormEvent<HTMLFormElement>) {
@@ -522,12 +570,15 @@ export function UserManagementClient() {
     });
   }
 
+  function toggleAllVisible() {
+    setSelectedUserIds(
+      allSelected ? new Set() : new Set(selectableUsers.map((user) => user.id)),
+    );
+  }
+
   async function batchSetStatus(status: UserSummary["status"]) {
-    const targets = users.filter(
-      (user) =>
-        selectedUserIds.has(user.id) &&
-        user.id !== actor?.id &&
-        (actorIsSuperAdmin || user.systemRole === "member"),
+    const targets = selectableUsers.filter((user) =>
+      selectedUserIds.has(user.id),
     );
     if (!targets.length) {
       setError("所选成员中没有可批量修改的账号");
@@ -537,20 +588,37 @@ export function UserManagementClient() {
     setBatchUpdating(true);
     setError(null);
     setMessage(null);
+    let updated = 0;
+    let skipped = 0;
+    let processed = 0;
     try {
-      const { result } = await bulkUpdateUserStatus(
-        targets.map((user) => user.id),
-        status,
-      );
+      for (let start = 0; start < targets.length; start += 200) {
+        const batch = targets.slice(start, start + 200);
+        const { result } = await bulkUpdateUserStatus(
+          batch.map((user) => user.id),
+          status,
+        );
+        updated += result.updated;
+        skipped += result.skipped;
+        processed += batch.length;
+      }
       setMessage(
-        `已${status === "active" ? "启用" : "停用"} ${result.updated} 位成员${
-          result.skipped > 0 ? `，跳过 ${result.skipped} 位` : ""
+        `已${status === "active" ? "启用" : "停用"} ${updated} 位成员${
+          skipped > 0 ? `，跳过 ${skipped} 位` : ""
         }`,
       );
       setSelectedUserIds(new Set());
       await loadUsers();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "批量更新成员失败");
+      if (processed > 0) {
+        setSelectedUserIds(
+          new Set(targets.slice(processed).map((user) => user.id)),
+        );
+        await loadUsers().catch(() => undefined);
+      }
+      setError(
+        `${processed > 0 ? `已更新 ${updated} 位成员，后续操作失败。` : ""}${caught instanceof Error ? caught.message : "批量更新成员失败"}`,
+      );
     } finally {
       setBatchUpdating(false);
     }
@@ -559,9 +627,40 @@ export function UserManagementClient() {
   return (
     <div className="workspace admin-workspace admin-page admin-page--wide admin-users-page">
       <AdminPageHeader
-        category="人员与权限"
-        description="管理账号、角色和标签。"
+        description="管理成员账号、角色、状态和标签。"
         title="成员管理"
+        actions={
+          <>
+            <button
+              className="button secondary"
+              onClick={() => setShowTagModal(true)}
+              type="button"
+            >
+              <Tags aria-hidden="true" className="button-icon" />
+              标签管理
+            </button>
+            {authMode !== null && !ssoOnly ? (
+              <>
+                <button
+                  className="button secondary"
+                  onClick={() => setShowImportModal(true)}
+                  type="button"
+                >
+                  <FileUp aria-hidden="true" className="button-icon" />
+                  批量导入
+                </button>
+                <button
+                  className="button"
+                  onClick={() => setShowCreateUserModal(true)}
+                  type="button"
+                >
+                  <Plus aria-hidden="true" className="button-icon" />
+                  创建成员
+                </button>
+              </>
+            ) : null}
+          </>
+        }
       />
 
       <FeedbackNotice notice={errorNotice} tone="error" />
@@ -569,60 +668,39 @@ export function UserManagementClient() {
 
       <section className="workbench admin-users-layout">
         <div className="workbench-main">
-          <div className="panel-head">
-            <div>
-              <h2 className="admin-list-heading">
-                成员列表
-                <span className="admin-list-count">
-                  {filteredUsers.length === users.length ? (
-                    loadingUsers ? (
-                      <InlineLoading label="正在加载" />
-                    ) : (
-                      `${users.length} 人`
-                    )
-                  ) : (
-                    `${filteredUsers.length} / ${users.length} 人`
-                  )}
-                </span>
-              </h2>
-            </div>
-            <div className="button-row">
-              <button
-                className="button secondary"
-                onClick={() => setShowTagModal(true)}
-                type="button"
-              >
-                <Tags aria-hidden="true" className="button-icon" />
-                标签管理
-              </button>
-              {!ssoOnly ? (
-                <>
-                  <button
-                    className="button secondary"
-                    onClick={() => setShowImportModal(true)}
-                    type="button"
-                  >
-                    <FileUp aria-hidden="true" className="button-icon" />
-                    批量导入
-                  </button>
-                  <button
-                    className="button"
-                    onClick={() => setShowCreateUserModal(true)}
-                    type="button"
-                  >
-                    <Plus aria-hidden="true" className="button-icon" />
-                    创建成员
-                  </button>
-                </>
-              ) : null}
-            </div>
-          </div>
+          <AdminSectionSwitch
+            label="成员状态"
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={[
+              {
+                value: "all",
+                label: "全部成员",
+                count: loadingUsers ? undefined : users.length,
+              },
+              {
+                value: "active",
+                label: "正常",
+                count: loadingUsers
+                  ? undefined
+                  : users.filter((user) => user.status === "active").length,
+              },
+              {
+                value: "disabled",
+                label: "已停用",
+                count: loadingUsers
+                  ? undefined
+                  : users.filter((user) => user.status === "disabled").length,
+              },
+            ]}
+          />
           <div className="admin-user-filters">
             <label className="search-field">
               <Search aria-hidden="true" />
               <input
+                aria-label="搜索成员"
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="搜索姓名或账号"
+                placeholder="搜索姓名、账号或身份"
                 value={query}
               />
             </label>
@@ -652,20 +730,6 @@ export function UserManagementClient() {
               <option value="admin">管理员</option>
               <option value="member">成员</option>
             </select>
-            <select
-              aria-label="按状态筛选"
-              className="select compact-select"
-              onChange={(event) =>
-                setStatusFilter(
-                  event.target.value as "all" | UserSummary["status"],
-                )
-              }
-              value={statusFilter}
-            >
-              <option value="all">全部状态</option>
-              <option value="active">正常</option>
-              <option value="disabled">已停用</option>
-            </select>
             {hfliveEnabled ? (
               <select
                 aria-label="按统一身份筛选"
@@ -684,10 +748,26 @@ export function UserManagementClient() {
                 <option value="attention">需处理</option>
               </select>
             ) : null}
+            {hasFilters ? (
+              <button
+                type="button"
+                className="button secondary"
+                onClick={resetFilters}
+              >
+                重置筛选
+              </button>
+            ) : null}
           </div>
-          {selectedUserIds.size > 0 ? (
+          <div className="admin-user-list-summary" aria-live="polite">
+            {loadingUsers ? (
+              <InlineLoading label="正在加载成员" />
+            ) : (
+              `${filteredUsers.length === users.length ? users.length : `${filteredUsers.length} / ${users.length}`} 位成员`
+            )}
+          </div>
+          {selectedCount > 0 ? (
             <div className="admin-user-batch-bar">
-              <span>已选择 {selectedUserIds.size} 位成员</span>
+              <span>已选择 {selectedCount} 位成员</span>
               <button
                 className="button secondary"
                 disabled={batchUpdating}
@@ -717,9 +797,21 @@ export function UserManagementClient() {
             <table className="table responsive-table">
               <thead>
                 <tr>
-                  <th aria-label="选择成员" />
-                  <th>显示名</th>
-                  <th>登录账号</th>
+                  <th className="admin-member-check">
+                    <input
+                      type="checkbox"
+                      aria-label="选择当前筛选结果中的可管理成员"
+                      checked={allSelected}
+                      disabled={selectableUsers.length === 0 || batchUpdating}
+                      ref={(node) => {
+                        if (node)
+                          node.indeterminate =
+                            selectedCount > 0 && !allSelected;
+                      }}
+                      onChange={toggleAllVisible}
+                    />
+                  </th>
+                  <th>成员</th>
                   <th>标签</th>
                   <th>角色</th>
                   <th>状态</th>
@@ -731,30 +823,50 @@ export function UserManagementClient() {
               <tbody>
                 {loadingUsers ? (
                   <TableSkeletonRows
-                    colSpan={hfliveEnabled ? 9 : 8}
+                    colSpan={hfliveEnabled ? 8 : 7}
                     count={6}
                   />
                 ) : null}
                 {filteredUsers.map((user) => (
                   <tr key={user.id}>
-                    <td data-label="选择">
+                    <td data-label="选择" className="admin-member-check">
                       <input
                         aria-label={`选择 ${user.displayName}`}
                         checked={selectedUserIds.has(user.id)}
-                        disabled={user.id === actor?.id}
+                        disabled={
+                          !actor ||
+                          user.id === actor.id ||
+                          (!actorIsSuperAdmin &&
+                            user.systemRole !== "member") ||
+                          batchUpdating
+                        }
                         onChange={() => toggleSelectedUser(user.id)}
                         type="checkbox"
                       />
                     </td>
-                    <td data-label="显示名">
-                      <UserProfileLink
-                        className="user-profile-link"
-                        compactBadges
-                        user={user}
-                      />
-                    </td>
-                    <td data-label="登录账号">
-                      <span className="account-code">{user.username}</span>
+                    <td data-label="成员">
+                      <div className="admin-member-cell">
+                        <span
+                          className="admin-member-avatar"
+                          aria-hidden="true"
+                        >
+                          {user.avatarUrl ? (
+                            <img src={apiResourceUrl(user.avatarUrl)} alt="" />
+                          ) : (
+                            user.displayName.trim().slice(0, 1).toUpperCase()
+                          )}
+                        </span>
+                        <div className="admin-member-identity">
+                          <UserProfileLink
+                            className="user-profile-link"
+                            compactBadges
+                            user={user}
+                          />
+                          <span className="admin-member-username">
+                            @{user.username}
+                          </span>
+                        </div>
+                      </div>
                     </td>
                     <td data-label="标签">
                       <div className="user-tag-list">
@@ -807,7 +919,7 @@ export function UserManagementClient() {
                 ))}
                 {!loadingUsers && filteredUsers.length === 0 ? (
                   <tr>
-                    <td className="empty-cell" colSpan={hfliveEnabled ? 9 : 8}>
+                    <td className="empty-cell" colSpan={hfliveEnabled ? 8 : 7}>
                       {users.length ? "没有匹配的成员" : "暂无成员"}
                     </td>
                   </tr>

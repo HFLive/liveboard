@@ -134,6 +134,7 @@ describe("SystemSettingsClient HTTPS settings", () => {
 
   it("offers optional light and dark website icon variants", async () => {
     render(<SystemSettingsClient />);
+    fireEvent.click(screen.getByRole("button", { name: "网站图标" }));
 
     expect(await screen.findByText("默认图标")).toBeInTheDocument();
     expect(screen.getByText("浅色界面")).toBeInTheDocument();
@@ -146,6 +147,7 @@ describe("SystemSettingsClient HTTPS settings", () => {
 
   it("enables provider-neutral HTTPS from the system settings form", async () => {
     render(<SystemSettingsClient />);
+    fireEvent.click(screen.getByRole("button", { name: "HTTPS 与访问地址" }));
 
     const domain = await screen.findByLabelText("网站域名或公网 IPv4");
     fireEvent.change(domain, { target: { value: "board.example.com" } });
@@ -192,6 +194,7 @@ describe("SystemSettingsClient HTTPS settings", () => {
       },
     });
     render(<SystemSettingsClient />);
+    fireEvent.click(screen.getByRole("button", { name: "HTTPS 与访问地址" }));
 
     const domain = await screen.findByLabelText("网站域名或公网 IPv4");
     fireEvent.change(domain, { target: { value: "8.166.143.156" } });
@@ -205,7 +208,7 @@ describe("SystemSettingsClient HTTPS settings", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "打开 HTTPS 管理页面" }),
-    ).toHaveAttribute("href", "https://8.166.143.156/app/admin/settings");
+    ).toHaveAttribute("href", "https://8.166.143.156/app/admin/settings#https");
   });
 
   it("toggles renewal and disables HTTPS to the selected HTTP host", async () => {
@@ -226,6 +229,7 @@ describe("SystemSettingsClient HTTPS settings", () => {
       },
     });
     render(<SystemSettingsClient />);
+    fireEvent.click(screen.getByRole("button", { name: "HTTPS 与访问地址" }));
 
     const renewal = await screen.findByRole("checkbox", {
       name: "自动续期",
@@ -276,6 +280,7 @@ describe("SystemSettingsClient HTTPS settings", () => {
       },
     });
     render(<SystemSettingsClient />);
+    fireEvent.click(screen.getByRole("button", { name: "HTTPS 与访问地址" }));
 
     await screen.findByText("HTTP 访问设置");
     fireEvent.change(screen.getByLabelText("其他允许地址"), {

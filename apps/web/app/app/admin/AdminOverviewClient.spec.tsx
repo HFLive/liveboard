@@ -1,7 +1,8 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getMe } from "@/lib/api";
 import { AdminOverviewClient } from "./AdminOverviewClient";
+import { AdminAccessProvider } from "@/components/admin/AdminAccessProvider";
 
 vi.mock("@/lib/api", () => ({
   getMe: vi.fn(),
@@ -34,12 +35,16 @@ describe("AdminOverviewClient", () => {
       user: { ...user, systemRole: "super_admin" },
     });
 
-    render(<AdminOverviewClient />);
+    render(
+      <AdminAccessProvider>
+        <AdminOverviewClient />
+      </AdminAccessProvider>,
+    );
 
     expect(
       screen.getByRole("heading", { level: 1, name: "管理总览" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("人员与权限")).toBeInTheDocument();
+    expect(await screen.findByText("人员与权限")).toBeInTheDocument();
     await waitFor(() =>
       expect(screen.getByText("内容与资源")).toBeInTheDocument(),
     );
@@ -51,10 +56,16 @@ describe("AdminOverviewClient", () => {
       user: { ...user, systemRole: "admin" },
     });
 
-    render(<AdminOverviewClient />);
+    render(
+      <AdminAccessProvider>
+        <AdminOverviewClient />
+      </AdminAccessProvider>,
+    );
 
     await waitFor(() => expect(getMe).toHaveBeenCalledTimes(1));
-    expect(screen.getByRole("link", { name: /成员管理/ })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("link", { name: /成员管理/ }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /徽章管理/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /访问令牌/ })).toBeInTheDocument();
     expect(
@@ -66,5 +77,26 @@ describe("AdminOverviewClient", () => {
     expect(
       screen.queryByRole("link", { name: /系统设置/ }),
     ).not.toBeInTheDocument();
+  });
+
+  it("searches management tool names and descriptions", async () => {
+    vi.mocked(getMe).mockResolvedValue({
+      user: { ...user, systemRole: "super_admin" },
+    });
+    render(
+      <AdminAccessProvider>
+        <AdminOverviewClient />
+      </AdminAccessProvider>,
+    );
+    await screen.findByRole("link", { name: /成员管理/ });
+    fireEvent.change(screen.getByRole("textbox", { name: "搜索管理工具" }), {
+      target: { value: "HTTPS" },
+    });
+    expect(screen.getByRole("link", { name: /系统设置/ })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /成员管理/ }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "清空搜索" }));
+    expect(screen.getByRole("link", { name: /成员管理/ })).toBeInTheDocument();
   });
 });

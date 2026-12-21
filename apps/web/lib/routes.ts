@@ -17,6 +17,7 @@ export const APP_ROUTES = {
   forum: staticRoute("/app/forum"),
   forumNew: staticRoute("/app/forum/new"),
   notifications: staticRoute("/app/messages"),
+  privateChat: staticRoute("/app/private-chat"),
   admin: staticRoute("/app/admin"),
   adminUsers: staticRoute("/app/admin/users"),
   adminBadges: staticRoute("/app/admin/badges"),
@@ -95,6 +96,10 @@ export function userProfile(userId: string): Route {
   return `/app/users/${routeSegment(userId)}` as Route;
 }
 
+export function privateChat(peerId: string): Route {
+  return `/app/private-chat/${routeSegment(peerId)}` as Route;
+}
+
 /** 用于客户端导航开始时即时更新标签标题；详情数据加载后可再覆盖。 */
 export function appRouteTitle(pathname: string) {
   const exactTitles = new Map<string, string>([
@@ -108,6 +113,7 @@ export function appRouteTitle(pathname: string) {
     [APP_ROUTES.forum, "论坛"],
     [APP_ROUTES.forumNew, "发内容"],
     [APP_ROUTES.notifications, "消息"],
+    [APP_ROUTES.privateChat, "私聊"],
     [APP_ROUTES.admin, "管理中心"],
     [APP_ROUTES.adminUsers, "成员管理"],
     [APP_ROUTES.adminBadges, "徽章管理"],
@@ -136,5 +142,6 @@ export function appRouteTitle(pathname: string) {
   if (/^\/app\/exercises\/[^/]+$/.test(pathname)) return "练习";
   if (/^\/app\/forum\/[^/]+$/.test(pathname)) return "帖子";
   if (/^\/app\/users\/[^/]+$/.test(pathname)) return "个人主页";
+  if (/^\/app\/private-chat\/[^/]+$/.test(pathname)) return "私聊";
   return pathname === APP_ROUTES.root ? "LiveBoard" : null;
 }

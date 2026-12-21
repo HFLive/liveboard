@@ -27,10 +27,12 @@ import {
   uploadSystemFavicon,
 } from "@/lib/api";
 import { formatDateTime, setAppTimeZone } from "@/lib/labels";
+import { APP_ROUTES } from "@/lib/routes";
 import { waitForWebReady } from "@/lib/waitForWebReady";
 import { setAppIconSettings } from "@/components/app-shell/AppSettingsProvider";
 import { compressImageFile } from "@/components/image-compress";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { AdminSectionSwitch } from "@/components/admin/AdminSectionSwitch";
 import { SkeletonRows } from "@/components/system/ProgressiveLoading";
 
 const fallbackTimeZones = [
@@ -166,6 +168,9 @@ function compressFavicon(file: File) {
 }
 
 export function SystemSettingsClient() {
+  const [activeSection, setActiveSection] = useState<
+    "timezone" | "https" | "favicon"
+  >("timezone");
   const [settings, setSettings] = useState<SystemSettings | null>(null);
   const [timeZone, setTimeZone] = useState("Asia/Shanghai");
   const [preview, setPreview] = useState("");
@@ -193,6 +198,10 @@ export function SystemSettingsClient() {
     () => getAvailableTimeZones(timeZone),
     [timeZone],
   );
+
+  useEffect(() => {
+    if (window.location.hash === "#https") setActiveSection("https");
+  }, []);
 
   useEffect(() => {
     getSystemSettings()
@@ -350,7 +359,7 @@ export function SystemSettingsClient() {
         throw new Error("HTTPS 已启用，但服务器没有返回网站域名");
       }
       const enabledDomain = result.https.domain;
-      const target = `https://${enabledDomain}/app/admin/settings`;
+      const target = `https://${enabledDomain}${APP_ROUTES.adminSettings}#https`;
       setMessage("HTTPS 已启用，正在等待 Web 服务恢复后切换到安全地址");
       const ready = await waitForWebReady(new URL(target).origin);
       if (!ready) {
@@ -391,7 +400,9 @@ export function SystemSettingsClient() {
       setHttpsStatus(result.https);
       setMessage("HTTPS 已停用，正在重新载入服务并切换到 HTTP");
       window.setTimeout(() => {
-        window.location.replace(`http://${fallbackHost}/app/admin/settings`);
+        window.location.replace(
+          `http://${fallbackHost}${APP_ROUTES.adminSettings}#https`,
+        );
       }, 12_000);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "停用 HTTPS 失败");
@@ -445,7 +456,7 @@ export function SystemSettingsClient() {
         return;
       }
 
-      const target = `http://${savedPrimary}/app/admin/settings`;
+      const target = `http://${savedPrimary}${APP_ROUTES.adminSettings}#https`;
       setMessage("HTTP 访问设置已保存，正在等待服务重新载入");
       const ready = await waitForWebReady(new URL(target).origin);
       if (!ready) {
@@ -494,7 +505,6 @@ export function SystemSettingsClient() {
   return (
     <div className="workspace admin-workspace admin-page admin-page--focused system-settings-page">
       <AdminPageHeader
-        category="系统与服务"
         description="设置时区、HTTPS 和网站图标。"
         title="系统设置"
       />
@@ -507,15 +517,26 @@ export function SystemSettingsClient() {
         </p>
       ) : null}
 
+      <AdminSectionSwitch
+        label="系统设置项目"
+        value={activeSection}
+        onChange={setActiveSection}
+        options={[
+          { value: "timezone", label: "网站时区" },
+          { value: "https", label: "HTTPS 与访问地址" },
+          { value: "favicon", label: "网站图标" },
+        ]}
+      />
       <section className="workbench system-settings-layout">
         <div className="workbench-main system-settings-sections">
-          {loadingSettings ? (
+          {loadingSettings && activeSection !== "https" ? (
             <SkeletonRows count={7} />
           ) : (
             <>
               <form
                 className="form system-setting-section timezone-setting-section"
                 onSubmit={onSubmit}
+                hidden={activeSection !== "timezone"}
               >
                 <div className="panel-head">
                   <div>
@@ -583,6 +604,7 @@ export function SystemSettingsClient() {
               <section
                 aria-labelledby="https-setting-title"
                 className="system-setting-section https-setting-section"
+                hidden={activeSection !== "https"}
               >
                 <div className="panel-head">
                   <div>
@@ -831,6 +853,7 @@ export function SystemSettingsClient() {
               <section
                 aria-labelledby="favicon-setting-title"
                 className="system-setting-section favicon-setting-section"
+                hidden={activeSection !== "favicon"}
               >
                 <div className="panel-head">
                   <div>

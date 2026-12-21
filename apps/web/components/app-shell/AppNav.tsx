@@ -9,6 +9,7 @@ import {
   ChevronDown,
   Files,
   MessageSquare,
+  MessagesSquare,
   Presentation,
   UserCircle,
   Users,
@@ -37,6 +38,7 @@ const navItems = [
   { href: APP_ROUTES.classrooms, label: "课堂", Icon: Presentation },
   { href: APP_ROUTES.content, label: "文档", Icon: Files },
   { href: APP_ROUTES.forum, label: "论坛", Icon: MessageSquare },
+  { href: APP_ROUTES.privateChat, label: "私聊", Icon: MessagesSquare },
   { href: APP_ROUTES.admin, label: "管理", Icon: Users },
 ] as const;
 
@@ -460,7 +462,7 @@ export function AppNav() {
             ) : (
               <div className="rail-activity-empty">
                 <strong>没有未读消息</strong>
-                <span>课堂、练习、反馈和论坛动态会显示在这里。</span>
+                <span>课堂、练习、反馈、论坛和私聊动态会显示在这里。</span>
               </div>
             )}
           </div>

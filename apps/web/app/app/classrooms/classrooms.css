@@ -36,7 +36,7 @@
 .classroom-member-list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0;
   min-width: 0;
 }
 
@@ -264,7 +264,7 @@
   gap: 2px;
 }
 
-/* —— 资源行（课件 / 练习 / 文件）：整行可点，圆角内缩 hover —— */
+/* 资源行（课件 / 练习 / 文件）与成员行使用连续分隔线。 */
 
 .classroom-resource-row {
   position: relative;
@@ -272,13 +272,18 @@
   align-items: center;
   gap: 12px;
   min-width: 0;
-  border-radius: 10px;
+  border-bottom: 1px solid var(--line);
   padding: 10px;
   transition: background-color 140ms ease;
 }
 
 .classroom-resource-row:hover {
   background: var(--fill-hover);
+}
+
+.classroom-resource-row:last-child,
+.classroom-member-row:last-child {
+  border-bottom: 0;
 }
 
 .classroom-resource-main {
@@ -425,7 +430,7 @@
   align-items: center;
   gap: 12px;
   min-width: 0;
-  border-radius: 10px;
+  border-bottom: 1px solid var(--line);
   padding: 10px;
   transition: background-color 140ms ease;
 }

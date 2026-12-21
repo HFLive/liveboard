@@ -131,6 +131,43 @@ export interface UserProfile extends UserSummary {
   openContentInCurrentTab: boolean;
 }
 
+export type PrivateChatPeer = Pick<
+  UserSummary,
+  | "id"
+  | "username"
+  | "displayName"
+  | "identityLabel"
+  | "realName"
+  | "avatarUrl"
+  | "status"
+>;
+
+export interface PrivateMessageSummary {
+  id: string;
+  sequence: number;
+  senderId: string;
+  content: string;
+  createdAt: string;
+  readAt: string | null;
+}
+
+export interface PrivateConversationSummary {
+  peer: PrivateChatPeer;
+  latestMessage: PrivateMessageSummary;
+  unreadCount: number;
+}
+
+export interface PrivateConversationList {
+  conversations: PrivateConversationSummary[];
+  nextCursor: string | null;
+}
+
+export interface PrivateMessagePage {
+  peer: PrivateChatPeer;
+  messages: PrivateMessageSummary[];
+  hasOlder: boolean;
+}
+
 export type AuthMode = "local" | "hybrid" | "hflive_oidc";
 
 export interface AuthCapabilities {

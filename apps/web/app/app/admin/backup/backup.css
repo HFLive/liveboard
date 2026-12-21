@@ -6,8 +6,9 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  width: min(840px, 100%);
-  margin-inline: auto;
+  width: 100%;
+  margin-inline: 0;
+  gap: 15px;
 }
 
 .backup-page .backup-sections {
@@ -29,6 +30,10 @@
 .backup-page .backup-section + .backup-section {
   border-top: 1px solid var(--line-strong);
   padding-top: 20px;
+}
+.backup-page .backup-section[hidden] + .backup-section {
+  border: 0;
+  padding-top: 0;
 }
 
 .backup-page .backup-section .panel-head {
@@ -62,8 +67,8 @@
   grid-template-columns: 26px minmax(0, 1fr);
   align-items: start;
   gap: 10px;
-  width: min(840px, 100%);
-  margin: 0 auto 22px;
+  width: 100%;
+  margin: 0 0 16px;
   border-top: 1px solid var(--line-strong);
   border-bottom: 1px solid var(--line-strong);
   padding: 16px 0;
@@ -82,8 +87,8 @@
 }
 
 .backup-platform-hint {
-  width: min(840px, 100%);
-  margin: 0 auto 22px;
+  width: 100%;
+  margin: 0 0 16px;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.6;
@@ -244,7 +249,8 @@
 
 .backup-job-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   gap: 8px;
   min-width: 0;
   border-top: 1px solid var(--line);
@@ -257,9 +263,13 @@
 
 .backup-job-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   min-width: 0;
+}
+.backup-job-row > :not(.backup-job-head):not(.backup-job-actions) {
+  grid-column: 1 / -1;
 }
 
 .backup-kind {
@@ -368,6 +378,18 @@
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+  grid-column: 2;
+  grid-row: 1;
+  flex-wrap: wrap;
+}
+@media (max-width: 1060px) {
+  .backup-job-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .backup-job-actions {
+    grid-column: auto;
+    grid-row: auto;
+  }
 }
 
 /* 回滚确认弹窗：全站 modal 结构（宽度由 workspace 统一 430px），仅补描述与确认语样式。 */

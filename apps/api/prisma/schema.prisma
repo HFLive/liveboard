@@ -210,6 +210,10 @@ model User {
   classroomAnnouncements  ClassroomAnnouncement[]
   actedNotifications      Notification[]          @relation("NotificationActor")
   notificationRecipients  NotificationRecipient[]
+  privateConversationsOne PrivateConversation[]   @relation("PrivateParticipantOne")
+  privateConversationsTwo PrivateConversation[]   @relation("PrivateParticipantTwo")
+  sentPrivateMessages     PrivateMessage[]        @relation("PrivateMessageSender")
+  receivedPrivateMessages PrivateMessage[]        @relation("PrivateMessageRecipient")
   forumPostVotes          ForumPostVote[]
   migrationJobs           MigrationJob[]
   backupJobs              BackupJob[]
@@ -339,6 +343,42 @@ model NotificationRecipient {
 
   @@id([notificationId, userId])
   @@index([userId, archivedAt, readAt, createdAt])
+}
+
+model PrivateConversation {
+  id               String   @id @default(cuid())
+  participantOneId String
+  participantTwoId String
+  lastSequence     Int      @default(0)
+  updatedAt        DateTime @updatedAt
+
+  participantOne User             @relation("PrivateParticipantOne", fields: [participantOneId], references: [id], onDelete: Cascade)
+  participantTwo User             @relation("PrivateParticipantTwo", fields: [participantTwoId], references: [id], onDelete: Cascade)
+  messages       PrivateMessage[]
+
+  @@unique([participantOneId, participantTwoId])
+  @@index([participantOneId, updatedAt])
+  @@index([participantTwoId, updatedAt])
+}
+
+model PrivateMessage {
+  id             String    @id @default(cuid())
+  conversationId String
+  senderId       String
+  recipientId    String
+  sequence       Int
+  clientId       String
+  content        String
+  createdAt      DateTime  @default(now())
+  readAt         DateTime?
+
+  conversation PrivateConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User                @relation("PrivateMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient    User                @relation("PrivateMessageRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, sequence])
+  @@unique([conversationId, senderId, clientId])
+  @@index([conversationId, recipientId, readAt])
 }
 
 model ServerMetricSample {

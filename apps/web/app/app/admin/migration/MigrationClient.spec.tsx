@@ -115,6 +115,7 @@ describe("MigrationClient", () => {
     vi.mocked(startMigrationImport).mockResolvedValue({ job: {} as never });
 
     render(<MigrationClient />);
+    fireEvent.click(screen.getByRole("button", { name: "导入数据" }));
     await waitFor(() => expect(screen.getByRole("radio")).toBeInTheDocument());
 
     fireEvent.click(screen.getByRole("radio"));

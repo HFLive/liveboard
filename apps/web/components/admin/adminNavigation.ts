@@ -12,7 +12,10 @@ import {
   Settings,
   SlidersHorizontal,
   Users,
+  type LucideIcon,
 } from "lucide-react";
+import type { SystemRole } from "@liveboard/shared";
+import type { Route } from "next";
 import { APP_ROUTES } from "@/lib/routes";
 
 export const adminOverviewItem = {
@@ -22,7 +25,21 @@ export const adminOverviewItem = {
   icon: LayoutDashboard,
 } as const;
 
-export const adminNavGroups = [
+type AdminNavItem = {
+  href: Route;
+  label: string;
+  description: string;
+  icon: LucideIcon;
+  superAdminOnly?: boolean;
+};
+
+export type AdminNavGroup = {
+  label: string;
+  description: string;
+  items: readonly AdminNavItem[];
+};
+
+export const adminNavGroups: readonly AdminNavGroup[] = [
   {
     label: "人员与权限",
     description: "成员账号、身份与访问控制。",
@@ -45,6 +62,12 @@ export const adminNavGroups = [
         description: "创建徽章并分配给成员",
         icon: BadgeCheck,
       },
+      {
+        href: APP_ROUTES.adminApiTokens,
+        label: "访问令牌",
+        description: "管理 MCP 等外部客户端的访问令牌",
+        icon: KeyRound,
+      },
     ],
   },
   {
@@ -65,24 +88,31 @@ export const adminNavGroups = [
         icon: MessageSquare,
         superAdminOnly: true,
       },
-    ],
-  },
-  {
-    label: "系统与服务",
-    description: "AI、存储、运行状态与站点设置。",
-    items: [
-      {
-        href: APP_ROUTES.adminAi,
-        label: "AI 服务",
-        description: "模型、资料范围和调用限额",
-        icon: Bot,
-        superAdminOnly: true,
-      },
       {
         href: APP_ROUTES.adminStorageBackend,
         label: "存储后端",
         description: "文件存储、上传和下载方式",
         icon: CloudCog,
+        superAdminOnly: true,
+      },
+    ],
+  },
+  {
+    label: "系统与服务",
+    description: "站点设置、AI、监控与数据维护。",
+    items: [
+      {
+        href: APP_ROUTES.adminSettings,
+        label: "系统设置",
+        description: "时区、HTTPS 与网站图标",
+        icon: Settings,
+        superAdminOnly: true,
+      },
+      {
+        href: APP_ROUTES.adminAi,
+        label: "AI 服务",
+        description: "模型、资料范围和调用限额",
+        icon: Bot,
         superAdminOnly: true,
       },
       {
@@ -93,20 +123,6 @@ export const adminNavGroups = [
         superAdminOnly: true,
       },
       {
-        href: APP_ROUTES.adminSettings,
-        label: "系统设置",
-        description: "时区、HTTPS 与网站图标",
-        icon: Settings,
-        superAdminOnly: true,
-      },
-      {
-        href: APP_ROUTES.adminMigration,
-        label: "数据迁移",
-        description: "打包导出与导入，换服务器搬家",
-        icon: ArrowLeftRight,
-        superAdminOnly: true,
-      },
-      {
         href: APP_ROUTES.adminBackup,
         label: "备份与回滚",
         description: "自动/手动备份与从备份恢复",
@@ -114,11 +130,34 @@ export const adminNavGroups = [
         superAdminOnly: true,
       },
       {
-        href: APP_ROUTES.adminApiTokens,
-        label: "访问令牌",
-        description: "MCP 等外部客户端的个人访问令牌",
-        icon: KeyRound,
+        href: APP_ROUTES.adminMigration,
+        label: "数据迁移",
+        description: "导出和导入数据，更换服务器",
+        icon: ArrowLeftRight,
+        superAdminOnly: true,
       },
     ],
   },
 ] as const;
+
+export function getAdminNavGroups(role: SystemRole | null): AdminNavGroup[] {
+  if (role !== "admin" && role !== "super_admin") return [];
+  return adminNavGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) => !item.superAdminOnly || role === "super_admin",
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
+}
+
+export function canViewAdminPage(role: SystemRole | null, pathname: string) {
+  if (role !== "admin" && role !== "super_admin") return false;
+  if (pathname === adminOverviewItem.href) return true;
+  return getAdminNavGroups(role).some((group) =>
+    group.items.some(
+      (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
+    ),
+  );
+}

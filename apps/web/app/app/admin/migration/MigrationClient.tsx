@@ -31,6 +31,7 @@ import {
 } from "@/lib/api";
 import { formatDateTime } from "@/lib/labels";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { AdminSectionSwitch } from "@/components/admin/AdminSectionSwitch";
 
 const PHASE_LABELS: Record<string, string> = {
   prepare: "准备",
@@ -60,6 +61,9 @@ function formatBytes(bytes: number): string {
 }
 
 export function MigrationClient() {
+  const [activeSection, setActiveSection] = useState<
+    "export" | "import" | "jobs"
+  >("export");
   const [info, setInfo] = useState<MigrationInfo | null>(null);
   const [maintenance, setMaintenance] = useState<{
     enabled: boolean;
@@ -278,11 +282,13 @@ export function MigrationClient() {
   const maintenanceOn = Boolean(maintenance?.enabled);
   const isVercel = info?.deploymentTarget === "vercel";
   const unavailable = info !== null && info !== undefined && !info.available;
+  const canOperate = Boolean(
+    info?.available && !isVercel && !anyRunning && starting === null,
+  );
 
   return (
     <div className="workspace admin-workspace admin-page admin-page--focused migration-page">
       <AdminPageHeader
-        category="系统与服务"
         description="把当前服务器的课堂、文档、论坛、用户与文件打包导出，或从迁移包导入到本服务器。"
         title="数据迁移"
       />
@@ -356,7 +362,9 @@ export function MigrationClient() {
                       <span>原因（可选）</span>
                       <input
                         className="input"
-                        disabled={maintenanceOn || togglingMaintenance}
+                        disabled={
+                          maintenanceOn || togglingMaintenance || anyRunning
+                        }
                         onChange={(event) => setReasonInput(event.target.value)}
                         placeholder="例如：升级服务器"
                         value={reasonInput}
@@ -364,7 +372,9 @@ export function MigrationClient() {
                     </label>
                     <button
                       className={`button ${maintenanceOn ? "secondary" : ""}`}
-                      disabled={togglingMaintenance || isVercel}
+                      disabled={
+                        !info || togglingMaintenance || isVercel || anyRunning
+                      }
                       onClick={() => void onToggleMaintenance()}
                       type="button"
                     >
@@ -376,10 +386,22 @@ export function MigrationClient() {
             )}
           </section>
 
+          <AdminSectionSwitch
+            label="迁移操作"
+            value={activeSection}
+            onChange={setActiveSection}
+            options={[
+              { value: "export", label: "导出数据" },
+              { value: "import", label: "导入数据" },
+              { value: "jobs", label: "任务记录", count: jobs.length },
+            ]}
+          />
+
           {/* 导出 */}
           <section
             className="migration-section export-section"
             aria-labelledby="export-title"
+            hidden={activeSection !== "export"}
           >
             <div className="panel-head">
               <div>
@@ -411,7 +433,7 @@ export function MigrationClient() {
               ) : null}
               <button
                 className="button"
-                disabled={starting !== null || unavailable || isVercel}
+                disabled={!canOperate}
                 onClick={() => void onStartExport()}
                 type="button"
               >
@@ -450,6 +472,7 @@ export function MigrationClient() {
           <section
             className="migration-section import-section"
             aria-labelledby="import-title"
+            hidden={activeSection !== "import"}
           >
             <div className="panel-head">
               <div>
@@ -474,7 +497,7 @@ export function MigrationClient() {
                   {uploading ? "上传中…" : "上传小包（≤100MB）"}
                   <input
                     accept=".tar"
-                    disabled={uploading || unavailable || isVercel}
+                    disabled={uploading || !canOperate}
                     onChange={(event) => {
                       void onUploadPackage(event.target.files?.[0]);
                       event.currentTarget.value = "";
@@ -500,7 +523,7 @@ export function MigrationClient() {
                     <label className="import-package-option" key={item.name}>
                       <input
                         checked={selectedPackage === item.name}
-                        disabled={!item.hasManifest || unavailable || isVercel}
+                        disabled={!item.hasManifest || !canOperate}
                         name="migration-package"
                         onChange={() => setSelectedPackage(item.name)}
                         type="radio"
@@ -525,7 +548,7 @@ export function MigrationClient() {
                 <input
                   autoComplete="off"
                   className="input"
-                  disabled={starting !== null || unavailable || isVercel}
+                  disabled={!canOperate}
                   onChange={(event) => setConfirmInput(event.target.value)}
                   placeholder={info?.confirmPhrase ?? "CONFIRM-IMPORT"}
                   spellCheck={false}
@@ -541,9 +564,7 @@ export function MigrationClient() {
                 <button
                   className="button danger"
                   disabled={
-                    starting !== null ||
-                    unavailable ||
-                    isVercel ||
+                    !canOperate ||
                     !selectedPackage ||
                     confirmInput.trim() !==
                       (info?.confirmPhrase ?? "CONFIRM-IMPORT")
@@ -572,6 +593,7 @@ export function MigrationClient() {
           <section
             className="migration-section jobs-section"
             aria-labelledby="jobs-title"
+            hidden={activeSection !== "jobs"}
           >
             <div className="panel-head">
               <div>
