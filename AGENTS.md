@@ -41,6 +41,7 @@ pnpm dev
 - API：NestJS watch mode，端口 4000。
 - PostgreSQL、Redis、MinIO：Docker 容器。
 - CI 的集成测试从 MinIO 官方同版本二进制构建临时镜像并校验 SHA-256，再启动 Docker Compose；原 Docker Hub 镜像已无法拉取。
+- API 容器各构建阶段使用同一 Alpine 版本。当前固定为 `node:22-alpine3.23`，以确保仍可安装与自托管 PostgreSQL 16 匹配的 `postgresql16-client`。升级 Alpine 时须验证 `pg_dump`、`pg_restore` 和 `psql` 的版本及可用性。
 - Mobile：`pnpm dev:mobile` 启动 Expo。Android 真机填局域网 API 地址；模拟器使用 `http://10.0.2.2:4000`。不要把 mobile 并进默认 `pnpm dev`。
 
 生产容器：
