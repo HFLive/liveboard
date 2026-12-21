@@ -5,18 +5,26 @@
 .server-metric-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  width: min(920px, 100%);
-  margin-inline: auto;
+  gap: 0;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+  width: 100%;
+  margin-inline: 0;
 }
 
 .server-metric {
   display: grid;
   gap: 8px;
   min-width: 0;
-  border-radius: 10px;
-  background: var(--fill-subtle);
-  padding: 14px 16px;
+  border-radius: 0;
+  background: transparent;
+  padding: 4px 16px;
+}
+.server-metric:first-child {
+  padding-left: 0;
+}
+.server-metric + .server-metric {
+  border-left: 1px solid var(--line);
 }
 
 .server-metric-label {
@@ -35,7 +43,7 @@
 }
 
 .server-metric > strong {
-  font-size: clamp(25px, 3vw, 34px);
+  font-size: clamp(22px, 2.5vw, 28px);
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
@@ -71,9 +79,9 @@
 .server-trend-section {
   display: grid;
   gap: 12px;
-  width: min(1120px, 100%);
+  width: 100%;
   min-width: 0;
-  margin-inline: auto;
+  margin-inline: 0;
   padding-top: 8px;
 }
 
@@ -131,13 +139,25 @@
   font-size: 11px;
 }
 
-.server-chart-legend span {
+.server-chart-legend button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  border: 0;
+  padding: 5px 7px;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 12px;
+}
+.server-chart-legend button:hover {
+  background: var(--fill-hover);
+}
+.server-chart-legend button[aria-pressed="false"] {
+  opacity: 0.5;
+  text-decoration: line-through;
 }
 
-.server-chart-legend span::before {
+.server-chart-legend button::before {
   width: 18px;
   height: 2px;
   background: currentColor;

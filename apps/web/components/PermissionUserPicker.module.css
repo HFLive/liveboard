@@ -35,12 +35,25 @@
   width: 100%;
   min-width: 0;
   min-height: 34px;
-  border: 0;
-  border-radius: 7px;
-  background: var(--bg);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--fill-subtle);
   color: var(--text);
   font: inherit;
   font-size: 12px;
+}
+
+.search input:hover,
+.filters select:hover {
+  background: var(--fill-hover);
+}
+
+.search input:focus,
+.filters select:focus {
+  border-color: var(--text-soft);
+  background: var(--fill-subtle);
+  outline: none;
+  box-shadow: none;
 }
 
 .search input {

@@ -23,6 +23,7 @@ import {
   type AiSettings,
 } from "@/lib/api";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { AdminSectionSwitch } from "@/components/admin/AdminSectionSwitch";
 import { SkeletonRows } from "@/components/system/ProgressiveLoading";
 import { AiRetrievalPanel } from "./AiRetrievalPanel";
 
@@ -123,6 +124,9 @@ function toConfigForm(config: AiProviderConfig): ProviderConfigForm {
 }
 
 export function AiSettingsClient() {
+  const [activeSection, setActiveSection] = useState<
+    "models" | "service" | "retrieval"
+  >("models");
   const [settings, setSettings] = useState<AiSettings | null>(null);
   const [globalForm, setGlobalForm] = useState<GlobalSettingsForm>({
     enabled: false,
@@ -402,7 +406,6 @@ export function AiSettingsClient() {
   return (
     <div className="workspace admin-workspace admin-page admin-page--focused ai-settings-page">
       <AdminPageHeader
-        category="系统与服务"
         description="配置模型、资料范围和每日调用限额。"
         title="AI 服务"
       />
@@ -410,10 +413,47 @@ export function AiSettingsClient() {
       {error ? <p className="error-text">{error}</p> : null}
       {message ? <p className="success-text">{message}</p> : null}
 
+      <div className="ai-service-overview">
+        <div>
+          <span>AI 助手</span>
+          <strong>
+            {loadingSettings
+              ? "正在加载"
+              : settings?.enabled
+                ? "已启用"
+                : "未启用"}
+          </strong>
+        </div>
+        <div>
+          <span>当前模型</span>
+          <strong>{settings?.activeConfig?.name ?? "未配置"}</strong>
+        </div>
+        <div>
+          <span>每日默认额度</span>
+          <strong>
+            {loadingSettings ? "—" : `${globalForm.defaultCallLimit} 次/人`}
+          </strong>
+        </div>
+      </div>
+      <AdminSectionSwitch
+        label="AI 管理项目"
+        value={activeSection}
+        onChange={setActiveSection}
+        options={[
+          {
+            value: "models",
+            label: "模型配置",
+            count: loadingSettings ? undefined : settings?.configs.length,
+          },
+          { value: "service", label: "服务与额度" },
+          { value: "retrieval", label: "资料检索" },
+        ]}
+      />
       <section className="ai-settings-layout">
         <section
           aria-labelledby="ai-service-settings-title"
           className="ai-panel ai-service-settings"
+          hidden={activeSection !== "service"}
         >
           <div className="panel-head">
             <div>
@@ -449,13 +489,22 @@ export function AiSettingsClient() {
                 <label className="ai-compact-switch">
                   <input
                     checked={globalForm.enabled}
-                    disabled={savingGlobal}
+                    disabled={
+                      savingGlobal ||
+                      (!globalForm.enabled && !settings?.activeConfigId)
+                    }
                     onChange={(event) =>
                       onToggleAssistant(event.target.checked)
                     }
                     type="checkbox"
                   />
-                  <span>{globalForm.enabled ? "已启用" : "启用服务"}</span>
+                  <span>
+                    {globalForm.enabled
+                      ? "已启用"
+                      : settings?.activeConfigId
+                        ? "启用服务"
+                        : "先配置模型"}
+                  </span>
                 </label>
               </div>
 
@@ -522,6 +571,7 @@ export function AiSettingsClient() {
         <section
           aria-labelledby="ai-provider-settings-title"
           className="ai-panel ai-provider-settings"
+          hidden={activeSection !== "models"}
         >
           <div className="panel-head">
             <div>
@@ -584,23 +634,21 @@ export function AiSettingsClient() {
                 })
               ) : (
                 <div className="ai-config-empty">
-                  <p>添加配置后即可启用 AI。</p>
-                  <button
-                    className="button secondary"
-                    onClick={startNewConfig}
-                    type="button"
-                  >
-                    添加第一个配置
-                  </button>
+                  <p>
+                    尚无模型配置。添加配置并设为当前模型后，可进入「服务与额度」启用
+                    AI。
+                  </p>
                 </div>
               )}
             </div>
           )}
         </section>
 
-        <AiRetrievalPanel />
+        <div hidden={activeSection !== "retrieval"}>
+          <AiRetrievalPanel />
+        </div>
 
-        <div className="ai-policy-note">
+        <div className="ai-policy-note" hidden={activeSection !== "retrieval"}>
           <ShieldCheck aria-hidden="true" />
           <p>AI 只会检索提问者有权访问的文件。</p>
         </div>

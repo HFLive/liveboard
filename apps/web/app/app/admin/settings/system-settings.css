@@ -6,8 +6,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  width: min(760px, 100%);
-  margin-inline: auto;
+  width: 100%;
+  margin-inline: 0;
 }
 
 .system-settings-page .system-settings-sections {
@@ -28,6 +28,12 @@
 .system-settings-page .system-setting-section + .system-setting-section {
   border-top: 1px solid var(--line);
   padding-top: 24px;
+}
+.system-settings-page
+  .system-setting-section[hidden]
+  + .system-setting-section {
+  border: 0;
+  padding-top: 0;
 }
 
 .system-settings-page .system-setting-section .panel-head {
@@ -70,9 +76,9 @@
 
 .system-settings-page .timezone-chip {
   min-width: 0;
-  min-height: 64px;
-  border-radius: 9px;
-  padding: 10px 12px;
+  min-height: 52px;
+  border-radius: 8px;
+  padding: 8px 10px;
 }
 
 .system-settings-page .timezone-chip:focus-visible {
@@ -241,7 +247,7 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   min-width: 0;
-  border: 1px solid var(--line-strong);
+  border: 1px solid transparent;
   border-radius: 10px;
   background: var(--fill-subtle);
 }
@@ -258,13 +264,18 @@
   padding-left: 2px;
 }
 
+.system-settings-page .http-host-input:hover {
+  background: var(--fill-hover);
+}
+
 .system-settings-page .http-host-input:focus-within {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 1px;
+  border-color: var(--text-soft);
+  background: var(--fill-subtle);
 }
 
 .system-settings-page .http-host-input input:focus {
   outline: 0;
+  box-shadow: none;
 }
 
 .system-settings-page .http-access-actions {

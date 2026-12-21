@@ -83,7 +83,7 @@ body {
 }
 
 :where(a, button, input, select, textarea, summary):focus-visible {
-  outline: 3px solid var(--focus-ring);
+  outline: 1px solid var(--text-soft);
   outline-offset: 2px;
 }
 
@@ -673,24 +673,28 @@ button:disabled {
 .textarea,
 .table-input {
   min-height: 42px;
-  border-color: var(--line-strong);
-  border-radius: 9px;
-  background: #fff;
+  border-color: transparent;
+  border-radius: 10px;
+  background: var(--fill-subtle);
   padding: 9px 11px;
+  box-shadow: none;
 }
 
 .input:hover,
 .select:hover,
-.textarea:hover {
-  border-color: var(--line-strong);
+.textarea:hover,
+.table-input:hover {
+  background: var(--fill-hover);
 }
 
 .input:focus,
 .select:focus,
 .textarea:focus,
 .table-input:focus {
-  border-color: var(--focus);
-  box-shadow: 0 0 0 3px var(--focus-ring);
+  border-color: var(--text-soft);
+  background: var(--fill-subtle);
+  outline: none;
+  box-shadow: none;
 }
 
 .label {
@@ -707,9 +711,15 @@ button:disabled {
 .search-field,
 .permission-group-search {
   min-height: 40px;
-  border-color: var(--line-strong);
-  border-radius: 9px;
-  background: #fff;
+  border-color: transparent;
+  border-radius: 10px;
+  background: var(--fill-subtle);
+  box-shadow: none;
+}
+
+.search-field:hover,
+.permission-group-search:hover {
+  background: var(--fill-hover);
 }
 
 .search-field input {
@@ -718,8 +728,14 @@ button:disabled {
 
 .search-field:focus-within,
 .permission-group-search:focus-within {
-  border-color: var(--focus);
-  box-shadow: 0 0 0 3px var(--focus-ring);
+  border-color: var(--text-soft);
+  background: var(--fill-subtle);
+  box-shadow: none;
+}
+
+:is(.search-field, .permission-group-search) input:focus {
+  outline: none;
+  box-shadow: none;
 }
 
 .segmented-control {
@@ -830,10 +846,6 @@ button:disabled {
 
 .table tbody tr:last-child td {
   border-bottom: 0;
-}
-
-.table tr:hover td:not(.empty-cell) {
-  background: var(--fill-subtle);
 }
 
 .table td:first-child a {
@@ -2314,6 +2326,19 @@ button:disabled {
     grid-template-columns: 1fr;
     gap: 4px;
     justify-items: center;
+    align-items: center;
+    margin-top: auto;
+  }
+
+  .rail-activity-button {
+    width: 44px;
+    align-self: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .rail-activity-button > span {
+    display: none;
   }
 
   .rail-user {
@@ -2636,10 +2661,7 @@ body,
   border-color: var(--line-strong);
 }
 
-.button.secondary:hover,
-.input:hover,
-.select:hover,
-.textarea:hover {
+.button.secondary:hover {
   border-color: #bfb5a6;
 }
 
@@ -2705,7 +2727,6 @@ body,
   background: var(--code);
 }
 
-.table tr:hover td:not(.empty-cell),
 .tree-item:hover,
 .asset-list-row:hover,
 .doc-block:hover,
@@ -4570,35 +4591,6 @@ body .success-text::before {
   color: var(--text);
 }
 
-.workspace :is(.input, .select, .textarea, .table-input) {
-  border-color: transparent;
-  background: var(--fill-subtle);
-  box-shadow: none;
-}
-
-.workspace :is(.input, .select, .textarea, .table-input):hover {
-  border-color: transparent;
-  background: var(--fill-hover);
-}
-
-.workspace :is(.input, .select, .textarea, .table-input):focus {
-  border-color: var(--accent-dark);
-  background: #fff;
-  box-shadow: 0 0 0 2px rgba(181, 138, 74, 0.14);
-}
-
-.workspace :is(.search-field, .permission-group-search) {
-  border-color: var(--line);
-  background: #fff;
-  box-shadow: none;
-}
-
-.workspace :is(.search-field, .permission-group-search):focus-within {
-  border-color: var(--accent-dark);
-  background: #fff;
-  box-shadow: 0 0 0 2px rgba(181, 138, 74, 0.14);
-}
-
 /* Flat workspace: panels no longer draw rounded frames. Structure comes from
    full-width divider lines and the vertical rail between layout columns. */
 .workspace
@@ -4981,52 +4973,89 @@ body .success-text::before {
   background: transparent;
 }
 
-/* Toolbar selects and secondary actions are peers, so they use one fill. */
-.workspace :is(.panel-head, .list-toolbar) .select {
-  background: var(--fill-hover);
-}
-
 .workspace .table {
-  border-spacing: 0 6px;
+  border-spacing: 0;
   background: transparent;
 }
 
-/* Data rows are separated by space instead of hairlines; hovering a row gives
-   it a rounded fill like the AI history list. */
 .workspace .table-wrap {
   padding-inline: 8px;
 }
 
-.workspace .table td {
-  border-bottom: 0;
+/* Contiguous rows share their divider with the full-width hover background. */
+.workspace .table :is(th, td) {
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
   background: transparent;
+}
+
+.workspace .table tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 .workspace .table th {
-  border-bottom: 0;
-  background: transparent;
   color: var(--muted);
 }
 
-.workspace .table tr:hover td:not(.empty-cell) {
-  background: var(--fill-hover);
+@media (hover: hover) {
+  .workspace
+    .table
+    tbody
+    tr:where(
+      :not(
+        .progressive-table-skeleton-row,
+        .content-table-skeleton-row,
+        [aria-hidden="true"]
+      )
+    ):hover
+    td:where(:not(.empty-cell)) {
+    background: var(--fill-hover);
+  }
 }
 
-.workspace .table tr:hover td:first-child:not(.empty-cell) {
-  border-top-left-radius: 10px;
-  border-bottom-left-radius: 10px;
-}
-
-.workspace .table tr:hover td:last-child:not(.empty-cell) {
-  border-top-right-radius: 10px;
-  border-bottom-right-radius: 10px;
-}
-
-/* Empty rows are status content, not interactive list items. Keep them on the
-   page background even when the pointer is over the table row. */
-.workspace .table .empty-cell,
-.workspace .table tr:hover .empty-cell {
+/* Loading and empty rows keep their normal background. */
+.workspace .table .empty-cell {
   background: var(--bg);
+}
+
+.workspace
+  .table
+  :is(.progressive-table-skeleton-row, .content-table-skeleton-row)
+  td {
+  background: transparent;
+}
+
+@media (max-width: 720px) {
+  .workspace .responsive-table tbody tr {
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .workspace .responsive-table tbody tr:last-child,
+  .workspace .responsive-table tbody tr td {
+    border-bottom: 0;
+  }
+
+  .workspace .responsive-table tbody tr:hover td:where(:not(.empty-cell)) {
+    background: transparent;
+  }
+
+  @media (hover: hover) {
+    .workspace
+      .responsive-table
+      tbody
+      tr:where(
+        :not(
+          .progressive-table-skeleton-row,
+          .content-table-skeleton-row,
+          [aria-hidden="true"],
+          :has(.empty-cell)
+        )
+      ):hover {
+      background: var(--fill-hover);
+    }
+  }
 }
 
 /* All status filters and compact view switches follow the forum control:
@@ -5083,19 +5112,32 @@ body .success-text::before {
   background: transparent;
 }
 
-/* Interactive list rows use the same rounded hover fill as the AI history
-   list. Selected rows keep their own active-state color. */
+/* Navigation and cards retain their compact rounded interaction areas. */
+.workspace :is(.tree-item, .asset-card, .group-list-item) {
+  border-radius: 10px;
+}
+
+.workspace
+  :is(.asset-list, .submission-list, .forum-thread-list, .teaching-deck-list) {
+  gap: 0;
+}
+
+.workspace
+  :is(.asset-list-row, .submission-row, .forum-topic, .teaching-deck-row) {
+  margin-inline: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+
 .workspace
   :is(
-    .tree-item,
-    .asset-card,
     .asset-list-row,
-    .group-list-item,
     .submission-row,
     .forum-topic,
     .teaching-deck-row
-  ) {
-  border-radius: 10px;
+  ):last-child {
+  border-bottom: 0;
 }
 
 .workspace
@@ -5139,7 +5181,8 @@ body .success-text::before {
 
 .sort-icon-control:focus-within {
   background: var(--fill-hover);
-  box-shadow: 0 0 0 2px var(--focus-ring);
+  outline: 1px solid var(--text-soft);
+  outline-offset: -1px;
 }
 
 .sort-icon-control > svg {

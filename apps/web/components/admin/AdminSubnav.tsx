@@ -2,52 +2,52 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import type { SystemRole } from "@liveboard/shared";
-import { getMe } from "@/lib/api";
-import { adminNavGroups, adminOverviewItem } from "./adminNavigation";
+import { useAdminAccess } from "./AdminAccessProvider";
+import { adminOverviewItem } from "./adminNavigation";
 
 export function AdminSubnav() {
   const pathname = usePathname();
-  const [role, setRole] = useState<SystemRole | null>(null);
+  const { status, groups, role } = useAdminAccess();
   const OverviewIcon = adminOverviewItem.icon;
-
-  useEffect(() => {
-    getMe()
-      .then((result) => setRole(result.user.systemRole))
-      .catch(() => setRole(null));
-  }, []);
 
   return (
     <nav aria-label="管理中心导航" className="admin-context-nav">
       <div className="admin-context-head">
         <strong>管理中心</strong>
       </div>
-      <Link
-        aria-current={pathname === adminOverviewItem.href ? "page" : undefined}
-        className={
-          pathname === adminOverviewItem.href
-            ? "admin-overview-nav active"
-            : "admin-overview-nav"
-        }
-        href={adminOverviewItem.href}
-      >
-        <OverviewIcon aria-hidden="true" />
-        <span>{adminOverviewItem.label}</span>
-      </Link>
-      {adminNavGroups.map((group) => {
-        const visibleItems = group.items.filter(
-          (item) => !("superAdminOnly" in item) || role === "super_admin",
-        );
-        if (visibleItems.length === 0) return null;
-
+      {status === "loading" ? (
+        <div className="admin-context-skeleton" aria-label="正在加载管理导航">
+          {Array.from({ length: 9 }, (_, index) => (
+            <span className="skeleton-block" key={index} />
+          ))}
+        </div>
+      ) : null}
+      {role === "admin" || role === "super_admin" ? (
+        <Link
+          aria-current={
+            pathname === adminOverviewItem.href ? "page" : undefined
+          }
+          className={
+            pathname === adminOverviewItem.href
+              ? "admin-overview-nav active"
+              : "admin-overview-nav"
+          }
+          href={adminOverviewItem.href}
+        >
+          <OverviewIcon aria-hidden="true" />
+          <span>{adminOverviewItem.label}</span>
+        </Link>
+      ) : null}
+      {groups.map((group) => {
         return (
           <section className="admin-nav-group" key={group.label}>
             <h2>{group.label}</h2>
             <div>
-              {visibleItems.map((item) => {
+              {group.items.map((item) => {
                 const Icon = item.icon;
-                const active = pathname === item.href;
+                const active =
+                  pathname === item.href ||
+                  pathname.startsWith(`${item.href}/`);
 
                 return (
                   <Link

@@ -4,8 +4,8 @@
 }
 
 .content-permission-panel {
-  width: min(960px, 100%);
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
 }
 
 .content-permission-head {
@@ -69,12 +69,55 @@
 
 .content-permission-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 210px;
+  grid-template-columns: minmax(0, 1fr) 112px minmax(145px, 190px);
   align-items: center;
-  gap: 18px;
+  gap: 14px;
   min-width: 0;
   border-top: 1px solid var(--line);
   padding: 10px 2px;
+}
+
+.content-permission-column-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px minmax(145px, 190px);
+  gap: 14px;
+  padding: 4px 2px 9px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.content-permission-row > .permission-member-cell {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.permission-member-cell > div {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+.content-permission-row .admin-shared-avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--fill-active);
+  font-weight: 650;
+  color: var(--text-soft);
+}
+.content-permission-row .admin-shared-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.content-permission-row .identity-name-primary {
+  color: var(--text);
+  font-size: 13px;
+}
+.content-permission-row .permission-source {
+  font-size: 12px;
 }
 
 .content-permission-row:hover {

@@ -65,4 +65,23 @@ describe("ServerStatusClient", () => {
 
     await waitFor(() => expect(getServerStatus).toHaveBeenLastCalledWith(6));
   });
+
+  it("does not join samples across long gaps and allows hiding a series", async () => {
+    vi.mocked(getServerStatus).mockResolvedValue({
+      ...status,
+      history: [
+        { ...status.history[0]!, sampledAt: "2026-07-23T13:00:00.000Z" },
+        ...status.history,
+      ],
+    });
+    const { container } = render(<ServerStatusClient />);
+    await screen.findByText("25.4%");
+    const path = container.querySelector(".server-chart-line.cpu");
+    expect(path?.getAttribute("d")?.match(/M /g)).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "CPU" }));
+    expect(container.querySelector(".server-chart-line.cpu")).toBeNull();
+    expect(
+      container.querySelector(".server-chart-line.memory"),
+    ).toBeInTheDocument();
+  });
 });

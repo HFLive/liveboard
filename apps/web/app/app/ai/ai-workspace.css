@@ -97,18 +97,18 @@
   min-height: 38px;
   border: 1px solid transparent;
   border-radius: 10px;
-  background: transparent;
+  background: var(--fill-subtle);
   padding-left: 36px;
   font-size: 70%;
 }
 
 .ai-workspace .ai-history-search input:hover {
-  background: #eeece8;
+  background: var(--fill-hover);
 }
 
 .ai-workspace .ai-history-search:focus-within input {
-  border-color: #d6d2cb;
-  background: #fff;
+  border-color: var(--text-soft);
+  background: var(--fill-subtle);
   box-shadow: none;
 }
 
@@ -542,7 +542,7 @@
   width: min(820px, calc(100% - 40px));
   margin: 0 auto 8px;
   gap: 8px;
-  border: 1px solid #d5d1ca;
+  border: 1px solid var(--line-strong);
   border-radius: 24px;
   background: #fff;
   padding: 13px 13px 10px 18px;
@@ -552,10 +552,7 @@
 }
 
 .ai-workspace .home-ai-composer:focus-within {
-  border-color: #b9b3a9;
-  box-shadow:
-    0 0 0 3px rgba(121, 105, 77, 0.08),
-    0 16px 38px rgba(51, 45, 35, 0.09);
+  border-color: var(--text-soft);
 }
 
 .ai-workspace .home-ai-composer textarea {

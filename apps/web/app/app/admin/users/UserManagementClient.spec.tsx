@@ -242,14 +242,47 @@ describe("UserManagementClient unified identity", () => {
 
     renderPage();
     await waitFor(() => expect(screen.getByText("成员二")).toBeInTheDocument());
-    const checkboxes = screen.getAllByRole("checkbox");
-    fireEvent.click(checkboxes[0]!);
-    fireEvent.click(checkboxes[1]!);
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "选择当前筛选结果中的可管理成员" }),
+    );
     fireEvent.click(screen.getByText("批量停用"));
 
     await waitFor(() =>
       expect(bulkUpdateUserStatus).toHaveBeenCalledWith(
         ["member-1", "member-2"],
+        "disabled",
+      ),
+    );
+  });
+
+  it("limits select all and bulk actions to the current filter", async () => {
+    vi.mocked(listUsers).mockResolvedValue({
+      users: [
+        baseUser,
+        {
+          ...baseUser,
+          id: "member-2",
+          username: "member-2",
+          displayName: "成员二",
+        },
+      ],
+    });
+    vi.mocked(bulkUpdateUserStatus).mockResolvedValue({
+      result: { updated: 1, skipped: 0 },
+    });
+    renderPage();
+    await screen.findByText("成员二");
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "选择当前筛选结果中的可管理成员" }),
+    );
+    fireEvent.change(screen.getByRole("textbox", { name: "搜索成员" }), {
+      target: { value: "成员二" },
+    });
+    expect(screen.getByText("已选择 1 位成员")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("批量停用"));
+    await waitFor(() =>
+      expect(bulkUpdateUserStatus).toHaveBeenCalledWith(
+        ["member-2"],
         "disabled",
       ),
     );

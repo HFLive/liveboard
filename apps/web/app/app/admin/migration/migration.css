@@ -6,8 +6,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  width: min(840px, 100%);
-  margin-inline: auto;
+  width: 100%;
+  margin-inline: 0;
 }
 
 .migration-page .migration-sections {
@@ -55,8 +55,8 @@
   grid-template-columns: 26px minmax(0, 1fr);
   align-items: start;
   gap: 10px;
-  width: min(840px, 100%);
-  margin: 0 auto 22px;
+  width: 100%;
+  margin: 0 0 16px;
   border-top: 1px solid var(--line-strong);
   border-bottom: 1px solid var(--line-strong);
   padding: 16px 0;

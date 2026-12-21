@@ -7,8 +7,8 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 28px;
   min-width: 0;
-  width: min(720px, 100%);
-  margin-inline: auto;
+  width: 100%;
+  margin-inline: 0;
 }
 
 .storage-backend-page .storage-backend-section {
@@ -30,6 +30,36 @@
   gap: 28px;
   min-width: 0;
 }
+.storage-transfer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.storage-backend-page
+  .storage-transfer-grid
+  .storage-backend-section
+  + .storage-backend-section {
+  border-top: 0;
+  padding-top: 0;
+  border-left: 1px solid var(--line);
+  padding-left: 20px;
+}
+@media (max-width: 1000px) {
+  .storage-transfer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .storage-backend-page
+    .storage-transfer-grid
+    .storage-backend-section
+    + .storage-backend-section {
+    border-left: 0;
+    padding-left: 0;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+}
 
 .storage-backend-page .storage-backend-section .panel-head {
   padding: 0 0 13px;
@@ -40,6 +70,7 @@
   gap: 8px;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   margin: 0;
+  font-size: 13px;
 }
 
 .storage-backend-page .storage-backend-status > div {
@@ -106,12 +137,12 @@
 .storage-backend-page .storage-backend-choice {
   align-items: flex-start;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: 8px;
   cursor: pointer;
   display: grid;
   gap: 10px;
   grid-template-columns: auto auto minmax(0, 1fr);
-  padding: 12px 14px;
+  padding: 10px 12px;
 }
 
 .storage-backend-page .storage-backend-choice:hover {
@@ -119,12 +150,13 @@
 }
 
 .storage-backend-page .storage-backend-choice.active {
-  background: var(--accent-soft);
-  border-color: var(--accent);
+  background: var(--fill-active);
+  border-color: var(--line-strong);
 }
 
 .storage-backend-page .storage-backend-choice input {
   margin-top: 3px;
+  accent-color: var(--text-soft);
 }
 
 .storage-backend-page .storage-backend-choice > svg {

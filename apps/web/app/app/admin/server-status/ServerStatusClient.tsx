@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ServerMetricPoint, ServerStatusSummary } from "@liveboard/shared";
 import { Cpu, Database, MemoryStick, RefreshCw } from "lucide-react";
 import { getServerStatus } from "@/lib/api";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { SkeletonRows } from "@/components/system/ProgressiveLoading";
 
 const ranges = [
   { hours: 1, label: "1 小时" },
@@ -14,6 +15,11 @@ const ranges = [
 ] as const;
 
 type MetricKey = "cpuUsagePercent" | "memoryUsagePercent" | "diskUsagePercent";
+const metrics: Array<{ key: MetricKey; className: string; label: string }> = [
+  { key: "cpuUsagePercent", className: "cpu", label: "CPU" },
+  { key: "memoryUsagePercent", className: "memory", label: "内存" },
+  { key: "diskUsagePercent", className: "disk", label: "磁盘" },
+];
 
 export function ServerStatusClient() {
   const [rangeHours, setRangeHours] = useState(24);
@@ -21,23 +27,32 @@ export function ServerStatusClient() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [visibleMetrics, setVisibleMetrics] = useState<MetricKey[]>(
+    metrics.map((metric) => metric.key),
+  );
+  const requestId = useRef(0);
 
   useDocumentTitle("运行状态");
 
   const loadStatus = useCallback(
     async (showRefreshing = false) => {
+      const id = ++requestId.current;
       if (showRefreshing) setRefreshing(true);
       try {
         const result = await getServerStatus(rangeHours);
+        if (id !== requestId.current) return;
         setStatus(result);
         setError(null);
       } catch (caught) {
+        if (id !== requestId.current) return;
         setError(
           caught instanceof Error ? caught.message : "加载服务器状态失败",
         );
       } finally {
-        setLoading(false);
-        setRefreshing(false);
+        if (id === requestId.current) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       }
     },
     [rangeHours],
@@ -46,8 +61,13 @@ export function ServerStatusClient() {
   useEffect(() => {
     setLoading(true);
     void loadStatus();
-    const timer = window.setInterval(() => void loadStatus(), 30_000);
-    return () => window.clearInterval(timer);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void loadStatus();
+    }, 30_000);
+    return () => {
+      window.clearInterval(timer);
+      requestId.current += 1;
+    };
   }, [loadStatus]);
 
   const serverlessStatus = status?.mode === "serverless" ? status : null;
@@ -64,18 +84,35 @@ export function ServerStatusClient() {
     const points = hostStatus.history.filter(
       (point) => point.sampledAt !== currentPoint.sampledAt,
     );
-    return [...points, currentPoint];
+    return [...points, currentPoint].sort(
+      (one, two) => Date.parse(one.sampledAt) - Date.parse(two.sampledAt),
+    );
   }, [hostStatus]);
 
   return (
     <div className="workspace admin-workspace admin-page admin-page--standard server-status-page">
       <AdminPageHeader
-        category="系统与服务"
         description="查看 CPU、内存和磁盘用量。"
         title="运行状态"
+        actions={
+          <button
+            aria-label="刷新服务器状态"
+            className="button secondary"
+            type="button"
+            disabled={refreshing || loading}
+            onClick={() => void loadStatus(true)}
+          >
+            <RefreshCw
+              aria-hidden="true"
+              className={refreshing ? "button-icon spinner" : "button-icon"}
+            />
+            刷新
+          </button>
+        }
       />
 
       {error ? <p className="error-text">{error}</p> : null}
+      {loading && !status ? <SkeletonRows count={4} /> : null}
 
       {serverlessStatus ? (
         <section aria-label="托管依赖状态" className="server-metric-grid">
@@ -161,32 +198,40 @@ export function ServerStatusClient() {
                     </button>
                   ))}
                 </div>
-                <button
-                  aria-label="刷新服务器状态"
-                  className="icon-button subtle"
-                  disabled={refreshing}
-                  onClick={() => void loadStatus(true)}
-                  title="刷新"
-                  type="button"
-                >
-                  <RefreshCw
-                    aria-hidden="true"
-                    className={refreshing ? "spinner" : undefined}
-                  />
-                </button>
               </div>
             </div>
 
             <div className="server-chart-legend" aria-label="图例">
-              <span className="cpu">CPU</span>
-              <span className="memory">内存</span>
-              <span className="disk">磁盘</span>
+              {metrics.map((metric) => (
+                <button
+                  type="button"
+                  key={metric.key}
+                  className={metric.className}
+                  aria-pressed={visibleMetrics.includes(metric.key)}
+                  onClick={() =>
+                    setVisibleMetrics((current) =>
+                      current.includes(metric.key)
+                        ? current.length > 1
+                          ? current.filter((key) => key !== metric.key)
+                          : current
+                        : [...current, metric.key],
+                    )
+                  }
+                >
+                  {metric.label}
+                </button>
+              ))}
             </div>
 
             {loading && !hostStatus ? (
               <div className="skeleton server-chart-skeleton" />
             ) : (
-              <UsageChart hours={rangeHours} points={chartPoints} />
+              <UsageChart
+                hours={rangeHours}
+                points={chartPoints}
+                visibleMetrics={visibleMetrics}
+                sampleIntervalSeconds={hostStatus.sampleIntervalSeconds}
+              />
             )}
 
             <p className="server-sampled-at">
@@ -245,9 +290,13 @@ function MetricCard({
 function UsageChart({
   points,
   hours,
+  visibleMetrics,
+  sampleIntervalSeconds,
 }: {
   points: ServerMetricPoint[];
   hours: number;
+  visibleMetrics: MetricKey[];
+  sampleIntervalSeconds: number;
 }) {
   const width = 760;
   const height = 260;
@@ -255,20 +304,19 @@ function UsageChart({
   const latestPoint = points.at(-1);
   const endTime =
     latestPoint !== undefined ? Date.parse(latestPoint.sampledAt) : Date.now();
-  const startTime = endTime - hours * 60 * 60 * 1_000;
+  const requestedStart = endTime - hours * 60 * 60 * 1_000;
   const visiblePoints = points.filter(
-    (point) => Date.parse(point.sampledAt) >= startTime,
+    (point) => Date.parse(point.sampledAt) >= requestedStart,
   );
+  const startTime =
+    visiblePoints.length > 1
+      ? Math.max(requestedStart, Date.parse(visiblePoints[0]!.sampledAt))
+      : requestedStart;
   const historyDuration =
     visiblePoints.length > 1
       ? Date.parse(visiblePoints.at(-1)?.sampledAt ?? "") -
         Date.parse(visiblePoints[0]?.sampledAt ?? "")
       : 0;
-  const metrics: Array<{ key: MetricKey; className: string }> = [
-    { key: "cpuUsagePercent", className: "cpu" },
-    { key: "memoryUsagePercent", className: "memory" },
-    { key: "diskUsagePercent", className: "disk" },
-  ];
 
   return (
     <div className="server-chart-wrap">
@@ -290,13 +338,22 @@ function UsageChart({
             </g>
           );
         })}
-        {metrics.map((metric) => (
-          <path
-            className={`server-chart-line ${metric.className}`}
-            d={buildPath(visiblePoints, metric.key, startTime, endTime, plot)}
-            key={metric.key}
-          />
-        ))}
+        {metrics
+          .filter((metric) => visibleMetrics.includes(metric.key))
+          .map((metric) => (
+            <path
+              className={`server-chart-line ${metric.className}`}
+              d={buildPath(
+                visiblePoints,
+                metric.key,
+                startTime,
+                endTime,
+                plot,
+                sampleIntervalSeconds * 3000,
+              )}
+              key={metric.key}
+            />
+          ))}
         <text className="server-chart-time" x={plot.left} y={height - 12}>
           {formatChartTime(startTime, hours)}
         </text>
@@ -317,6 +374,7 @@ function buildPath(
   startTime: number,
   endTime: number,
   plot: { left: number; right: number; top: number; bottom: number },
+  gapLimitMs: number,
 ) {
   const duration = Math.max(1, endTime - startTime);
   return points
@@ -327,7 +385,10 @@ function buildPath(
         ((timestamp - startTime) / duration) * (plot.right - plot.left);
       const value = Math.min(100, Math.max(0, point[key]));
       const y = plot.bottom - (value / 100) * (plot.bottom - plot.top);
-      return `${index === 0 ? "M" : "L"} ${x.toFixed(2)} ${y.toFixed(2)}`;
+      const discontinuity =
+        index === 0 ||
+        timestamp - Date.parse(points[index - 1]!.sampledAt) > gapLimitMs;
+      return `${discontinuity ? "M" : "L"} ${x.toFixed(2)} ${y.toFixed(2)}`;
     })
     .join(" ");
 }

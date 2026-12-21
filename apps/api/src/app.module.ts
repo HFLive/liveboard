@@ -4,6 +4,7 @@ import { APP_GUARD } from "@nestjs/core";
 import { ActiveUserGuard } from "./common/active-user.guard";
 import { AiModule } from "./modules/ai/ai.module";
 import { NotificationsModule } from "./modules/notifications/notifications.module";
+import { PrivateChatModule } from "./modules/private-chat/private-chat.module";
 import { AuthModule } from "./modules/auth/auth.module";
 import { ExercisesModule } from "./modules/exercises/exercises.module";
 import { FilesModule } from "./modules/files/files.module";
@@ -45,6 +46,7 @@ import { HfliveAuthModule } from "./modules/hflive-auth/hflive-auth.module";
     StorageModule,
     AiModule,
     NotificationsModule,
+    PrivateChatModule,
     ClassroomsModule,
     TeachingModule,
     BadgesModule,

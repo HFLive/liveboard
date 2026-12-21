@@ -19,6 +19,8 @@ import {
 import { UserBadges } from "@/components/UserBadges";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { AdminSectionSwitch } from "@/components/admin/AdminSectionSwitch";
+import { SkeletonRows } from "@/components/system/ProgressiveLoading";
 
 const colorOptions: Array<{ value: BadgeColor; label: string }> = [
   { value: "gold", label: "金色" },
@@ -51,8 +53,13 @@ export function BadgeManagementClient() {
   const [badgeEditorOpen, setBadgeEditorOpen] = useState(false);
   const [draft, setDraft] = useState<BadgeDraft>(emptyDraft);
   const [search, setSearch] = useState("");
+  const [recipientScope, setRecipientScope] = useState<
+    "all" | "assigned" | "available"
+  >("all");
+  const [badgeSearch, setBadgeSearch] = useState("");
   const [tagId, setTagId] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadingUsers, setLoadingUsers] = useState(true);
   const [saving, setSaving] = useState(false);
   const [busyUserId, setBusyUserId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -60,6 +67,11 @@ export function BadgeManagementClient() {
 
   const selectedBadge =
     badges.find((badge) => badge.id === selectedBadgeId) ?? badges[0] ?? null;
+  const visibleBadges = badges.filter((badge) =>
+    `${badge.name} ${badge.description ?? ""}`
+      .toLocaleLowerCase()
+      .includes(badgeSearch.trim().toLocaleLowerCase()),
+  );
 
   const tags = useMemo(() => {
     const byId = new Map<string, string>();
@@ -79,25 +91,34 @@ export function BadgeManagementClient() {
         user.displayName.toLocaleLowerCase("zh-CN").includes(query) ||
         user.username.toLocaleLowerCase("zh-CN").includes(query);
       const matchesTag = !tagId || user.tags?.some((tag) => tag.id === tagId);
-      return matchesSearch && matchesTag;
+      const assigned = selectedBadge?.recipientIds.includes(user.id) ?? false;
+      return (
+        matchesSearch &&
+        matchesTag &&
+        (recipientScope === "all" ||
+          (recipientScope === "assigned" ? assigned : !assigned))
+      );
     });
-  }, [search, tagId, users]);
+  }, [search, tagId, users, selectedBadge, recipientScope]);
 
   async function load() {
-    setLoading(true);
     setError(null);
     try {
-      const [badgeResult, userResult] = await Promise.all([
-        listAdminBadges(),
-        listUsers(),
+      await Promise.all([
+        listAdminBadges()
+          .then(({ badges: next }) => {
+            setBadges(next);
+            setSelectedBadgeId((current) =>
+              next.some((badge) => badge.id === current)
+                ? current
+                : (next[0]?.id ?? null),
+            );
+          })
+          .finally(() => setLoading(false)),
+        listUsers()
+          .then(({ users: next }) => setUsers(next))
+          .finally(() => setLoadingUsers(false)),
       ]);
-      setBadges(badgeResult.badges);
-      setUsers(userResult.users);
-      setSelectedBadgeId((current) =>
-        badgeResult.badges.some((badge) => badge.id === current)
-          ? current
-          : (badgeResult.badges[0]?.id ?? null),
-      );
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "加载徽章失败");
     } finally {
@@ -142,11 +163,13 @@ export function BadgeManagementClient() {
         });
         setMessage("徽章已更新");
       } else {
-        await createBadge({
+        const result = await createBadge({
           name: draft.name.trim(),
           description: draft.description,
           color: draft.color,
         });
+        setSelectedBadgeId(result.badge.id);
+        setBadgeSearch("");
         setMessage("徽章已创建");
       }
       setBadgeEditorOpen(false);
@@ -205,7 +228,6 @@ export function BadgeManagementClient() {
             新建徽章
           </button>
         }
-        category="人员与权限"
         description="创建徽章并分配给成员，成员最多佩戴 3 个。"
         title="徽章管理"
       />
@@ -213,41 +235,68 @@ export function BadgeManagementClient() {
       {error ? <p className="error-text">{error}</p> : null}
       {message ? <p className="success-text">{message}</p> : null}
 
-      <section className="badge-admin-layout">
+      <section
+        className={`badge-admin-layout${!loading && !selectedBadge ? " is-empty" : ""}`}
+      >
         <div className="badge-catalog">
           <div className="panel-head">
             <h2>徽章</h2>
             <span className="muted">{badges.length} 个</span>
           </div>
+          {badges.length > 0 ? (
+            <label className="search-field badge-catalog-search">
+              <Search aria-hidden="true" />
+              <input
+                aria-label="搜索徽章"
+                placeholder="搜索徽章"
+                value={badgeSearch}
+                onChange={(event) => setBadgeSearch(event.target.value)}
+              />
+            </label>
+          ) : null}
           {loading ? <div className="skeleton badge-list-skeleton" /> : null}
           {!loading && badges.length === 0 ? (
             <div className="empty-panel">
               <BadgeCheck aria-hidden="true" />
               <strong>还没有徽章</strong>
-              <span>创建第一个徽章后即可向成员派发。</span>
+              <button
+                type="button"
+                className="button secondary"
+                onClick={openCreate}
+              >
+                创建第一个徽章
+              </button>
             </div>
           ) : null}
           <div className="badge-catalog-list">
-            {badges.map((badge) => (
+            {visibleBadges.map((badge) => (
               <button
                 className={selectedBadge?.id === badge.id ? "active" : ""}
                 key={badge.id}
-                onClick={() => setSelectedBadgeId(badge.id)}
+                onClick={() => {
+                  setSelectedBadgeId(badge.id);
+                  setRecipientScope("all");
+                }}
+                aria-pressed={selectedBadge?.id === badge.id}
                 type="button"
               >
                 <UserBadges badges={[badge]} />
                 <span>{badge.recipientCount} 人获得</span>
               </button>
             ))}
+            {badges.length > 0 && visibleBadges.length === 0 ? (
+              <p className="admin-subpage-empty">没有匹配的徽章</p>
+            ) : null}
           </div>
         </div>
 
-        <div className="badge-detail">
+        <div className="badge-detail" hidden={!loading && !selectedBadge}>
           {selectedBadge ? (
             <>
               <div className="panel-head badge-detail-head">
                 <div>
                   <UserBadges badges={[selectedBadge]} />
+                  <p>{selectedBadge.recipientCount} 位成员已获得</p>
                   {selectedBadge.description ? (
                     <p>{selectedBadge.description}</p>
                   ) : null}
@@ -271,6 +320,24 @@ export function BadgeManagementClient() {
                   </button>
                 </div>
               </div>
+              <AdminSectionSwitch
+                label="徽章派发范围"
+                value={recipientScope}
+                onChange={setRecipientScope}
+                options={[
+                  {
+                    value: "all",
+                    label: "全部成员",
+                    count: loadingUsers ? undefined : users.length,
+                  },
+                  {
+                    value: "assigned",
+                    label: "已分配",
+                    count: selectedBadge.recipientCount,
+                  },
+                  { value: "available", label: "未分配" },
+                ]}
+              />
               <div className="badge-member-toolbar">
                 <label className="search-field">
                   <Search aria-hidden="true" />
@@ -295,38 +362,49 @@ export function BadgeManagementClient() {
                 </select>
               </div>
               <div className="badge-member-list">
-                {filteredUsers.map((user) => {
-                  const awarded = selectedBadge.recipientIds.includes(user.id);
-                  return (
-                    <label key={user.id}>
-                      <input
-                        checked={awarded}
-                        disabled={busyUserId === user.id}
-                        onChange={() => void toggleRecipient(user.id, awarded)}
-                        type="checkbox"
-                      />
-                      <span className="badge-member-identity">
-                        <UserProfileLink compactBadges user={user} />
-                        <small>@{user.username}</small>
-                      </span>
-                      <span className="user-tag-list">
-                        {user.tags?.map((tag) => (
-                          <span className="user-tag" key={tag.id}>
-                            {tag.name}
-                          </span>
-                        ))}
-                      </span>
-                      <span className="muted">
-                        {awarded ? "已分配" : "未分配"}
-                      </span>
-                    </label>
-                  );
-                })}
-                {filteredUsers.length === 0 ? (
+                {loadingUsers ? (
+                  <SkeletonRows compact count={5} />
+                ) : (
+                  filteredUsers.map((user) => {
+                    const awarded = selectedBadge.recipientIds.includes(
+                      user.id,
+                    );
+                    return (
+                      <label key={user.id}>
+                        <input
+                          checked={awarded}
+                          disabled={busyUserId !== null}
+                          aria-label={`${awarded ? "收回" : "派发"}${user.displayName}的徽章`}
+                          onChange={() =>
+                            void toggleRecipient(user.id, awarded)
+                          }
+                          type="checkbox"
+                        />
+                        <span className="badge-member-identity">
+                          <UserProfileLink compactBadges user={user} />
+                          <small>@{user.username}</small>
+                        </span>
+                        <span className="user-tag-list">
+                          {user.tags?.map((tag) => (
+                            <span className="user-tag" key={tag.id}>
+                              {tag.name}
+                            </span>
+                          ))}
+                        </span>
+                        <span className="muted">
+                          {awarded ? "已分配" : "未分配"}
+                        </span>
+                      </label>
+                    );
+                  })
+                )}
+                {!loadingUsers && filteredUsers.length === 0 ? (
                   <p className="empty-cell">没有匹配的成员</p>
                 ) : null}
               </div>
             </>
+          ) : loading ? (
+            <SkeletonRows count={4} />
           ) : (
             <div className="empty-panel">
               <span>选择或新建徽章后分配成员。</span>

@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { Database, RotateCcw, Save, School } from "lucide-react";
+import { Database, RotateCcw, Save, School, Search } from "lucide-react";
 import {
   getStorageQuotaDefaults,
   listClassrooms,
@@ -16,6 +16,7 @@ import type { ClassroomSummary } from "@liveboard/shared";
 import { roleLabel } from "@/lib/labels";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { AdminSectionSwitch } from "@/components/admin/AdminSectionSwitch";
 import { TableSkeletonRows } from "@/components/system/ProgressiveLoading";
 
 export function StorageManagementClient() {
@@ -35,6 +36,11 @@ export function StorageManagementClient() {
     "usage-desc",
   );
   const [loading, setLoading] = useState(true);
+  const [scope, setScope] = useState<"member" | "classroom" | "defaults">(
+    "member",
+  );
+  const [query, setQuery] = useState("");
+  const term = query.trim().toLocaleLowerCase();
 
   const totalUsedBytes = useMemo(
     () => items.reduce((sum, item) => sum + item.storageUsedBytes, 0),
@@ -46,24 +52,36 @@ export function StorageManagementClient() {
   );
   const sortedItems = useMemo(
     () =>
-      [...items].sort((left, right) => {
-        if (sort === "name") {
-          return left.user.displayName.localeCompare(right.user.displayName);
-        }
-        return usageRatio(right) - usageRatio(left) === 0
-          ? 0
-          : sort === "usage-asc"
-            ? usageRatio(left) - usageRatio(right)
-            : usageRatio(right) - usageRatio(left);
-      }),
-    [items, sort],
+      items
+        .filter((item) =>
+          `${item.user.displayName} ${item.user.username}`
+            .toLocaleLowerCase()
+            .includes(term),
+        )
+        .sort((left, right) => {
+          if (sort === "name") {
+            return left.user.displayName.localeCompare(right.user.displayName);
+          }
+          return usageRatio(right) - usageRatio(left) === 0
+            ? 0
+            : sort === "usage-asc"
+              ? usageRatio(left) - usageRatio(right)
+              : usageRatio(right) - usageRatio(left);
+        }),
+    [items, sort, term],
   );
   const sortedClassrooms = useMemo(
     () =>
-      [...classrooms].sort(
-        (left, right) => usageRatio(right) - usageRatio(left),
-      ),
-    [classrooms],
+      classrooms
+        .filter((item) => item.name.toLocaleLowerCase().includes(term))
+        .sort((left, right) =>
+          sort === "name"
+            ? left.name.localeCompare(right.name)
+            : sort === "usage-asc"
+              ? usageRatio(left) - usageRatio(right)
+              : usageRatio(right) - usageRatio(left),
+        ),
+    [classrooms, sort, term],
   );
 
   function usageRatio(item: {
@@ -121,6 +139,7 @@ export function StorageManagementClient() {
   }, []);
 
   function parseDraft(draft: string): number | null {
+    if (!draft.trim()) return null;
     const quotaMb = Number(draft);
     if (!Number.isFinite(quotaMb) || quotaMb < 0) return null;
     return Math.round(quotaMb * 1024 * 1024);
@@ -234,7 +253,6 @@ export function StorageManagementClient() {
   return (
     <div className="workspace admin-workspace admin-page admin-page--wide admin-storage-page">
       <AdminPageHeader
-        category="内容与资源"
         description="设置默认容量，并调整成员或课堂的独立上限。"
         title="容量管理"
       />
@@ -277,7 +295,29 @@ export function StorageManagementClient() {
         </article>
       </section>
 
-      <section className="workbench-main">
+      <AdminSectionSwitch
+        label="容量管理范围"
+        value={scope}
+        onChange={(next) => {
+          setScope(next);
+          setQuery("");
+        }}
+        options={[
+          {
+            value: "member",
+            label: "成员附件",
+            count: loading ? undefined : items.length,
+          },
+          {
+            value: "classroom",
+            label: "课堂文件",
+            count: loading ? undefined : classrooms.length,
+          },
+          { value: "defaults", label: "默认容量" },
+        ]}
+      />
+
+      <section className="workbench-main" hidden={scope !== "defaults"}>
         <div className="panel-head">
           <div>
             <h2>
@@ -369,7 +409,30 @@ export function StorageManagementClient() {
         </div>
       </section>
 
-      <section className="workbench-main">
+      {scope !== "defaults" ? (
+        <div className="admin-list-toolbar">
+          <label className="search-field">
+            <Search aria-hidden="true" />
+            <input
+              aria-label="搜索容量记录"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={scope === "member" ? "搜索成员" : "搜索课堂"}
+            />
+          </label>
+          <select
+            aria-label="容量列表排序"
+            className="select compact-select"
+            value={sort}
+            onChange={(event) => setSort(event.target.value as typeof sort)}
+          >
+            <option value="usage-desc">使用率从高到低</option>
+            <option value="usage-asc">使用率从低到高</option>
+            <option value="name">按名称</option>
+          </select>
+        </div>
+      ) : null}
+      <section className="workbench-main" hidden={scope !== "member"}>
         <div className="panel-head">
           <div>
             <h2>
@@ -377,16 +440,9 @@ export function StorageManagementClient() {
               成员附件
             </h2>
           </div>
-          <select
-            aria-label="容量列表排序"
-            className="select compact-select"
-            onChange={(event) => setSort(event.target.value as typeof sort)}
-            value={sort}
-          >
-            <option value="usage-desc">使用率从高到低</option>
-            <option value="usage-asc">使用率从低到高</option>
-            <option value="name">按成员名称</option>
-          </select>
+          <span className="muted">
+            {loading ? "" : `${sortedItems.length} 位成员`}
+          </span>
         </div>
         <div className="table-wrap">
           <table className="table responsive-table">
@@ -475,10 +531,10 @@ export function StorageManagementClient() {
                   </td>
                 </tr>
               ))}
-              {!loading && items.length === 0 ? (
+              {!loading && sortedItems.length === 0 ? (
                 <tr>
                   <td className="empty-cell" colSpan={7}>
-                    暂无成员
+                    {term ? "没有匹配的成员" : "暂无成员"}
                   </td>
                 </tr>
               ) : null}
@@ -487,7 +543,7 @@ export function StorageManagementClient() {
         </div>
       </section>
 
-      <section className="workbench-main">
+      <section className="workbench-main" hidden={scope !== "classroom"}>
         <div className="panel-head">
           <div>
             <h2>
@@ -575,10 +631,10 @@ export function StorageManagementClient() {
                   </td>
                 </tr>
               ))}
-              {!loading && classrooms.length === 0 ? (
+              {!loading && sortedClassrooms.length === 0 ? (
                 <tr>
                   <td className="empty-cell" colSpan={6}>
-                    暂无课堂。
+                    {term ? "没有匹配的课堂" : "暂无课堂。"}
                   </td>
                 </tr>
               ) : null}

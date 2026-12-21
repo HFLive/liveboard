@@ -3,8 +3,8 @@
 }
 
 .token-list {
-  width: min(960px, 100%);
-  margin-inline: auto;
+  width: 100%;
+  margin-inline: 0;
 }
 
 /* ---- 创建弹窗与一次性密钥 ---- */
@@ -242,6 +242,13 @@
   color: var(--muted);
   font-size: 12px;
 }
+.token-filter-toolbar {
+  margin-top: 12px;
+}
+.token-status.active {
+  color: var(--text-soft);
+  background: var(--fill-active);
+}
 
 .token-list-empty {
   color: var(--muted);
@@ -317,15 +324,12 @@
   flex: 0 0 auto;
 }
 
-/* 状态标签只标异常；行操作按钮桌面端 hover 才出现 */
-.token-row-actions .button.secondary {
-  opacity: 0;
-  transition: opacity 120ms ease;
+.token-row-actions .button.secondary:not(.danger) {
+  background: transparent;
+  color: var(--text-soft);
 }
-
-.token-row:hover .token-row-actions .button.secondary,
-.token-row:focus-within .token-row-actions .button.secondary {
-  opacity: 1;
+.token-row-actions .button.secondary:not(.danger):hover {
+  background: var(--fill-hover);
 }
 
 .token-status {
@@ -334,13 +338,6 @@
   padding: 3px 8px;
   color: var(--muted);
   font-size: 12px;
-}
-
-/* 窄屏：行内操作常显、字段纵向堆叠 */
-@media (max-width: 1080px) {
-  .token-row-actions .button.secondary {
-    opacity: 1;
-  }
 }
 
 @media (max-width: 720px) {

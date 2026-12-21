@@ -17,6 +17,9 @@
       "@liveboard/shared/bilibili": ["../../packages/shared/src/bilibili.ts"],
       "@liveboard/shared/resource-name": [
         "../../packages/shared/src/resource-name.ts"
+      ],
+      "@liveboard/shared/private-chat": [
+        "../../packages/shared/src/private-chat.ts"
       ]
     }
   },

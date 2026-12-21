@@ -35,6 +35,7 @@ export default function RootLayout() {
           <Stack.Screen name="thread/new" options={{ title: "发帖" }} />
           <Stack.Screen name="deck/[id]" options={{ title: "课件" }} />
           <Stack.Screen name="chat/[id]" options={{ title: "AI" }} />
+          <Stack.Screen name="private-chat/[id]" options={{ title: "私聊" }} />
           <Stack.Screen name="preview" options={{ title: "文件" }} />
         </Stack>
       </SessionProvider>

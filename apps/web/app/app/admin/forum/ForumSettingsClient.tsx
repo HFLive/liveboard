@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { MessageSquare, Plus, Save, Trash2, X } from "lucide-react";
+import { MessageSquare, Plus, Save, Search, Trash2, X } from "lucide-react";
 import type { ForumCategorySummary } from "@liveboard/shared";
 import {
   createForumCategory,
@@ -35,10 +35,22 @@ export function ForumSettingsClient() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loadingCategories, setLoadingCategories] = useState(true);
+  const [query, setQuery] = useState("");
+  const [saving, setSaving] = useState(false);
+  const visibleCategories = categories.filter((category) =>
+    `${category.name} ${category.description ?? ""}`
+      .toLocaleLowerCase()
+      .includes(query.trim().toLocaleLowerCase()),
+  );
   const selectedCategory = useMemo(
     () => categories.find((category) => category.id === selectedId) ?? null,
     [categories, selectedId],
   );
+  const dirty =
+    selectedCategory !== null &&
+    (editDraft.name !== selectedCategory.name ||
+      editDraft.description !== (selectedCategory.description ?? "") ||
+      editDraft.sortOrder !== selectedCategory.sortOrder);
 
   async function loadCategories() {
     const result = await listForumCategories();
@@ -80,6 +92,7 @@ export function ForumSettingsClient() {
       const result = await createForumCategory(createDraft);
       setCreateDraft(emptyDraft);
       setShowCreateModal(false);
+      setQuery("");
       setMessage("版块已创建");
       await loadCategories();
       setSelectedId(result.category.id);
@@ -91,12 +104,13 @@ export function ForumSettingsClient() {
   async function onSaveCategory(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!selectedCategory) {
+    if (!selectedCategory || saving || !dirty) {
       return;
     }
 
     setError(null);
     setMessage(null);
+    setSaving(true);
 
     try {
       const result = await updateForumCategory(selectedCategory.id, editDraft);
@@ -108,6 +122,8 @@ export function ForumSettingsClient() {
       setMessage("版块已保存");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "保存版块失败");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -137,9 +153,18 @@ export function ForumSettingsClient() {
   return (
     <div className="workspace admin-workspace admin-page admin-page--standard forum-admin-page">
       <AdminPageHeader
-        category="内容与资源"
         description="创建、编辑和排序论坛版块。"
         title="版块管理"
+        actions={
+          <button
+            className="button"
+            type="button"
+            onClick={() => setShowCreateModal(true)}
+          >
+            <Plus aria-hidden="true" className="button-icon" />
+            新建版块
+          </button>
+        }
       />
 
       {error ? <p className="error-text">{error}</p> : null}
@@ -160,20 +185,21 @@ export function ForumSettingsClient() {
                   `${categories.length} 个`
                 )}
               </span>
-              <button
-                className="button secondary"
-                onClick={() => setShowCreateModal(true)}
-                type="button"
-              >
-                <Plus aria-hidden="true" className="button-icon" />
-                新建版块
-              </button>
             </div>
           </div>
+          <label className="search-field forum-admin-search">
+            <Search aria-hidden="true" />
+            <input
+              aria-label="搜索论坛版块"
+              placeholder="搜索版块"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
 
           <div className="forum-admin-category-list">
             {loadingCategories ? <SkeletonRows compact count={4} /> : null}
-            {categories.map((category) => (
+            {visibleCategories.map((category) => (
               <button
                 className={
                   selectedId === category.id
@@ -181,16 +207,29 @@ export function ForumSettingsClient() {
                     : "forum-admin-category-row"
                 }
                 key={category.id}
-                onClick={() => setSelectedId(category.id)}
+                onClick={() => {
+                  if (
+                    !dirty ||
+                    category.id === selectedId ||
+                    window.confirm("当前版块有未保存的修改，是否切换？")
+                  )
+                    setSelectedId(category.id);
+                }}
+                aria-pressed={selectedId === category.id}
                 type="button"
               >
                 <span>
                   <strong>{category.name}</strong>
                   <small>{category.description || "—"}</small>
                 </span>
-                <em>{category.threadCount}</em>
+                <em>{category.threadCount} 帖</em>
               </button>
             ))}
+            {!loadingCategories &&
+            categories.length > 0 &&
+            visibleCategories.length === 0 ? (
+              <p className="admin-subpage-empty">没有匹配的版块</p>
+            ) : null}
             {!loadingCategories && categories.length === 0 ? (
               <div className="empty-panel compact">
                 <strong>还没有论坛版块</strong>
@@ -203,7 +242,13 @@ export function ForumSettingsClient() {
         <section className="workbench-main">
           <div className="panel-head">
             <div>
-              <h2>版块信息</h2>
+              <h2>{selectedCategory?.name ?? "版块信息"}</h2>
+              {selectedCategory ? (
+                <p>
+                  {selectedCategory.threadCount} 个帖子 · 排序{" "}
+                  {selectedCategory.sortOrder}
+                </p>
+              ) : null}
             </div>
           </div>
 
@@ -260,12 +305,28 @@ export function ForumSettingsClient() {
               <div className="button-row left forum-category-save-row">
                 <button
                   className="button"
-                  disabled={!editDraft.name.trim()}
+                  disabled={!editDraft.name.trim() || !dirty || saving}
                   type="submit"
                 >
                   <Save aria-hidden="true" className="button-icon" />
-                  保存版块信息
+                  {saving ? "保存中…" : "保存版块信息"}
                 </button>
+                {dirty ? (
+                  <button
+                    type="button"
+                    className="button secondary"
+                    disabled={saving}
+                    onClick={() =>
+                      setEditDraft({
+                        name: selectedCategory.name,
+                        description: selectedCategory.description ?? "",
+                        sortOrder: selectedCategory.sortOrder,
+                      })
+                    }
+                  >
+                    撤销修改
+                  </button>
+                ) : null}
               </div>
               <div className="forum-category-danger-zone">
                 <div>

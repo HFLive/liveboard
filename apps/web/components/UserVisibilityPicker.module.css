@@ -65,23 +65,32 @@
   width: 100%;
   min-width: 0;
   padding: 7px 10px 7px 32px;
-  border: 0;
-  border-radius: 9px;
-  background: var(--surface-soft);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--fill-subtle);
   color: var(--text);
   font: inherit;
   font-size: 0.78rem;
   outline: 0;
 }
 
-.search input:focus {
-  box-shadow: 0 0 0 2px var(--focus-ring);
+.search input:hover,
+.tagFilter:hover {
+  background: var(--fill-hover);
+}
+
+.search input:focus,
+.tagFilter:focus {
+  border-color: var(--text-soft);
+  background: var(--fill-subtle);
+  outline: none;
+  box-shadow: none;
 }
 
 .tagFilter {
-  border: 0;
-  border-radius: 9px;
-  background: var(--surface-soft);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--fill-subtle);
   color: var(--text);
   font: inherit;
   font-size: 0.78rem;

@@ -11,6 +11,10 @@ import type {
   TeachingDeckSummary,
   UserProfile,
   UserSummary,
+  PrivateChatPeer,
+  PrivateConversationList,
+  PrivateMessagePage,
+  PrivateMessageSummary,
 } from "@liveboard/shared";
 import { ApiError, apiUrl, authHeaders, request } from "./client";
 import { consumeAiStream, type AiStreamHandlers } from "./stream";
@@ -95,6 +99,48 @@ export function logout() {
 
 export function getMe() {
   return request<{ user: UserProfile }>("/auth/me");
+}
+
+export function listPrivateChats(cursor?: string) {
+  return request<PrivateConversationList>(
+    `/private-chat${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`,
+  );
+}
+
+export function searchPrivateChatContacts(query: string) {
+  return request<{ contacts: PrivateChatPeer[] }>(
+    `/private-chat/contacts?q=${encodeURIComponent(query)}`,
+  );
+}
+
+export function getPrivateMessages(peerId: string, before?: number) {
+  return request<PrivateMessagePage>(
+    `/private-chat/${encodeURIComponent(peerId)}${before ? `?before=${before}` : ""}`,
+  );
+}
+
+export function sendPrivateMessage(
+  peerId: string,
+  content: string,
+  clientId: string,
+) {
+  return request<{ message: PrivateMessageSummary }>(
+    `/private-chat/${encodeURIComponent(peerId)}`,
+    {
+      method: "POST",
+      body: JSON.stringify({ content, clientId }),
+    },
+  );
+}
+
+export function readPrivateMessages(peerId: string, through: number) {
+  return request<{ updatedCount: number }>(
+    `/private-chat/${encodeURIComponent(peerId)}/read`,
+    {
+      method: "POST",
+      body: JSON.stringify({ through }),
+    },
+  );
 }
 
 export function listClassrooms() {

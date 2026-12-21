@@ -10,10 +10,10 @@
 }
 
 .forum-admin-page .forum-admin-layout {
-  grid-template-columns: 300px minmax(0, 680px);
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
   gap: 24px;
-  width: min(1020px, 100%);
-  margin-inline: auto;
+  width: 100%;
+  margin-inline: 0;
 }
 
 .forum-admin-page .workbench-main {
@@ -24,6 +24,14 @@
 .forum-admin-page .forum-admin-category-list {
   display: grid;
   gap: 2px;
+}
+.forum-admin-page .forum-admin-search {
+  margin: 4px 0 10px;
+  width: 100%;
+}
+.forum-admin-page .forum-admin-category-row em {
+  color: var(--muted);
+  font-size: 11px;
 }
 
 .forum-admin-page .forum-admin-category-row {
@@ -43,7 +51,7 @@
 .forum-admin-page .forum-admin-category-row.active,
 .forum-admin-page .forum-admin-category-row.active:hover {
   border-color: transparent;
-  background: var(--accent-soft);
+  background: var(--fill-active);
 }
 
 .forum-admin-page .forum-admin-category-row:last-child {
@@ -55,10 +63,6 @@
   gap: 12px;
   width: min(620px, 100%);
   padding: 14px 0;
-}
-
-.forum-admin-page .profile-form :is(.input, .textarea) {
-  background: var(--fill-subtle);
 }
 
 .forum-admin-page .field-hint {
@@ -103,7 +107,7 @@
     flex: 0 0 auto;
     gap: 32px;
     min-height: auto;
-    margin-inline: auto;
+    margin-inline: 0;
   }
 
   .workspace.forum-admin-page .forum-admin-layout > :first-child,

@@ -21,12 +21,6 @@
     box-sizing: border-box;
     max-width: 1040px;
   }
-
-  /* 表格行间距（border-spacing: 0 2px）会在首行上方多出 2px，
-     上移抵消，使右栏首行与左栏树首行顶端对齐。 */
-  .files-layout .table-wrap {
-    margin-top: -2px;
-  }
 }
 
 .workspace .content-path-head {
@@ -101,10 +95,6 @@
   padding-top: 0;
   padding-bottom: 0;
   vertical-align: middle;
-}
-
-.files-layout .content-items-table {
-  border-spacing: 0 2px;
 }
 
 .files-layout .content-items-table > tbody > tr > td:first-child {
@@ -803,15 +793,19 @@
   max-width: 360px;
   min-height: 34px;
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: 10px;
   background: var(--fill-subtle);
   color: var(--muted);
   padding: 0 9px;
 }
 
+.content-drive-search:hover {
+  background: var(--fill-hover);
+}
+
 .content-drive-search:focus-within {
-  border-color: var(--line-strong);
-  background: var(--bg);
+  border-color: var(--text-soft);
+  background: var(--fill-subtle);
   color: var(--text-soft);
 }
 
@@ -1167,19 +1161,6 @@
 .content-drive-table > tbody > .content-drive-row.is-selected > td,
 .content-drive-table > tbody > .content-drive-row.is-selected:hover > td {
   background: var(--fill-active);
-}
-
-/* 列表行 hover 是通栏矩形，去掉 redesign 共享规则给首尾单元格加的
-   10px 圆角两端。 */
-.workspace.content-workspace
-  .content-drive-table
-  tr:hover
-  td:first-child:not(.empty-cell),
-.workspace.content-workspace
-  .content-drive-table
-  tr:hover
-  td:last-child:not(.empty-cell) {
-  border-radius: 0;
 }
 
 .content-drive-table .content-folder-link,
@@ -2168,14 +2149,20 @@
   gap: 7px;
   min-width: 0;
   min-height: 34px;
+  border: 1px solid transparent;
   border-radius: 10px;
   background: var(--fill-subtle);
   padding: 0 9px;
   color: var(--muted);
 }
 
+.folder-destination-search:hover {
+  background: var(--fill-hover);
+}
+
 .folder-destination-search:focus-within {
-  box-shadow: 0 0 0 2px var(--focus-ring);
+  border-color: var(--text-soft);
+  background: var(--fill-subtle);
 }
 
 .folder-destination-search > svg {

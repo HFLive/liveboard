@@ -607,8 +607,8 @@
   }
 
   .ai-workspace .home-ai-composer:focus-within {
-    border-color: var(--accent-dark);
-    box-shadow: 0 0 0 2px rgba(181, 138, 74, 0.12);
+    border-color: var(--text-soft);
+    box-shadow: none;
   }
 
   .ai-workspace .home-ai-composer textarea {
@@ -682,8 +682,6 @@
 
   .app-main .workspace.ai-workspace .ai-history-search input {
     min-height: 36px;
-    border: 0;
-    background: var(--fill-subtle);
     padding-left: 34px;
     font-size: 12px;
   }
@@ -722,8 +720,8 @@
   }
 
   .app-main .workspace.ai-workspace .home-ai-composer:focus-within {
-    border-color: var(--accent-dark);
-    box-shadow: 0 0 0 2px rgba(181, 138, 74, 0.12);
+    border-color: var(--text-soft);
+    box-shadow: none;
   }
 
   .app-main
@@ -805,15 +803,43 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
     gap: 6px 12px;
-    border: 0;
-    border-radius: 10px;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
     background: transparent;
     padding: 12px 6px;
   }
 
   .exercises-workspace .responsive-table td {
     display: block;
+    border-bottom: 0;
     padding: 0;
+  }
+
+  .exercises-workspace .responsive-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .workspace.exercises-workspace
+    .responsive-table
+    tbody
+    tr:hover
+    td:where(:not(.empty-cell)) {
+    background: transparent;
+  }
+
+  @media (hover: hover) {
+    .exercises-workspace
+      .responsive-table
+      tbody
+      tr:where(
+        :not(
+          .progressive-table-skeleton-row,
+          [aria-hidden="true"],
+          :has(.empty-cell)
+        )
+      ):hover {
+      background: var(--fill-hover);
+    }
   }
 
   .exercises-workspace .responsive-table td::before {

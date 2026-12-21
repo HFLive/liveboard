@@ -28,6 +28,8 @@ import {
 } from "@/lib/api";
 import { formatDateTime } from "@/lib/labels";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { AdminSectionSwitch } from "@/components/admin/AdminSectionSwitch";
+import { SkeletonRows } from "@/components/system/ProgressiveLoading";
 
 const WEEKDAY_LABELS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => i);
@@ -92,6 +94,7 @@ function dumpSizeLabel(job: BackupJobSummary): string {
 }
 
 export function BackupClient() {
+  const [section, setSection] = useState<"records" | "settings">("records");
   const [info, setInfo] = useState<BackupInfo | null>(null);
   const [jobs, setJobs] = useState<BackupJobSummary[]>([]);
   // 设置表单状态（未加载前为 null，避免用默认值覆盖真实设置）。
@@ -293,7 +296,6 @@ export function BackupClient() {
   return (
     <div className="workspace admin-workspace admin-page admin-page--focused backup-page">
       <AdminPageHeader
-        category="系统与服务"
         title="备份与回滚"
         description="自动/手动备份数据库与文件，出错时可从备份点恢复。"
       />
@@ -320,11 +322,21 @@ export function BackupClient() {
         </section>
       ) : (
         <section className="backup-layout">
+          <AdminSectionSwitch
+            label="备份管理"
+            value={section}
+            onChange={setSection}
+            options={[
+              { value: "records", label: "备份与回滚记录" },
+              { value: "settings", label: "自动备份设置" },
+            ]}
+          />
           <div className="backup-sections">
             {/* 备份设置 */}
             <section
               className="backup-section"
               aria-labelledby="backup-settings-title"
+              hidden={section !== "settings"}
             >
               <div className="panel-head">
                 <div>
@@ -494,6 +506,7 @@ export function BackupClient() {
             <section
               className="backup-section"
               aria-labelledby="backup-jobs-title"
+              hidden={section !== "records"}
             >
               <div className="panel-head backup-panel-head">
                 <div>
@@ -504,7 +517,7 @@ export function BackupClient() {
                 </div>
                 <button
                   className="button small"
-                  disabled={starting || anyRunning}
+                  disabled={!info?.supported || starting || anyRunning}
                   onClick={() => void onStartBackup()}
                 >
                   {starting ? (
@@ -543,7 +556,10 @@ export function BackupClient() {
                 </p>
               )}
               <div className="backup-jobs-list">
-                {visibleJobs.length === 0 && (
+                {!info && !loadError ? (
+                  <SkeletonRows compact count={4} />
+                ) : null}
+                {info && visibleJobs.length === 0 && (
                   <p className="backup-empty-hint">
                     {LIST_EMPTY_HINTS[listTab]}
                   </p>

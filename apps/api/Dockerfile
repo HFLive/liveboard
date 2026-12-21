@@ -1,4 +1,6 @@
-FROM node:22-alpine AS deps
+# Alpine 3.23 retains the PostgreSQL 16 client required by the runner.
+ARG NODE_IMAGE=node:22-alpine3.23
+FROM ${NODE_IMAGE} AS deps
 WORKDIR /app
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -9,7 +11,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm config set store-dir /pnpm/store \
     && pnpm install --frozen-lockfile
 
-FROM node:22-alpine AS builder
+FROM ${NODE_IMAGE} AS builder
 WORKDIR /app
 RUN corepack enable
 COPY --from=deps /root/.cache/node/corepack /root/.cache/node/corepack
@@ -28,7 +30,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     && pnpm --filter @liveboard/api deploy --prod --legacy --trust-lockfile --ignore-scripts /prod/api \
     && node /prod/api/node_modules/prisma/build/index.js generate --schema /prod/api/prisma/schema.prisma
 
-FROM node:22-alpine AS runner
+FROM ${NODE_IMAGE} AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 # 数据迁移导出/导入依赖 pg_dump/pg_restore/psql。锁定 major 16，与自托管

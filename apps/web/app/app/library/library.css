@@ -19,7 +19,7 @@
 }
 
 .workspace.library-workspace .asset-list-row.active:hover {
-  background: var(--line);
+  background: var(--fill-active);
 }
 
 /* 文件详情始终脱离文档流。选择文件只能叠加浮窗，不能改变列表宽度。 */

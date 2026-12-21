@@ -124,7 +124,6 @@ export function StorageBackendClient() {
   return (
     <div className="workspace admin-workspace admin-page admin-page--focused storage-backend-page">
       <AdminPageHeader
-        category="系统与服务"
         description="配置文件存储、上传和下载方式。"
         title="存储后端"
       />
@@ -297,7 +296,7 @@ export function StorageBackendClient() {
           </section>
 
           <form onSubmit={(event) => void onSave(event)}>
-            <section className="storage-backend-section">
+            <section className="storage-backend-section storage-location-section">
               <div className="panel-head">
                 <div>
                   <h2>存储位置</h2>
@@ -568,74 +567,77 @@ export function StorageBackendClient() {
               ) : null}
             </section>
 
-            <section className="storage-backend-section">
-              <div className="panel-head">
-                <div>
-                  <h2>上传设置</h2>
-                  <p>
-                    中转上传兼容性更好；签名直入不占服务器带宽，但需要配置
-                    CORS。大于 8MiB 的文件会自动分片，上传浮窗显示实际字节进度。
-                    直传失败时会自动改用中转。
-                  </p>
-                </div>
-              </div>
-              {backend === "oss" ? (
-                <div>
-                  <div className="segmented-control storage-download-mode">
-                    <button
-                      className={uploadMode === "relay" ? "active" : ""}
-                      onClick={() => setUploadMode("relay")}
-                      type="button"
-                    >
-                      服务器中转
-                    </button>
-                    <button
-                      className={uploadMode === "direct" ? "active" : ""}
-                      onClick={() => setUploadMode("direct")}
-                      type="button"
-                    >
-                      签名直入
-                    </button>
+            <div className="storage-transfer-grid">
+              <section className="storage-backend-section">
+                <div className="panel-head">
+                  <div>
+                    <h2>上传方式</h2>
+                    <p>
+                      中转上传兼容性更好；签名直入不占服务器带宽，但需要配置
+                      CORS。大于 8MiB
+                      的文件会自动分片，上传浮窗显示实际字节进度。
+                      直传失败时会自动改用中转。
+                    </p>
                   </div>
-                  {uploadMode === "direct" ? (
-                    <small className="field-hint storage-backend-inline-hint">
-                      需配置 Bucket CORS：来源为本站地址，允许 POST、PUT，允许
-                      Headers 填 *，暴露 ETag。详见上方指南。
-                    </small>
-                  ) : null}
                 </div>
-              ) : (
-                <p className="field-hint">服务器存储固定使用中转上传。</p>
-              )}
-            </section>
+                {backend === "oss" ? (
+                  <div>
+                    <div className="segmented-control storage-download-mode">
+                      <button
+                        className={uploadMode === "relay" ? "active" : ""}
+                        onClick={() => setUploadMode("relay")}
+                        type="button"
+                      >
+                        服务器中转
+                      </button>
+                      <button
+                        className={uploadMode === "direct" ? "active" : ""}
+                        onClick={() => setUploadMode("direct")}
+                        type="button"
+                      >
+                        签名直入
+                      </button>
+                    </div>
+                    {uploadMode === "direct" ? (
+                      <small className="field-hint storage-backend-inline-hint">
+                        需配置 Bucket CORS：来源为本站地址，允许 POST、PUT，允许
+                        Headers 填 *，暴露 ETag。详见上方指南。
+                      </small>
+                    ) : null}
+                  </div>
+                ) : (
+                  <p className="field-hint">服务器存储固定使用中转上传。</p>
+                )}
+              </section>
 
-            <section className="storage-backend-section">
-              <div className="panel-head">
-                <div>
-                  <h2>下载设置</h2>
-                  <p>
-                    签名直出不占服务器带宽，链接 10
-                    分钟内有效；服务器存储始终使用中转。
-                  </p>
+              <section className="storage-backend-section">
+                <div className="panel-head">
+                  <div>
+                    <h2>下载方式</h2>
+                    <p>
+                      签名直出不占服务器带宽，链接 10
+                      分钟内有效；服务器存储始终使用中转。
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <div className="segmented-control storage-download-mode">
-                <button
-                  className={downloadMode === "proxy" ? "active" : ""}
-                  onClick={() => setDownloadMode("proxy")}
-                  type="button"
-                >
-                  服务器中转
-                </button>
-                <button
-                  className={downloadMode === "direct" ? "active" : ""}
-                  onClick={() => setDownloadMode("direct")}
-                  type="button"
-                >
-                  签名直出
-                </button>
-              </div>
-            </section>
+                <div className="segmented-control storage-download-mode">
+                  <button
+                    className={downloadMode === "proxy" ? "active" : ""}
+                    onClick={() => setDownloadMode("proxy")}
+                    type="button"
+                  >
+                    服务器中转
+                  </button>
+                  <button
+                    className={downloadMode === "direct" ? "active" : ""}
+                    onClick={() => setDownloadMode("direct")}
+                    type="button"
+                  >
+                    签名直出
+                  </button>
+                </div>
+              </section>
+            </div>
 
             <div className="storage-backend-actions">
               <button className="button" disabled={saving}>

@@ -51,6 +51,8 @@ const BUSINESS_TABLES = [
   "PermissionGrant",
   "Notification",
   "NotificationRecipient",
+  "PrivateConversation",
+  "PrivateMessage",
   "AiSettings",
   "AiProviderConfig",
   "AiRetrievalSettings",
