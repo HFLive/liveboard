@@ -8,6 +8,7 @@ import {
   type SystemSettings,
 } from "@/lib/api";
 import { setAppTimeZone } from "@/lib/labels";
+import { DARK_FAVICON_PATH, DEFAULT_FAVICON_PATH } from "@/lib/routes";
 
 let currentIconSettings: AppIconSettings = {
   faviconUrl: null,
@@ -15,8 +16,6 @@ let currentIconSettings: AppIconSettings = {
   faviconDarkUrl: null,
 };
 let iconSettingsResolved = false;
-let defaultFaviconResetRequired = false;
-const DEFAULT_FAVICON_PATH = "/favicon.ico?v=liveboard-default-1";
 const ICON_SETTINGS_CACHE_KEY = "liveboard:site-icon-settings:v1";
 
 type AppIconSettings = Pick<
@@ -31,6 +30,9 @@ export function AppSettingsProvider({ children }: { children: ReactNode }) {
     const cachedSettings = readCachedAppIconSettings();
     if (cachedSettings) {
       applyResolvedAppIconSettings(cachedSettings);
+    } else {
+      // 由同一处管理所有 link，避免 Next.js 在导航时把默认图标排到主题图标之后。
+      applyAppIconSettings();
     }
   }, []);
 
@@ -58,7 +60,6 @@ export function AppSettingsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Next.js 会在路由切换时同步页面 head。每次切换后重新应用工作区图标，
     // 避免运行时插入的 favicon 被路由元数据清理，导致各页面图标不一致。
-    // 首次公开配置还未返回时不额外请求空的默认 favicon。
     if (iconSettingsResolved) applyAppIconSettings();
   }, [pathname]);
 
@@ -78,13 +79,6 @@ export function setAppIconSettings(settings: AppIconSettings) {
 
 function applyResolvedAppIconSettings(settings: AppIconSettings) {
   iconSettingsResolved = true;
-  if (settings.faviconUrl) {
-    defaultFaviconResetRequired = false;
-  } else if (currentIconSettings.faviconUrl) {
-    // 仅在当前页曾显示过自定义图标时请求 204 默认路由，
-    // 用来立即清除标签页上的旧图标。首次加载无自定义图标时不重复请求。
-    defaultFaviconResetRequired = true;
-  }
   currentIconSettings = {
     faviconUrl: settings.faviconUrl,
     faviconLightUrl: settings.faviconLightUrl,
@@ -95,11 +89,9 @@ function applyResolvedAppIconSettings(settings: AppIconSettings) {
 }
 
 function applyAppIconSettings() {
-  const defaultUrl = currentIconSettings.faviconUrl
+  const uploadedDefault = currentIconSettings.faviconUrl
     ? apiResourceUrl(currentIconSettings.faviconUrl)
-    : defaultFaviconResetRequired
-      ? DEFAULT_FAVICON_PATH
-      : null;
+    : null;
   const lightUrl = currentIconSettings.faviconLightUrl
     ? apiResourceUrl(currentIconSettings.faviconLightUrl)
     : null;
@@ -107,36 +99,32 @@ function applyAppIconSettings() {
     ? apiResourceUrl(currentIconSettings.faviconDarkUrl)
     : null;
 
-  reconcileFaviconLinks([
-    ...(defaultUrl ? [{ variant: "default", href: defaultUrl } as const] : []),
-    ...(lightUrl
-      ? ([
-          {
-            variant: "light",
-            href: lightUrl,
-            media: "(prefers-color-scheme: light)",
-          },
-        ] as const)
-      : []),
-    ...(darkUrl
-      ? ([
-          {
-            variant: "dark",
-            href: darkUrl,
-            media: "(prefers-color-scheme: dark)",
-          },
-        ] as const)
-      : []),
-  ]);
+  const links: DesiredFaviconLink[] = [
+    {
+      variant: "default",
+      href: uploadedDefault ?? lightUrl ?? DEFAULT_FAVICON_PATH,
+      media: uploadedDefault ? undefined : "(prefers-color-scheme: light)",
+    },
+  ];
+  if (uploadedDefault && lightUrl) {
+    links.push({
+      variant: "light",
+      href: lightUrl,
+      media: "(prefers-color-scheme: light)",
+    });
+  }
+  if (darkUrl || !uploadedDefault) {
+    links.push({
+      variant: "dark",
+      href: darkUrl ?? DARK_FAVICON_PATH,
+      media: "(prefers-color-scheme: dark)",
+    });
+  }
+  reconcileFaviconLinks(links);
 
-  setBrandIconVariable(
-    "light",
-    lightUrl ?? (currentIconSettings.faviconUrl ? defaultUrl : null),
-  );
-  setBrandIconVariable(
-    "dark",
-    darkUrl ?? (currentIconSettings.faviconUrl ? defaultUrl : null),
-  );
+  // 内置位图仅供标签页使用，站内保留可交互的 SVG。
+  setBrandIconVariable("light", lightUrl ?? uploadedDefault);
+  setBrandIconVariable("dark", darkUrl ?? uploadedDefault);
   document.documentElement.toggleAttribute(
     "data-site-brand-icons-ready",
     iconSettingsResolved,
@@ -285,7 +273,6 @@ function validateCachedIconPath(
 
 export function resetAppIconSettingsForTest() {
   iconSettingsResolved = false;
-  defaultFaviconResetRequired = false;
   currentIconSettings = {
     faviconUrl: null,
     faviconLightUrl: null,

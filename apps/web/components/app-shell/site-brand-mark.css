@@ -1,0 +1,104 @@
+.board-mascot {
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+html[data-site-brand-icon-light] [data-brand-tone="light"] .board-mascot,
+html[data-site-brand-icon-dark] [data-brand-tone="dark"] .board-mascot {
+  display: none;
+}
+
+.board-mascot-squint,
+.board-mascot-blush,
+.board-mascot-heart {
+  opacity: 0;
+}
+
+/* 动画只移动 SVG 内部，保持导航链接和鼠标命中区域不动。 */
+@media (prefers-reduced-motion: no-preference) {
+  .board-mascot-body {
+    transform-origin: 32px 56px;
+  }
+
+  .board-mascot-eraser {
+    transform-origin: 46px 44px;
+  }
+
+  .board-mascot-heart {
+    transform-origin: 57px -5px;
+  }
+
+  .board-mascot-eye,
+  .board-mascot-squint,
+  .board-mascot-blush {
+    transition: opacity 100ms;
+  }
+
+  a:is(:hover, :focus-visible) > .site-brand-mark {
+    .board-mascot-body {
+      animation: board-hop 760ms ease-in-out;
+    }
+
+    .board-mascot-eraser {
+      animation: board-eraser-hop 360ms 370ms ease-in-out;
+    }
+
+    .board-mascot-eye {
+      opacity: 0;
+    }
+
+    .board-mascot-squint,
+    .board-mascot-blush {
+      opacity: 1;
+    }
+
+    .board-mascot-heart {
+      animation: board-heart 850ms 150ms ease-out;
+    }
+  }
+}
+
+@keyframes board-hop {
+  16% {
+    transform: scale(1.06, 0.88);
+    animation-timing-function: ease-out;
+  }
+  43% {
+    transform: translateY(-9px) rotate(-7deg) scale(0.97, 1.04);
+    animation-timing-function: ease-in;
+  }
+  65% {
+    transform: scale(1.06, 0.9) rotate(3deg);
+  }
+  82% {
+    transform: translateY(-2px) rotate(-2deg);
+  }
+}
+
+@keyframes board-eraser-hop {
+  45% {
+    transform: translateY(-6px) rotate(14deg);
+  }
+  80% {
+    transform: rotate(-5deg);
+  }
+}
+
+@keyframes board-heart {
+  0% {
+    transform: translate(-5px, 8px) scale(0.2);
+  }
+  34% {
+    opacity: 1;
+    transform: rotate(12deg) scale(1.15);
+  }
+  65% {
+    opacity: 1;
+    transform: translate(2px, -2px) rotate(6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(3px, -6px) rotate(12deg) scale(0.7);
+  }
+}

@@ -1,5 +1,8 @@
 import type { Route } from "next";
 
+export const DEFAULT_FAVICON_PATH = "/favicon.ico?v=liveboard-c3";
+export const DARK_FAVICON_PATH = "/favicon-dark.png?v=liveboard-c3";
+
 function staticRoute(value: string): Route {
   return value as Route;
 }

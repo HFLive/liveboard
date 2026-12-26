@@ -30,6 +30,7 @@ import { formatDateTime, setAppTimeZone } from "@/lib/labels";
 import { APP_ROUTES } from "@/lib/routes";
 import { waitForWebReady } from "@/lib/waitForWebReady";
 import { setAppIconSettings } from "@/components/app-shell/AppSettingsProvider";
+import { BoardMascot } from "@/components/app-shell/SiteBrandMark";
 import { compressImageFile } from "@/components/image-compress";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminSectionSwitch } from "@/components/admin/AdminSectionSwitch";
@@ -899,7 +900,9 @@ export function SystemSettingsClient() {
                             // eslint-disable-next-line @next/next/no-img-element
                             <img alt="" src={apiResourceUrl(previewUrl)} />
                           ) : (
-                            <Globe2 aria-hidden="true" />
+                            <BoardMascot
+                              tone={variant.key === "dark" ? "dark" : "light"}
+                            />
                           )}
                         </div>
                         <div className="favicon-setting-copy">
@@ -911,7 +914,7 @@ export function SystemSettingsClient() {
                             {configuredUrl
                               ? variant.description
                               : variant.key === "default"
-                                ? "未上传时显示内置 LB 标记。"
+                                ? "未上传时，站内和浏览器标签页都使用 LiveBoard 小黑板。"
                                 : variant.description}
                           </p>
                         </div>
