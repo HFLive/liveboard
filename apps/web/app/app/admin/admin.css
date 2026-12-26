@@ -81,17 +81,6 @@
   font-weight: 650;
 }
 
-.admin-context-nav a.active::before {
-  position: absolute;
-  top: 8px;
-  bottom: 8px;
-  left: 0;
-  width: 2px;
-  border-radius: 2px;
-  background: var(--accent);
-  content: "";
-}
-
 .admin-context-nav svg {
   width: 15px;
   height: 15px;

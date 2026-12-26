@@ -11,6 +11,9 @@ import {
   resizeCropFrame,
 } from "./imageCrop";
 import styles from "./ImageCropDialog.module.css";
+import { WorkbenchDialog } from "@/components/ui/workbench-dialog";
+import { DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
 type ImageCropDialogProps = {
   title: string;
@@ -179,18 +182,15 @@ export function ImageCropDialog({
   const frameHeight = frame ? frame.width / aspect : 0;
 
   return (
-    <div className="modal-backdrop" role="presentation">
-      <div
-        aria-modal="true"
-        aria-label={title}
-        className={`modal-panel ${styles.cropModal}`}
-        role="dialog"
-      >
+    <WorkbenchDialog onClose={onCancel} busy={saving}>
+      <div aria-label={title} className={`modal-panel ${styles.cropModal}`}>
         <div className="modal-head">
           <div>
-            <h2>{title}</h2>
+            <DialogTitle>{title}</DialogTitle>
           </div>
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             aria-label="关闭"
             className="inline-icon-button"
             disabled={saving}
@@ -198,7 +198,7 @@ export function ImageCropDialog({
             type="button"
           >
             <X aria-hidden="true" />
-          </button>
+          </Button>
         </div>
         <div className={`modal-body ${styles.cropBody}`}>
           <p className="muted">拖动选框调整位置，拖动四角调整大小。</p>
@@ -282,15 +282,16 @@ export function ImageCropDialog({
         </div>
         <div className="modal-foot">
           <div className="button-row">
-            <button
+            <Button
+              variant="secondary"
               className="button secondary"
               disabled={saving}
               onClick={onCancel}
               type="button"
             >
               取消
-            </button>
-            <button
+            </Button>
+            <Button
               className="button"
               disabled={saving || !frame}
               onClick={() => void onConfirmClick()}
@@ -298,10 +299,10 @@ export function ImageCropDialog({
             >
               <Upload aria-hidden="true" className="button-icon" />
               {saving ? "上传中" : confirmLabel}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
-    </div>
+    </WorkbenchDialog>
   );
 }

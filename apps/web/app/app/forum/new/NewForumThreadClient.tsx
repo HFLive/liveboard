@@ -18,6 +18,15 @@ import {
   useUploadTask,
 } from "@/components/upload/useUploadTask";
 import { UploadTaskToast } from "@/components/upload/UploadTaskToast";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
+import { Button, ButtonLink } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export function NewForumThreadClient() {
   const router = useRouter();
@@ -26,7 +35,6 @@ export function NewForumThreadClient() {
   const [categoryId, setCategoryId] = useState("");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  const [publishMenuOpen, setPublishMenuOpen] = useState(false);
   const [images, setImages] = useState<File[]>([]);
   const [processingImages, setProcessingImages] = useState(false);
   const [createdTarget, setCreatedTarget] = useState<{
@@ -67,22 +75,6 @@ export function NewForumThreadClient() {
       mounted = false;
     };
   }, []);
-
-  useEffect(() => {
-    if (!publishMenuOpen) {
-      return;
-    }
-    function closeOnOutside(event: MouseEvent) {
-      if (
-        event.target instanceof Element &&
-        !event.target.closest(".forum-publish-dropdown")
-      ) {
-        setPublishMenuOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", closeOnOutside);
-    return () => document.removeEventListener("mousedown", closeOnOutside);
-  }, [publishMenuOpen]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -171,7 +163,7 @@ export function NewForumThreadClient() {
           <div className="forum-compose-row">
             <fieldset className="forum-category-picker">
               <legend>选择版块</legend>
-              <select
+              <NativeSelect
                 className="select"
                 disabled={loading || categories.length === 0}
                 onChange={(event) => setCategoryId(event.target.value)}
@@ -182,7 +174,7 @@ export function NewForumThreadClient() {
                     {category.name}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
               {selectedCategory ? (
                 <p>{selectedCategory.description ?? "暂无说明"}</p>
               ) : null}
@@ -196,7 +188,7 @@ export function NewForumThreadClient() {
                 标题
                 <small>{title.length}/120</small>
               </span>
-              <input
+              <Input
                 autoFocus
                 className="input"
                 maxLength={120}
@@ -228,56 +220,59 @@ export function NewForumThreadClient() {
           />
 
           <div className="forum-new-actions">
-            <Link className="button secondary" href={APP_ROUTES.forum}>
+            <ButtonLink
+              variant="secondary"
+              className="button secondary"
+              render={<Link href={APP_ROUTES.forum} />}
+            >
               取消
-            </Link>
+            </ButtonLink>
             {createdTarget ? (
-              <button
+              <Button
                 className="button forum-submit-button"
                 disabled={!canSubmit}
                 type="submit"
               >
                 <Send aria-hidden="true" className="button-icon" />
                 {submitting ? "发布中" : "重试上传图片"}
-              </button>
+              </Button>
             ) : (
               <div className="forum-publish-dropdown">
-                <button
+                <Button
                   className="button forum-submit-button"
                   disabled={!canSubmit}
                   type="submit"
                 >
                   <Send aria-hidden="true" className="button-icon" />
                   {submitting ? "发布中" : "发布"}
-                </button>
-                <button
-                  aria-expanded={publishMenuOpen}
-                  aria-label="更多发布方式"
-                  className="forum-publish-caret"
-                  disabled={!canSubmit}
-                  onClick={() => setPublishMenuOpen((open) => !open)}
-                  title="更多发布方式"
-                  type="button"
-                >
-                  <ChevronDown aria-hidden="true" />
-                </button>
-                {publishMenuOpen ? (
-                  <div className="context-menu forum-publish-menu-list">
-                    <button
+                </Button>
+                <DropdownMenu modal={false}>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        className="forum-publish-caret"
+                        aria-label="更多发布方式"
+                        disabled={!canSubmit}
+                        title="更多发布方式"
+                      />
+                    }
+                  >
+                    <ChevronDown aria-hidden="true" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem
                       disabled={!canSubmit}
                       onClick={() => {
                         pendingAnonymousRef.current = true;
-                        setPublishMenuOpen(false);
                         // 菜单项在点击时会被卸载，卸载中的 submit 按钮不会触发提交，
                         // 所以这里手动 requestSubmit。
                         formRef.current?.requestSubmit();
                       }}
-                      type="button"
                     >
                       匿名发布
-                    </button>
-                  </div>
-                ) : null}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             )}
           </div>

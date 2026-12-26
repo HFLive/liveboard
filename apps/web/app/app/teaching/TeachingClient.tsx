@@ -10,6 +10,14 @@ import { UserProfileLink } from "@/components/UserProfileLink";
 import { formatRelativeTime } from "@/lib/labels";
 import { APP_ROUTES, teachingEdit, teachingPresent } from "@/lib/routes";
 import { SkeletonRows } from "@/components/system/ProgressiveLoading";
+import { Input } from "@/components/ui/input";
+import { Button, ButtonLink } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export function TeachingClient() {
   const router = useRouter();
@@ -63,17 +71,20 @@ export function TeachingClient() {
         <div className="list-toolbar">
           <label className="search-field">
             <Search aria-hidden="true" />
-            <input
+            <Input
               aria-label="搜索课件"
               onChange={(event) => setQuery(event.target.value)}
               placeholder="搜索课件或创建者"
               value={query}
             />
           </label>
-          <Link className="button" href={APP_ROUTES.teachingNew}>
+          <ButtonLink
+            className="button"
+            render={<Link href={APP_ROUTES.teachingNew} />}
+          >
             <Plus aria-hidden="true" className="button-icon" />
             创建课件
-          </Link>
+          </ButtonLink>
         </div>
         <div className="teaching-deck-list">
           {loadingDecks ? <SkeletonRows count={5} /> : null}
@@ -110,21 +121,35 @@ export function TeachingClient() {
               </div>
               <div className="teaching-deck-actions">
                 {deck.canEdit ? (
-                  <details className="editor-more-menu">
-                    <summary
-                      className="icon-button subtle row-more-button"
-                      title="更多课件操作"
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="row-more-button"
+                          title="更多课件操作"
+                          aria-label="更多课件操作"
+                        />
+                      }
                     >
                       <MoreHorizontal aria-hidden="true" />
-                    </summary>
-                    <div className="context-menu">
-                      <Link href={teachingEdit(deck.id)}>编辑课件</Link>
-                      <button onClick={() => void onDelete(deck)} type="button">
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem
+                        render={<Link href={teachingEdit(deck.id)} />}
+                      >
+                        编辑课件
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        variant="destructive"
+                        onClick={() => void onDelete(deck)}
+                      >
                         <Trash2 aria-hidden="true" className="button-icon" />
                         删除课件
-                      </button>
-                    </div>
-                  </details>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 ) : null}
               </div>
             </article>
@@ -138,12 +163,13 @@ export function TeachingClient() {
                   : "从文档中选择段落，拼成第一份课件。"}
               </span>
               {!decks.length ? (
-                <Link
+                <ButtonLink
+                  variant="secondary"
                   className="button secondary"
-                  href={APP_ROUTES.teachingNew}
+                  render={<Link href={APP_ROUTES.teachingNew} />}
                 >
                   创建课件
-                </Link>
+                </ButtonLink>
               ) : null}
             </div>
           ) : null}

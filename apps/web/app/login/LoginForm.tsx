@@ -13,6 +13,8 @@ import {
   login,
 } from "@/lib/api";
 import { APP_ROUTES } from "@/lib/routes";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 const showDemoDefaults =
   process.env.NODE_ENV !== "production" ||
@@ -86,9 +88,13 @@ export function LoginForm({ reason }: { reason?: string }) {
     return (
       <div className="login-capability-error" role="alert">
         <p>暂时无法确认可用的登录方式。</p>
-        <button className="button secondary" onClick={() => location.reload()}>
+        <Button
+          variant="secondary"
+          className="button secondary"
+          onClick={() => location.reload()}
+        >
           重新加载
-        </button>
+        </Button>
       </div>
     );
   }
@@ -106,7 +112,7 @@ export function LoginForm({ reason }: { reason?: string }) {
     >
       <label className="label">
         登录账号
-        <input
+        <Input
           aria-describedby={error ? "login-error" : undefined}
           aria-invalid={Boolean(error)}
           autoFocus={!capabilities.hfliveOidc}
@@ -124,7 +130,7 @@ export function LoginForm({ reason }: { reason?: string }) {
           密码
         </label>
         <span className="password-field">
-          <input
+          <Input
             aria-describedby={error ? "login-error" : undefined}
             aria-invalid={Boolean(error)}
             className="input"
@@ -160,10 +166,10 @@ export function LoginForm({ reason }: { reason?: string }) {
           {error}
         </p>
       ) : null}
-      <button className="button login-submit" disabled={loading} type="submit">
+      <Button className="button login-submit" disabled={loading} type="submit">
         {loading ? <Spinner size={16} className="button-icon" /> : null}
         {loading ? "正在登录…" : emergency ? "紧急登录" : "登录"}
-      </button>
+      </Button>
 
       {showDemoDefaults && !emergency ? (
         <div className="demo-accounts">
@@ -208,10 +214,13 @@ export function LoginForm({ reason }: { reason?: string }) {
         </p>
       ) : null}
       {capabilities.hfliveOidc ? (
-        <a className="button login-hflive" href={hfliveLoginUrl()}>
+        <ButtonLink
+          className="button login-hflive"
+          render={<a href={hfliveLoginUrl()} />}
+        >
           <LogIn aria-hidden="true" />
           使用 HFLive Auth 登录
-        </a>
+        </ButtonLink>
       ) : null}
       {capabilities.hfliveOidc && capabilities.localLogin ? (
         <div className="login-method-divider">

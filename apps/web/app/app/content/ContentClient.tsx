@@ -12,7 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -102,6 +102,26 @@ import {
   FeedbackNotice,
   useFeedbackNotice,
 } from "@/components/system/FeedbackNotice";
+import { WorkbenchDialog } from "@/components/ui/workbench-dialog";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from "@/components/ui/table";
+import { DialogTitle } from "@/components/ui/dialog";
+import { NativeSelect } from "@/components/ui/native-select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui/badge";
 
 type FlatFolderNode = FolderNode & { depth: number };
 type PinnedContentItem =
@@ -109,12 +129,8 @@ type PinnedContentItem =
   | { kind: "file"; file: FileSummary; pinnedOrder: number };
 type ContentRowItem =
   { kind: "folder"; folder: FolderNode } | { kind: "file"; file: FileSummary };
-type FloatingMenuState = {
+type ContentRowMenuState = {
   id: string;
-  x: number;
-  y: number;
-};
-type ContentRowMenuState = FloatingMenuState & {
   targetType: "folder" | "file" | "asset";
   surface: "tree" | "list" | "grid";
 };
@@ -1169,55 +1185,6 @@ export function ContentClient() {
     setOpenContentRowMenu(null);
   }
 
-  function getFloatingMenuPosition(
-    button: HTMLButtonElement,
-    itemCount: number,
-  ) {
-    const rect = button.getBoundingClientRect();
-    const menuWidth = 180;
-    const menuHeight = itemCount * 36 + 2;
-    const x = Math.max(
-      8,
-      Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 8),
-    );
-    const y =
-      rect.bottom + 6 + menuHeight > window.innerHeight
-        ? Math.max(8, rect.top - menuHeight - 6)
-        : rect.bottom + 6;
-
-    return { x, y };
-  }
-
-  function getContentRowMenuItemCount() {
-    return canManagePins && activeFolderId !== null ? 6 : 5;
-  }
-
-  function toggleContentRowMenu(
-    targetType: ContentRowMenuState["targetType"],
-    id: string,
-    button: HTMLButtonElement,
-    surface: ContentRowMenuState["surface"],
-    itemCount: number,
-  ) {
-    locationDialogTriggerRef.current = button;
-    setOpenContentRowMenu((current) => {
-      if (
-        current?.targetType === targetType &&
-        current.id === id &&
-        current.surface === surface
-      ) {
-        return null;
-      }
-
-      return {
-        id,
-        targetType,
-        surface,
-        ...getFloatingMenuPosition(button, itemCount),
-      };
-    });
-  }
-
   function getFolderDescendantIds(folderId: string) {
     const byParentId = new Map<string | null, FlatFolderNode[]>();
 
@@ -1246,12 +1213,10 @@ export function ContentClient() {
 
   function beginCreateFolder(parentId: string | null = activeFolderId) {
     const focused = document.activeElement;
-    locationDialogTriggerRef.current =
-      focused instanceof HTMLElement
-        ? (focused
-            .closest('[data-menu-root="true"]')
-            ?.querySelector<HTMLElement>('[aria-haspopup="menu"]') ?? focused)
-        : null;
+    if (!showCreateMenu) {
+      locationDialogTriggerRef.current =
+        focused instanceof HTMLElement ? focused : null;
+    }
     setFolderParentId(parentId ?? "");
     setFolderName("");
     setShowCreateFolder(true);
@@ -1594,6 +1559,73 @@ export function ContentClient() {
     setPreviewAsset(asset);
   }
 
+  function renderResourceMenu(
+    target: ContentRowMenuState,
+    label: string,
+    children: ReactNode,
+  ) {
+    const open =
+      openContentRowMenu?.targetType === target.targetType &&
+      openContentRowMenu.id === target.id &&
+      openContentRowMenu.surface === target.surface;
+    const kind =
+      target.targetType === "folder"
+        ? "文件夹"
+        : target.targetType === "file"
+          ? "文档"
+          : "文件";
+
+    return (
+      <DropdownMenu
+        modal={false}
+        open={open}
+        onOpenChange={(next) => {
+          if (next) {
+            setShowCreateMenu(false);
+            setOpenContentRowMenu(target);
+          } else {
+            setOpenContentRowMenu((current) =>
+              current?.targetType === target.targetType &&
+              current.id === target.id &&
+              current.surface === target.surface
+                ? null
+                : current,
+            );
+          }
+        }}
+      >
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`“${label}”${kind}操作`}
+              className={
+                target.surface === "tree"
+                  ? "tree-row-menu-button"
+                  : "icon-button subtle content-row-menu-button"
+              }
+              onClick={(event) => {
+                event.stopPropagation();
+                locationDialogTriggerRef.current = event.currentTarget;
+              }}
+              title={`${kind}操作`}
+            />
+          }
+        >
+          <MoreHorizontal aria-hidden="true" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="end"
+          className="content-row-context-menu tw:min-w-44"
+          data-menu-root="true"
+        >
+          {children}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  }
+
   function renderContentRowContextMenu(
     item: ContentRowItem,
     surface: ContentRowMenuState["surface"],
@@ -1602,14 +1634,6 @@ export function ContentClient() {
     const id = isFolder ? item.folder.id : item.file.id;
     const label = isFolder ? item.folder.name : item.file.title;
     const targetType = isFolder ? "folder" : "file";
-
-    if (
-      openContentRowMenu?.targetType !== targetType ||
-      openContentRowMenu.id !== id ||
-      openContentRowMenu.surface !== surface
-    ) {
-      return null;
-    }
 
     const isPinned = pinnedTargetKeys.has(`${targetType}:${id}`);
     const canPinItem =
@@ -1622,43 +1646,40 @@ export function ContentClient() {
     const canManageItemPermissions =
       canManagePins || (isFolder && item.folder.permission === "owner");
 
-    return (
-      <div
-        className="context-menu floating-context-menu content-row-context-menu"
-        data-menu-root="true"
-        style={{
-          left: openContentRowMenu.x,
-          top: openContentRowMenu.y,
-        }}
-      >
+    return renderResourceMenu(
+      { id, targetType, surface },
+      label,
+      <>
         {isFolder ? (
-          <button
+          <DropdownMenuItem
             onClick={() => {
               setOpenContentRowMenu(null);
               void selectFolder(item.folder.id);
             }}
-            type="button"
           >
             <Folder aria-hidden="true" />
             打开
-          </button>
+          </DropdownMenuItem>
         ) : (
-          <Link
-            href={contentDetail(item.file.id)}
-            rel="noopener noreferrer"
-            target={openContentInCurrentTab ? undefined : "_blank"}
+          <DropdownMenuItem
+            render={
+              <Link
+                href={contentDetail(item.file.id)}
+                rel="noopener noreferrer"
+                target={openContentInCurrentTab ? undefined : "_blank"}
+              />
+            }
           >
             <FileText aria-hidden="true" />
             打开
-          </Link>
+          </DropdownMenuItem>
         )}
         {canPinItem ? (
-          <button
+          <DropdownMenuItem
             disabled={isUpdatingPins}
             onClick={() =>
               void togglePinnedTarget({ targetType, targetId: id }, label)
             }
-            type="button"
           >
             {isPinned ? (
               <PinOff aria-hidden="true" />
@@ -1666,10 +1687,10 @@ export function ContentClient() {
               <Pin aria-hidden="true" />
             )}
             {isPinned ? "取消置顶" : "置顶"}
-          </button>
+          </DropdownMenuItem>
         ) : null}
         {canManageItemPermissions ? (
-          <button
+          <DropdownMenuItem
             onClick={() =>
               void openPermissions({
                 type: targetType,
@@ -1678,38 +1699,35 @@ export function ContentClient() {
                 isRoot: isFolder && item.folder.parentId === null,
               })
             }
-            type="button"
           >
             <Users aria-hidden="true" />
             权限
-          </button>
+          </DropdownMenuItem>
         ) : null}
         {canEditItem ? (
           <>
-            <button
+            <DropdownMenuItem
               onClick={() =>
                 isFolder
                   ? beginRenameFolder(item.folder)
                   : beginRenameFile(item.file)
               }
-              type="button"
             >
               <Pencil aria-hidden="true" />
               重命名
-            </button>
-            <button
+            </DropdownMenuItem>
+            <DropdownMenuItem
               onClick={() =>
                 isFolder
                   ? beginMoveFolder(item.folder)
                   : beginMoveFile(item.file)
               }
-              type="button"
             >
               <MoveRight aria-hidden="true" />
               移动到…
-            </button>
-            <button
-              className="danger"
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              variant="destructive"
               onClick={() => {
                 if (isFolder) {
                   beginDeleteFolder(item.folder);
@@ -1718,64 +1736,52 @@ export function ContentClient() {
                   void onDeleteFile(item.file);
                 }
               }}
-              type="button"
             >
               <Trash2 aria-hidden="true" />
               {isFolder ? "删除文件夹" : "删除"}
-            </button>
+            </DropdownMenuItem>
           </>
         ) : null}
-      </div>
+      </>,
     );
   }
 
-  function renderAssetContextMenu(asset: FolderAssetSummary) {
-    if (
-      openContentRowMenu?.targetType !== "asset" ||
-      openContentRowMenu.id !== asset.id
-    ) {
-      return null;
-    }
-
-    return (
-      <div
-        className="context-menu floating-context-menu content-row-context-menu"
-        data-menu-root="true"
-        style={{
-          left: openContentRowMenu.x,
-          top: openContentRowMenu.y,
-        }}
-      >
-        <a
-          href={assetDownloadUrl(asset.id)}
+  function renderAssetContextMenu(
+    asset: FolderAssetSummary,
+    surface: ContentRowMenuState["surface"],
+  ) {
+    return renderResourceMenu(
+      { id: asset.id, targetType: "asset", surface },
+      asset.filename,
+      <>
+        <DropdownMenuItem
+          render={<a href={assetDownloadUrl(asset.id)} />}
           onClick={() => setOpenContentRowMenu(null)}
         >
           <Download aria-hidden="true" />
           下载
-        </a>
-        <button
+        </DropdownMenuItem>
+        <DropdownMenuItem
           onClick={() => {
             setOpenContentRowMenu(null);
             setMessage(null);
             setRenamingAsset(asset);
           }}
-          type="button"
         >
           <Pencil aria-hidden="true" />
           重命名
-        </button>
-        <button
-          className="danger"
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          variant="destructive"
           onClick={() => {
             setOpenContentRowMenu(null);
             void onDeleteAsset(asset);
           }}
-          type="button"
         >
           <Trash2 aria-hidden="true" />
           删除
-        </button>
-      </div>
+        </DropdownMenuItem>
+      </>,
     );
   }
 
@@ -1825,9 +1831,13 @@ export function ContentClient() {
                   >
                     <FileText aria-hidden="true" />
                     {item.file.status === "draft" ? (
-                      <span aria-hidden="true" className="content-draft-tag">
+                      <Badge
+                        variant="outline"
+                        aria-hidden="true"
+                        className="content-draft-tag"
+                      >
                         草稿
-                      </span>
+                      </Badge>
                     ) : null}
                     <span>{label}</span>
                     <Pin aria-hidden="true" className="content-pin-marker" />
@@ -1863,24 +1873,6 @@ export function ContentClient() {
                   </button>
                 </>
               ) : null}
-              <button
-                aria-label={`“${label}”${isFolder ? "文件夹" : "文档"}操作`}
-                className="content-row-menu-button"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  toggleContentRowMenu(
-                    isFolder ? "folder" : "file",
-                    id,
-                    event.currentTarget,
-                    "list",
-                    getContentRowMenuItemCount(),
-                  );
-                }}
-                title={isFolder ? "文件夹操作" : "文档操作"}
-                type="button"
-              >
-                <MoreHorizontal aria-hidden="true" />
-              </button>
               {renderContentRowContextMenu(item, "list")}
             </div>
           </td>
@@ -1925,24 +1917,6 @@ export function ContentClient() {
               <Folder aria-hidden="true" className="item-icon" />
               <span title={folder.name}>{folder.name}</span>
             </span>
-          </button>
-          <button
-            aria-label={`“${folder.name}”文件夹操作`}
-            className="tree-row-menu-button"
-            onClick={(event) => {
-              event.stopPropagation();
-              toggleContentRowMenu(
-                "folder",
-                folder.id,
-                event.currentTarget,
-                "tree",
-                getContentRowMenuItemCount(),
-              );
-            }}
-            title="文件夹操作"
-            type="button"
-          >
-            <MoreHorizontal aria-hidden="true" />
           </button>
           {renderContentRowContextMenu({ kind: "folder", folder }, "tree")}
         </div>
@@ -1992,9 +1966,13 @@ export function ContentClient() {
             </span>
             <strong title={label}>{label}</strong>
             {item.file.status === "draft" ? (
-              <span aria-hidden="true" className="content-draft-tag">
+              <Badge
+                variant="outline"
+                aria-hidden="true"
+                className="content-draft-tag"
+              >
                 草稿
-              </span>
+              </Badge>
             ) : null}
           </Link>
         )}
@@ -2028,23 +2006,6 @@ export function ContentClient() {
                 </button>
               </>
             ) : null}
-            <button
-              aria-label={`“${label}”${isFolder ? "文件夹" : "文档"}操作`}
-              className="icon-button subtle content-row-menu-button"
-              onClick={(event) => {
-                toggleContentRowMenu(
-                  isFolder ? "folder" : "file",
-                  id,
-                  event.currentTarget,
-                  "grid",
-                  getContentRowMenuItemCount(),
-                );
-              }}
-              title={isFolder ? "文件夹操作" : "文档操作"}
-              type="button"
-            >
-              <MoreHorizontal aria-hidden="true" />
-            </button>
             {renderContentRowContextMenu(item, "grid")}
           </div>
         </div>
@@ -2078,35 +2039,22 @@ export function ContentClient() {
           </span>
           <div className="content-drive-card-actions" data-menu-root="true">
             {asset.canManage ? (
-              <>
-                <button
-                  aria-label={`“${asset.filename}”文件操作`}
-                  className="icon-button subtle content-row-menu-button"
-                  onClick={(event) => {
-                    toggleContentRowMenu(
-                      "asset",
-                      asset.id,
-                      event.currentTarget,
-                      "grid",
-                      3,
-                    );
-                  }}
-                  title="文件操作"
-                  type="button"
-                >
-                  <MoreHorizontal aria-hidden="true" />
-                </button>
-                {renderAssetContextMenu(asset)}
-              </>
+              <>{renderAssetContextMenu(asset, "grid")}</>
             ) : (
-              <a
-                aria-label={`下载“${asset.filename}”`}
+              <ButtonLink
+                variant="ghost"
+                size="icon"
                 className="icon-button subtle"
-                href={assetDownloadUrl(asset.id)}
-                title="下载"
+                render={
+                  <a
+                    aria-label={`下载“${asset.filename}”`}
+                    href={assetDownloadUrl(asset.id)}
+                    title="下载"
+                  />
+                }
               >
                 <Download aria-hidden="true" />
-              </a>
+              </ButtonLink>
             )}
           </div>
         </div>
@@ -2123,13 +2071,14 @@ export function ContentClient() {
           <Search aria-hidden="true" />
           <strong>没有匹配的项目</strong>
           <span>换个关键词，或清除搜索查看当前目录。</span>
-          <button
+          <Button
+            variant="secondary"
             className="button secondary"
             onClick={() => setContentSearchQuery("")}
             type="button"
           >
             清除搜索
-          </button>
+          </Button>
         </div>
       );
     }
@@ -2144,24 +2093,26 @@ export function ContentClient() {
             : "在这里创建文档或上传文件。"}
         </span>
         {isRootView && canCreateFolderHere ? (
-          <button
+          <Button
+            variant="secondary"
             className="button secondary"
             onClick={() => beginCreateFolder(null)}
             type="button"
           >
             <Plus aria-hidden="true" className="button-icon" />
             新建文件夹
-          </button>
+          </Button>
         ) : null}
         {!isRootView && canCreateFileHere ? (
-          <button
+          <Button
+            variant="secondary"
             className="button secondary"
             onClick={() => setShowCreateFile(true)}
             type="button"
           >
             <Plus aria-hidden="true" className="button-icon" />
             创建文档
-          </button>
+          </Button>
         ) : null}
       </div>
     );
@@ -2311,37 +2262,40 @@ export function ContentClient() {
                     data-menu-root="true"
                   >
                     <ChevronRight aria-hidden="true" />
-                    <button
-                      aria-expanded={isBreadcrumbOverflowOpen}
-                      aria-haspopup="menu"
-                      aria-label="展开上级路径"
-                      onClick={() =>
-                        setIsBreadcrumbOverflowOpen((isOpen) => !isOpen)
-                      }
-                      title="展开上级路径"
-                      type="button"
+                    <DropdownMenu
+                      modal={false}
+                      open={isBreadcrumbOverflowOpen}
+                      onOpenChange={setIsBreadcrumbOverflowOpen}
                     >
-                      <MoreHorizontal aria-hidden="true" />
-                    </button>
-                    {isBreadcrumbOverflowOpen ? (
-                      <div
-                        className="content-breadcrumb-overflow-menu"
-                        role="menu"
+                      <DropdownMenuTrigger
+                        render={
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label="展开上级路径"
+                            title="展开上级路径"
+                          />
+                        }
+                      >
+                        <MoreHorizontal aria-hidden="true" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        align="start"
+                        className="tw:min-w-48 tw:max-w-[calc(100vw-32px)]"
+                        data-menu-root="true"
                       >
                         {collapsedBreadcrumbFolders.map((folder) => (
-                          <button
+                          <DropdownMenuItem
                             key={folder.id}
                             onClick={() => void selectFolder(folder.id)}
-                            role="menuitem"
                             title={folder.name}
-                            type="button"
                           >
                             <Folder aria-hidden="true" />
                             <span>{folder.name}</span>
-                          </button>
+                          </DropdownMenuItem>
                         ))}
-                      </div>
-                    ) : null}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 ) : null}
                 {visibleBreadcrumbFolders.map((folder) => (
@@ -2366,7 +2320,7 @@ export function ContentClient() {
 
             <label className="content-drive-search">
               <Search aria-hidden="true" />
-              <input
+              <Input
                 aria-label="搜索当前目录"
                 onChange={(event) => setContentSearchQuery(event.target.value)}
                 placeholder="搜索当前目录"
@@ -2404,7 +2358,9 @@ export function ContentClient() {
                 aria-label="文档展示方式"
                 className="segmented-control content-drive-view-toggle"
               >
-                <button
+                <Button
+                  variant="ghost"
+                  size="sm"
                   aria-label="列表视图"
                   aria-pressed={contentView === "list"}
                   className={contentView === "list" ? "active" : ""}
@@ -2413,8 +2369,10 @@ export function ContentClient() {
                   type="button"
                 >
                   <Rows3 aria-hidden="true" strokeWidth={1.8} />
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
                   aria-label="网格视图"
                   aria-pressed={contentView === "grid"}
                   className={contentView === "grid" ? "active" : ""}
@@ -2423,7 +2381,7 @@ export function ContentClient() {
                   type="button"
                 >
                   <LayoutGrid aria-hidden="true" strokeWidth={1.8} />
-                </button>
+                </Button>
               </div>
               <SortIconSelect
                 onChange={setContentSortMode}
@@ -2431,7 +2389,8 @@ export function ContentClient() {
                 value={contentSortMode}
               />
               {activeFolderId && canCreateFileHere && files.length > 0 ? (
-                <button
+                <Button
+                  variant="secondary"
                   aria-pressed={isSelectionMode}
                   className="button secondary content-multi-select-button"
                   onClick={() => {
@@ -2452,11 +2411,12 @@ export function ContentClient() {
                     <CheckSquare2 aria-hidden="true" className="button-icon" />
                   )}
                   <span>{isSelectionMode ? "取消" : "多选"}</span>
-                </button>
+                </Button>
               ) : null}
               {activeFolderId && canCreateFileHere ? (
                 <>
-                  <button
+                  <Button
+                    variant="secondary"
                     aria-label={uploadingAsset ? "正在上传文件" : "上传文件"}
                     className="button secondary content-drive-upload"
                     disabled={uploadingAsset}
@@ -2466,7 +2426,7 @@ export function ContentClient() {
                   >
                     <Upload aria-hidden="true" className="button-icon" />
                     <span>{uploadingAsset ? "上传中" : "上传"}</span>
-                  </button>
+                  </Button>
                   <input
                     aria-label="上传文件到当前文件夹"
                     hidden
@@ -2479,49 +2439,55 @@ export function ContentClient() {
               ) : null}
               {canCreateFolderHere || canCreateFileHere ? (
                 <div className="new-content-menu" data-menu-root="true">
-                  <button
-                    aria-label="新建"
-                    aria-expanded={showCreateMenu}
-                    aria-haspopup="menu"
-                    className="button content-create-button"
-                    onClick={() => {
-                      setOpenContentRowMenu(null);
-                      setShowCreateMenu((current) => !current);
+                  <DropdownMenu
+                    modal={false}
+                    open={showCreateMenu}
+                    onOpenChange={(open) => {
+                      setShowCreateMenu(open);
+                      if (open) setOpenContentRowMenu(null);
                     }}
-                    title="新建"
-                    type="button"
                   >
-                    <Plus aria-hidden="true" className="button-icon" />
-                    <span>新建</span>
-                    <ChevronDown aria-hidden="true" className="button-icon" />
-                  </button>
-                  {showCreateMenu ? (
-                    <div
-                      className="context-menu right new-content-options"
-                      role="menu"
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          aria-label="新建"
+                          className="button content-create-button"
+                          title="新建"
+                          onClick={(event) => {
+                            locationDialogTriggerRef.current =
+                              event.currentTarget;
+                          }}
+                        />
+                      }
+                    >
+                      <Plus aria-hidden="true" className="button-icon" />
+                      <span>新建</span>
+                      <ChevronDown aria-hidden="true" className="button-icon" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      align="end"
+                      keepMounted
+                      className="tw:min-w-40"
+                      data-menu-root="true"
                     >
                       {canCreateFolderHere ? (
-                        <button
+                        <DropdownMenuItem
                           onClick={() => beginCreateFolder(activeFolderId)}
-                          role="menuitem"
-                          type="button"
                         >
                           <Folder aria-hidden="true" />
                           新建文件夹
-                        </button>
+                        </DropdownMenuItem>
                       ) : null}
                       {canCreateFileHere ? (
-                        <button
+                        <DropdownMenuItem
                           onClick={() => {
                             setShowCreateMenu(false);
                             setShowCreateFile(true);
                           }}
-                          role="menuitem"
-                          type="button"
                         >
                           <FileText aria-hidden="true" />
                           创建文档
-                        </button>
+                        </DropdownMenuItem>
                       ) : null}
                       {canCreateFileHere ? (
                         <MarkdownImportButton
@@ -2529,8 +2495,8 @@ export function ContentClient() {
                           onImport={onImportMarkdown}
                         />
                       ) : null}
-                    </div>
-                  ) : null}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
               ) : null}
             </div>
@@ -2547,7 +2513,8 @@ export function ContentClient() {
                 ) : null}
               </div>
               <div className="button-row">
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   disabled={selectedFiles.length === 0 || isBulkOperating}
                   onClick={(event) => {
@@ -2559,8 +2526,9 @@ export function ContentClient() {
                 >
                   <MoveRight aria-hidden="true" className="button-icon" />
                   <span>移动</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="destructive"
                   className="button danger"
                   disabled={selectedFiles.length === 0 || isBulkOperating}
                   onClick={() => void onBulkDeleteFiles()}
@@ -2568,7 +2536,7 @@ export function ContentClient() {
                 >
                   <Trash2 aria-hidden="true" className="button-icon" />
                   <span>{isBulkOperating ? "处理中" : "删除"}</span>
-                </button>
+                </Button>
               </div>
             </div>
           ) : null}
@@ -2576,12 +2544,13 @@ export function ContentClient() {
           <div className="content-drive-content">
             {contentView === "list" ? (
               <div className="content-drive-list table-wrap">
-                <table
+                <Table
+                  scroll={false}
                   className={`table responsive-table content-items-table content-drive-table${isSelectionMode ? " is-selection-mode" : ""}`}
                 >
-                  <thead>
-                    <tr>
-                      <th scope="col">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead scope="col">
                         {isSelectionMode ? (
                           <label className="content-select-all">
                             <input
@@ -2596,14 +2565,14 @@ export function ContentClient() {
                         ) : (
                           "文件名"
                         )}
-                      </th>
-                      <th scope="col">最近更新</th>
-                      <th scope="col">
+                      </TableHead>
+                      <TableHead scope="col">最近更新</TableHead>
+                      <TableHead scope="col">
                         <span className="sr-only">操作</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {loadingItems ? (
                       <ContentTableSkeletonRows />
                     ) : (
@@ -2612,7 +2581,7 @@ export function ContentClient() {
                           renderPinnedTableRow(item, pinnedItems.indexOf(item)),
                         )}
                         {visibleChildFolders.map((folder) => (
-                          <tr
+                          <TableRow
                             className="content-drive-row content-folder-row"
                             key={folder.id}
                             onClick={(event) =>
@@ -2622,7 +2591,7 @@ export function ContentClient() {
                               })
                             }
                           >
-                            <td data-label="文件名">
+                            <TableCell data-label="文件名">
                               <div className="content-row-name">
                                 {isSelectionMode ? (
                                   <span
@@ -2639,33 +2608,15 @@ export function ContentClient() {
                                   {folder.name}
                                 </button>
                               </div>
-                            </td>
-                            <td data-label="最近更新">
+                            </TableCell>
+                            <TableCell data-label="最近更新">
                               {formatRelativeTime(folder.updatedAt)}
-                            </td>
-                            <td data-label="操作">
+                            </TableCell>
+                            <TableCell data-label="操作">
                               <div
                                 className="row-menu-wrap"
                                 data-menu-root="true"
                               >
-                                <button
-                                  aria-label={`“${folder.name}”文件夹操作`}
-                                  className="icon-button subtle content-row-menu-button"
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    toggleContentRowMenu(
-                                      "folder",
-                                      folder.id,
-                                      event.currentTarget,
-                                      "list",
-                                      getContentRowMenuItemCount(),
-                                    );
-                                  }}
-                                  title="文件夹操作"
-                                  type="button"
-                                >
-                                  <MoreHorizontal aria-hidden="true" />
-                                </button>
                                 {renderContentRowContextMenu(
                                   {
                                     kind: "folder",
@@ -2674,18 +2625,18 @@ export function ContentClient() {
                                   "list",
                                 )}
                               </div>
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         ))}
                         {visibleFiles.map((file) => (
                           <Fragment key={file.id}>
-                            <tr
+                            <TableRow
                               className={`content-drive-row content-file-row${selectedFileIds.has(file.id) ? " is-selected" : ""}`}
                               onClick={(event) =>
                                 onContentRowClick(event, { kind: "file", file })
                               }
                             >
-                              <td data-label="文件名">
+                              <TableCell data-label="文件名">
                                 <div className="content-row-name">
                                   {renderFileSelectionControl(file)}
                                   <Link
@@ -2701,59 +2652,42 @@ export function ContentClient() {
                                   >
                                     <FileText aria-hidden="true" />
                                     {file.status === "draft" ? (
-                                      <span
+                                      <Badge
+                                        variant="outline"
                                         aria-hidden="true"
                                         className="content-draft-tag"
                                       >
                                         草稿
-                                      </span>
+                                      </Badge>
                                     ) : null}
                                     {file.title}
                                   </Link>
                                 </div>
-                              </td>
-                              <td data-label="最近更新">
+                              </TableCell>
+                              <TableCell data-label="最近更新">
                                 {formatRelativeTime(file.updatedAt)}
-                              </td>
-                              <td data-label="操作">
+                              </TableCell>
+                              <TableCell data-label="操作">
                                 <div
                                   className="row-menu-wrap"
                                   data-menu-root="true"
                                 >
-                                  <button
-                                    aria-label={`“${file.title}”文档操作`}
-                                    className="icon-button subtle content-row-menu-button"
-                                    onClick={(event) => {
-                                      event.stopPropagation();
-                                      toggleContentRowMenu(
-                                        "file",
-                                        file.id,
-                                        event.currentTarget,
-                                        "list",
-                                        getContentRowMenuItemCount(),
-                                      );
-                                    }}
-                                    title="文档操作"
-                                    type="button"
-                                  >
-                                    <MoreHorizontal aria-hidden="true" />
-                                  </button>
                                   {renderContentRowContextMenu(
                                     { kind: "file", file },
                                     "list",
                                   )}
                                 </div>
-                              </td>
-                            </tr>
+                              </TableCell>
+                            </TableRow>
                           </Fragment>
                         ))}
                         {visibleAssets.map((asset) => (
-                          <tr
+                          <TableRow
                             className="content-drive-row content-asset-row"
                             key={asset.id}
                             onClick={(event) => onAssetRowClick(event, asset)}
                           >
-                            <td data-label="文件名">
+                            <TableCell data-label="文件名">
                               <div className="content-row-name">
                                 {isSelectionMode ? (
                                   <span
@@ -2776,62 +2710,50 @@ export function ContentClient() {
                                   </small>
                                 </a>
                               </div>
-                            </td>
-                            <td data-label="最近更新">
+                            </TableCell>
+                            <TableCell data-label="最近更新">
                               {formatRelativeTime(asset.updatedAt)}
-                            </td>
-                            <td data-label="操作">
+                            </TableCell>
+                            <TableCell data-label="操作">
                               <div className="content-asset-actions">
                                 {asset.canManage ? (
                                   <div
                                     className="row-menu-wrap"
                                     data-menu-root="true"
                                   >
-                                    <button
-                                      aria-label={`“${asset.filename}”文件操作`}
-                                      className="icon-button subtle content-row-menu-button"
-                                      onClick={(event) => {
-                                        event.stopPropagation();
-                                        toggleContentRowMenu(
-                                          "asset",
-                                          asset.id,
-                                          event.currentTarget,
-                                          "list",
-                                          3,
-                                        );
-                                      }}
-                                      title="文件操作"
-                                      type="button"
-                                    >
-                                      <MoreHorizontal aria-hidden="true" />
-                                    </button>
-                                    {renderAssetContextMenu(asset)}
+                                    {renderAssetContextMenu(asset, "list")}
                                   </div>
                                 ) : (
-                                  <a
-                                    aria-label={`下载“${asset.filename}”`}
+                                  <ButtonLink
+                                    variant="ghost"
+                                    size="icon"
                                     className="icon-button subtle"
-                                    href={assetDownloadUrl(asset.id)}
-                                    title="下载"
+                                    render={
+                                      <a
+                                        aria-label={`下载“${asset.filename}”`}
+                                        href={assetDownloadUrl(asset.id)}
+                                        title="下载"
+                                      />
+                                    }
                                   >
                                     <Download aria-hidden="true" />
-                                  </a>
+                                  </ButtonLink>
                                 )}
                               </div>
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         ))}
                         {!hasVisibleContentItems ? (
-                          <tr className="content-empty-row">
-                            <td className="empty-cell" colSpan={3}>
+                          <TableRow className="content-empty-row">
+                            <TableCell className="empty-cell" colSpan={3}>
                               {renderContentEmptyState()}
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         ) : null}
                       </>
                     )}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             ) : (
               <div className="content-drive-grid">
@@ -2859,29 +2781,27 @@ export function ContentClient() {
       </section>
 
       {showPermissions ? (
-        <div className="modal-backdrop" role="presentation">
-          <section
-            className="modal-panel permission-modal"
-            role="dialog"
-            aria-modal="true"
-          >
+        <WorkbenchDialog onClose={() => setShowPermissions(false)}>
+          <section className="modal-panel permission-modal">
             <div className="modal-head">
               <div>
-                <h2>
+                <DialogTitle>
                   {permissionTarget?.type === "file"
                     ? "文档权限"
                     : "文件夹权限"}
-                </h2>
+                </DialogTitle>
                 <p className="muted">{permissionTarget?.name ?? "当前文档"}</p>
               </div>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 className="icon-button subtle"
                 onClick={() => setShowPermissions(false)}
                 title="关闭"
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body permission-panel">
               <div
@@ -2907,7 +2827,9 @@ export function ContentClient() {
                   <Users aria-hidden="true" className="heading-icon" />
                   当前项目的例外
                 </h2>
-                <span className="badge">{grants.length} 项</span>
+                <Badge variant="outline" className="badge">
+                  {grants.length} 项
+                </Badge>
               </div>
               {canManageGrants ? (
                 <form
@@ -2922,7 +2844,7 @@ export function ContentClient() {
                     users={permissionUsers}
                   />
                   <div className="permission-add-actions">
-                    <select
+                    <NativeSelect
                       aria-label="选择权限级别"
                       className="select"
                       value={grantLevel}
@@ -2935,14 +2857,14 @@ export function ContentClient() {
                       <option value="editor">可编辑</option>
                       <option value="owner">可管理</option>
                       <option value="no_access">禁止访问</option>
-                    </select>
-                    <button
+                    </NativeSelect>
+                    <Button
                       className="button"
                       disabled={!grantUserId}
                       type="submit"
                     >
                       添加例外
-                    </button>
+                    </Button>
                   </div>
                 </form>
               ) : (
@@ -2966,7 +2888,7 @@ export function ContentClient() {
                       </small>
                     </span>
                     {canManageGrants ? (
-                      <select
+                      <NativeSelect
                         className="grant-select"
                         value={grant.level}
                         onChange={(event) =>
@@ -2981,21 +2903,23 @@ export function ContentClient() {
                         <option value="editor">可编辑</option>
                         <option value="owner">可管理</option>
                         <option value="no_access">禁止访问</option>
-                      </select>
+                      </NativeSelect>
                     ) : (
                       <span className="grant-level">
                         {permissionLabel(grant.level)}
                       </span>
                     )}
                     {canManageGrants ? (
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         className="inline-icon-button"
                         onClick={() => void onDeleteGrant(grant.id)}
                         type="button"
                         title="恢复继承"
                       >
                         <RotateCcw aria-hidden="true" />
-                      </button>
+                      </Button>
                     ) : null}
                   </div>
                 ))}
@@ -3018,9 +2942,9 @@ export function ContentClient() {
                         ? "从文档默认权限继承"
                         : "从上级继承"}
                     </h2>
-                    <span className="badge">
+                    <Badge variant="outline" className="badge">
                       {visibleInheritedGrants.length} 项
-                    </span>
+                    </Badge>
                   </div>
                   <div className="grant-list inherited-grant-list">
                     {visibleInheritedGrants.map((grant) => (
@@ -3044,22 +2968,25 @@ export function ContentClient() {
               ) : null}
             </div>
           </section>
-        </div>
+        </WorkbenchDialog>
       ) : null}
 
       {deleteFolderTarget ? (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog
+          onClose={closeDeleteFolderDialog}
+          busy={isDeletingFolder}
+        >
           <section
             aria-labelledby="delete-folder-title"
-            aria-modal="true"
             className="modal-panel folder-delete-modal"
-            role="dialog"
           >
             <div className="modal-head">
-              <h2 id="delete-folder-title">
+              <DialogTitle id="delete-folder-title">
                 {deleteFolderStep === 1 ? "删除文件夹？" : "再次确认删除"}
-              </h2>
-              <button
+              </DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
                 className="icon-button subtle"
                 disabled={isDeletingFolder}
                 onClick={closeDeleteFolderDialog}
@@ -3067,7 +2994,7 @@ export function ContentClient() {
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body">
               {deleteFolderStep === 1 ? (
@@ -3085,7 +3012,7 @@ export function ContentClient() {
               ) : (
                 <label className="label">
                   输入文件夹名称“{deleteFolderTarget.name}”以确认
-                  <input
+                  <Input
                     autoFocus
                     className="input"
                     disabled={isDeletingFolder}
@@ -3099,7 +3026,8 @@ export function ContentClient() {
             </div>
             <div className="modal-foot">
               <div className="button-row">
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   disabled={isDeletingFolder}
                   onClick={
@@ -3113,17 +3041,19 @@ export function ContentClient() {
                   type="button"
                 >
                   {deleteFolderStep === 1 ? "取消" : "返回"}
-                </button>
+                </Button>
                 {deleteFolderStep === 1 ? (
-                  <button
+                  <Button
+                    variant="destructive"
                     className="button danger"
                     onClick={() => setDeleteFolderStep(2)}
                     type="button"
                   >
                     继续删除
-                  </button>
+                  </Button>
                 ) : (
-                  <button
+                  <Button
+                    variant="destructive"
                     className="button danger"
                     disabled={
                       isDeletingFolder ||
@@ -3133,12 +3063,12 @@ export function ContentClient() {
                     type="button"
                   >
                     {isDeletingFolder ? "正在删除…" : "永久删除"}
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
           </section>
-        </div>
+        </WorkbenchDialog>
       ) : null}
 
       <AssetPreviewDialog
@@ -3152,15 +3082,22 @@ export function ContentClient() {
       />
 
       {folderBeingRenamed ? (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog
+          onClose={() => {
+            setEditingFolderId(null);
+            setFolderRename("");
+          }}
+        >
           <form
             aria-labelledby="rename-folder-title"
             className="modal-panel content-operation-dialog"
             onSubmit={onRenameFolder}
           >
             <div className="modal-head">
-              <h2 id="rename-folder-title">重命名文件夹</h2>
-              <button
+              <DialogTitle id="rename-folder-title">重命名文件夹</DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
                 aria-label="关闭重命名文件夹"
                 className="icon-button subtle"
                 onClick={() => {
@@ -3171,12 +3108,12 @@ export function ContentClient() {
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body">
               <label className="label">
                 文件夹名称
-                <input
+                <Input
                   autoFocus
                   className="input"
                   maxLength={120}
@@ -3187,7 +3124,8 @@ export function ContentClient() {
             </div>
             <div className="modal-foot">
               <div className="button-row">
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   onClick={() => {
                     setEditingFolderId(null);
@@ -3196,8 +3134,8 @@ export function ContentClient() {
                   type="button"
                 >
                   取消
-                </button>
-                <button
+                </Button>
+                <Button
                   className="button"
                   disabled={
                     normalizeResourceName(folderRename) ===
@@ -3206,23 +3144,30 @@ export function ContentClient() {
                   type="submit"
                 >
                   保存名称
-                </button>
+                </Button>
               </div>
             </div>
           </form>
-        </div>
+        </WorkbenchDialog>
       ) : null}
 
       {fileBeingRenamed ? (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog
+          onClose={() => {
+            setRenamingFileId(null);
+            setFileRename("");
+          }}
+        >
           <form
             aria-labelledby="rename-document-title"
             className="modal-panel content-operation-dialog"
             onSubmit={(event) => void onRenameFile(event, fileBeingRenamed)}
           >
             <div className="modal-head">
-              <h2 id="rename-document-title">重命名文档</h2>
-              <button
+              <DialogTitle id="rename-document-title">重命名文档</DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
                 aria-label="关闭重命名文档"
                 className="icon-button subtle"
                 onClick={() => {
@@ -3233,12 +3178,12 @@ export function ContentClient() {
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body">
               <label className="label">
                 文档名称
-                <input
+                <Input
                   autoFocus
                   className="input"
                   maxLength={120}
@@ -3249,7 +3194,8 @@ export function ContentClient() {
             </div>
             <div className="modal-foot">
               <div className="button-row">
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   onClick={() => {
                     setRenamingFileId(null);
@@ -3258,8 +3204,8 @@ export function ContentClient() {
                   type="button"
                 >
                   取消
-                </button>
-                <button
+                </Button>
+                <Button
                   className="button"
                   disabled={
                     normalizeResourceName(fileRename) === fileBeingRenamed.title
@@ -3267,29 +3213,31 @@ export function ContentClient() {
                   type="submit"
                 >
                   保存名称
-                </button>
+                </Button>
               </div>
             </div>
           </form>
-        </div>
+        </WorkbenchDialog>
       ) : null}
 
       {folderBeingMoved ? (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog onClose={closeMoveFolder} busy={isMovingContent}>
           <form
             aria-busy={isMovingContent}
             aria-labelledby="move-folder-title"
-            aria-modal="true"
             className="modal-panel content-location-dialog"
             onKeyDown={(event) =>
               onLocationDialogKeyDown(event, closeMoveFolder)
             }
             onSubmit={(event) => void onMoveFolder(event, folderBeingMoved)}
-            role="dialog"
           >
             <div className="modal-head">
-              <h2 id="move-folder-title">移动“{folderBeingMoved.name}”</h2>
-              <button
+              <DialogTitle id="move-folder-title">
+                移动“{folderBeingMoved.name}”
+              </DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
                 aria-label="关闭移动文件夹"
                 className="icon-button subtle"
                 disabled={isMovingContent}
@@ -3298,7 +3246,7 @@ export function ContentClient() {
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body content-move-dialog-body">
               <p className="content-current-location">
@@ -3328,15 +3276,16 @@ export function ContentClient() {
                 unavailableReason={folderMoveUnavailableReason}
               />
               <div className="button-row">
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   disabled={isMovingContent}
                   onClick={closeMoveFolder}
                   type="button"
                 >
                   取消
-                </button>
-                <button
+                </Button>
+                <Button
                   className="button"
                   disabled={
                     isMovingContent ||
@@ -3346,27 +3295,29 @@ export function ContentClient() {
                   type="submit"
                 >
                   {isMovingContent ? "正在移动…" : "移动到这里"}
-                </button>
+                </Button>
               </div>
             </div>
           </form>
-        </div>
+        </WorkbenchDialog>
       ) : null}
 
       {fileBeingMoved ? (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog onClose={closeMoveFile} busy={isMovingContent}>
           <form
             aria-busy={isMovingContent}
             aria-labelledby="move-document-title"
-            aria-modal="true"
             className="modal-panel content-location-dialog"
             onKeyDown={(event) => onLocationDialogKeyDown(event, closeMoveFile)}
             onSubmit={(event) => void onMoveFile(event, fileBeingMoved)}
-            role="dialog"
           >
             <div className="modal-head">
-              <h2 id="move-document-title">移动“{fileBeingMoved.title}”</h2>
-              <button
+              <DialogTitle id="move-document-title">
+                移动“{fileBeingMoved.title}”
+              </DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
                 aria-label="关闭移动文档"
                 className="icon-button subtle"
                 disabled={isMovingContent}
@@ -3375,7 +3326,7 @@ export function ContentClient() {
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body content-move-dialog-body">
               <p className="content-current-location">
@@ -3401,15 +3352,16 @@ export function ContentClient() {
                 unavailableReason={fileMoveUnavailableReason}
               />
               <div className="button-row">
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   disabled={isMovingContent}
                   onClick={closeMoveFile}
                   type="button"
                 >
                   取消
-                </button>
-                <button
+                </Button>
+                <Button
                   className="button"
                   disabled={
                     isMovingContent ||
@@ -3419,29 +3371,29 @@ export function ContentClient() {
                   type="submit"
                 >
                   {isMovingContent ? "正在移动…" : "移动到这里"}
-                </button>
+                </Button>
               </div>
             </div>
           </form>
-        </div>
+        </WorkbenchDialog>
       ) : null}
 
       {showBulkMove ? (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog onClose={closeBulkMove} busy={isBulkOperating}>
           <form
             aria-busy={isBulkOperating}
             aria-labelledby="bulk-move-documents-title"
-            aria-modal="true"
             className="modal-panel content-location-dialog"
             onKeyDown={(event) => onLocationDialogKeyDown(event, closeBulkMove)}
             onSubmit={(event) => void onBulkMoveFiles(event)}
-            role="dialog"
           >
             <div className="modal-head">
-              <h2 id="bulk-move-documents-title">
+              <DialogTitle id="bulk-move-documents-title">
                 移动 {selectedFiles.length} 个文档
-              </h2>
-              <button
+              </DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
                 aria-label="关闭批量移动"
                 className="icon-button subtle"
                 disabled={isBulkOperating}
@@ -3450,7 +3402,7 @@ export function ContentClient() {
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body content-move-dialog-body">
               <p className="content-current-location">
@@ -3477,15 +3429,16 @@ export function ContentClient() {
                 unavailableReason={bulkMoveUnavailableReason}
               />
               <div className="button-row">
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   disabled={isBulkOperating}
                   onClick={closeBulkMove}
                   type="button"
                 >
                   取消
-                </button>
-                <button
+                </Button>
+                <Button
                   className="button"
                   disabled={
                     isBulkOperating ||
@@ -3495,11 +3448,11 @@ export function ContentClient() {
                   type="submit"
                 >
                   {isBulkOperating ? "正在移动…" : "移动到这里"}
-                </button>
+                </Button>
               </div>
             </div>
           </form>
-        </div>
+        </WorkbenchDialog>
       ) : null}
 
       {renamingAsset ? (
@@ -3519,23 +3472,23 @@ export function ContentClient() {
       ) : null}
 
       {showCreateFolder ? (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog onClose={closeCreateFolder} busy={isCreatingFolder}>
           <form
             aria-labelledby="create-folder-title"
-            aria-modal="true"
             className="modal-panel content-location-dialog"
             onKeyDown={(event) =>
               onLocationDialogKeyDown(event, closeCreateFolder)
             }
             onSubmit={onCreateFolder}
-            role="dialog"
           >
             <div className="modal-head">
-              <h2 id="create-folder-title">
+              <DialogTitle id="create-folder-title">
                 <FolderPlus aria-hidden="true" />
                 新建文件夹
-              </h2>
-              <button
+              </DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
                 aria-label="关闭新建文件夹"
                 className="icon-button subtle"
                 disabled={isCreatingFolder}
@@ -3544,12 +3497,12 @@ export function ContentClient() {
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body">
               <label className="label">
                 文件夹名称
-                <input
+                <Input
                   autoFocus
                   className="input"
                   disabled={isCreatingFolder}
@@ -3577,15 +3530,16 @@ export function ContentClient() {
                 }
               />
               <div className="button-row">
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   disabled={isCreatingFolder}
                   onClick={closeCreateFolder}
                   type="button"
                 >
                   取消
-                </button>
-                <button
+                </Button>
+                <Button
                   className="button"
                   disabled={
                     isCreatingFolder ||
@@ -3595,31 +3549,33 @@ export function ContentClient() {
                   type="submit"
                 >
                   {isCreatingFolder ? "创建中…" : "创建文件夹"}
-                </button>
+                </Button>
               </div>
             </div>
           </form>
-        </div>
+        </WorkbenchDialog>
       ) : null}
 
       {showCreateFile ? (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog onClose={() => setShowCreateFile(false)}>
           <form className="modal-panel" onSubmit={onCreateFile}>
             <div className="modal-head">
-              <h2>创建文档</h2>
-              <button
+              <DialogTitle>创建文档</DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
                 className="icon-button subtle"
                 onClick={() => setShowCreateFile(false)}
                 title="关闭"
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body">
               <label className="label">
                 文档名称
-                <input
+                <Input
                   autoFocus
                   className="input"
                   placeholder="例如：第 1 周课件"
@@ -3637,20 +3593,21 @@ export function ContentClient() {
             </div>
             <div className="modal-foot">
               <div className="button-row">
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   onClick={() => setShowCreateFile(false)}
                   type="button"
                 >
                   取消
-                </button>
-                <button className="button" type="submit">
+                </Button>
+                <Button className="button" type="submit">
                   创建文档
-                </button>
+                </Button>
               </div>
             </div>
           </form>
-        </div>
+        </WorkbenchDialog>
       ) : null}
     </div>
   );

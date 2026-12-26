@@ -19,6 +19,10 @@ import {
 import { classroomDetail } from "@/lib/routes";
 import { AutoTextarea } from "@/components/AutoTextarea";
 import { InlineLoading, Spinner } from "@/components/system/Loading";
+import { WorkbenchDialog } from "@/components/ui/workbench-dialog";
+import { Button } from "@/components/ui/button";
+import { DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 
 type AnswerState = Record<string, string | string[] | boolean>;
 
@@ -281,14 +285,14 @@ export function ExerciseRunner({ exerciseSetId }: { exerciseSetId: string }) {
             <span>
               已答 {answeredCount}/{exerciseSet?.questions.length ?? 0}
             </span>
-            <button
+            <Button
               className="button"
               disabled={loading || !canSubmit}
               type="submit"
             >
               {loading ? <Spinner size={16} className="button-icon" /> : null}
               {loading ? "提交中" : "提交"}
-            </button>
+            </Button>
           </div>
           <div className="runner-question-list">
             {exerciseSet?.questions.map((question, index) => (
@@ -385,13 +389,13 @@ export function ExerciseRunner({ exerciseSetId }: { exerciseSetId: string }) {
             {alreadySubmitted ? (
               <p className="notice-box">这个练习仅允许提交一次。</p>
             ) : null}
-            <button
+            <Button
               className="button runner-submit-button"
               disabled={loading || !canSubmit}
               type="submit"
             >
               {loading ? "提交中" : "提交"}
-            </button>
+            </Button>
           </section>
 
           <section className="action-panel runner-history-panel">
@@ -460,16 +464,19 @@ export function ExerciseRunner({ exerciseSetId }: { exerciseSetId: string }) {
         </aside>
       </form>
       {showSubmitConfirmation && exerciseSet ? (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog
+          onClose={() => setShowSubmitConfirmation(false)}
+          busy={loading}
+        >
           <div
             aria-labelledby="exercise-submit-title"
-            aria-modal="true"
             className="modal-panel exercise-submit-modal"
-            role="dialog"
           >
             <div className="modal-head">
-              <h2 id="exercise-submit-title">确认提交练习</h2>
-              <button
+              <DialogTitle id="exercise-submit-title">确认提交练习</DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
                 className="icon-button subtle"
                 disabled={loading}
                 onClick={() => setShowSubmitConfirmation(false)}
@@ -477,7 +484,7 @@ export function ExerciseRunner({ exerciseSetId }: { exerciseSetId: string }) {
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body">
               <p>确定提交本次作答吗？提交后会正式记录这次结果。</p>
@@ -489,15 +496,16 @@ export function ExerciseRunner({ exerciseSetId }: { exerciseSetId: string }) {
             </div>
             <div className="modal-foot">
               <div className="button-row">
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   disabled={loading}
                   onClick={() => setShowSubmitConfirmation(false)}
                   type="button"
                 >
                   取消
-                </button>
-                <button
+                </Button>
+                <Button
                   className="button"
                   disabled={loading}
                   onClick={() => void confirmSubmit()}
@@ -507,11 +515,11 @@ export function ExerciseRunner({ exerciseSetId }: { exerciseSetId: string }) {
                     <Spinner size={16} className="button-icon" />
                   ) : null}
                   {loading ? "提交中" : "确认提交"}
-                </button>
+                </Button>
               </div>
             </div>
           </div>
-        </div>
+        </WorkbenchDialog>
       ) : null}
     </div>
   );
@@ -671,7 +679,7 @@ function QuestionInput({
   }
 
   return (
-    <input
+    <Input
       className="input"
       disabled={disabled}
       onChange={(event) => onChange(event.target.value)}

@@ -224,7 +224,7 @@ describe("ContentClient folder deletion", () => {
     expect(downloadLinks[0]).toHaveAttribute("href", "/assets/asset-1");
 
     fireEvent.click(screen.getByTitle("文件操作"));
-    fireEvent.click(await screen.findByRole("button", { name: "删除" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "删除" }));
 
     await waitFor(() =>
       expect(deleteLibraryAsset).toHaveBeenCalledWith("asset-1"),
@@ -347,10 +347,9 @@ describe("ContentClient folder deletion", () => {
     fireEvent.keyDown(window, { key: "Escape" });
 
     fireEvent.click(screen.getByTitle("文件操作"));
-    expect(await screen.findByRole("link", { name: "下载" })).toHaveAttribute(
-      "href",
-      "/assets/asset-1?download=1",
-    );
+    expect(
+      await screen.findByRole("menuitem", { name: "下载" }),
+    ).toHaveAttribute("href", "/assets/asset-1?download=1");
   });
 
   it("opens member-level permissions from the folder menu", async () => {
@@ -366,7 +365,7 @@ describe("ContentClient folder deletion", () => {
         name: "“课程资料”文件夹操作",
       }),
     );
-    fireEvent.click(screen.getByRole("button", { name: "权限" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "权限" }));
 
     expect(
       await screen.findByRole("heading", { name: "文件夹权限" }),
@@ -427,9 +426,9 @@ describe("ContentClient folder deletion", () => {
       }),
     );
     expect(
-      screen.getByRole("button", { name: "取消置顶" }),
+      screen.getByRole("menuitem", { name: "取消置顶" }),
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "重命名" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "重命名" }));
     expect(
       screen.getByRole("heading", { name: "重命名文档" }),
     ).toBeInTheDocument();
@@ -453,7 +452,7 @@ describe("ContentClient folder deletion", () => {
       name: "“课程资料”文件夹操作",
     });
     fireEvent.click(menuButton);
-    fireEvent.click(screen.getByRole("button", { name: "重命名" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "重命名" }));
 
     expect(
       screen.getByRole("heading", { name: "重命名文件夹" }),
@@ -463,7 +462,7 @@ describe("ContentClient folder deletion", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "关闭重命名文件夹" }));
     fireEvent.click(menuButton);
-    fireEvent.click(screen.getByRole("button", { name: "移动到…" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "移动到…" }));
 
     expect(
       screen.getByRole("heading", { name: "移动“课程资料”" }),
@@ -515,7 +514,7 @@ describe("ContentClient folder deletion", () => {
         name: "“第一章”文件夹操作",
       }),
     );
-    fireEvent.click(screen.getByRole("button", { name: "移动到…" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "移动到…" }));
     const dialog = screen.getByRole("dialog", { name: "移动“第一章”" });
     const search = within(dialog).getByRole("searchbox", {
       name: "搜索目标位置",
@@ -583,7 +582,7 @@ describe("ContentClient folder deletion", () => {
         name: "“课程导读”文档操作",
       }),
     );
-    fireEvent.click(screen.getByRole("button", { name: "移动到…" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "移动到…" }));
     const dialog = screen.getByRole("dialog", { name: "移动“课程导读”" });
     const submit = within(dialog).getByRole("button", { name: "移动到这里" });
     expect(submit).toBeDisabled();
@@ -1092,7 +1091,7 @@ describe("ContentClient folder deletion", () => {
     fireEvent.click(
       within(table).getByRole("button", { name: "“课程资料”文件夹操作" }),
     );
-    fireEvent.click(screen.getByRole("button", { name: "删除文件夹" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "删除文件夹" }));
 
     expect(screen.getByText("此操作无法撤销")).toBeInTheDocument();
     expect(screen.getByRole("dialog")).toHaveTextContent(

@@ -5,6 +5,7 @@ import "./globals.css";
 import "./redesign.css";
 import "katex/dist/katex.min.css";
 import "./mobile.css";
+import "./shadcn.css";
 
 export const metadata: Metadata = {
   title: {

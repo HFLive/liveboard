@@ -21,6 +21,13 @@ import { UserProfileLink } from "@/components/UserProfileLink";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminSectionSwitch } from "@/components/admin/AdminSectionSwitch";
 import { SkeletonRows } from "@/components/system/ProgressiveLoading";
+import { WorkbenchDialog } from "@/components/ui/workbench-dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { DialogTitle } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
 
 const colorOptions: Array<{ value: BadgeColor; label: string }> = [
   { value: "gold", label: "金色" },
@@ -223,10 +230,10 @@ export function BadgeManagementClient() {
     <div className="workspace admin-workspace admin-page admin-page--standard admin-badges-page">
       <AdminPageHeader
         actions={
-          <button className="button" onClick={openCreate} type="button">
+          <Button className="button" onClick={openCreate} type="button">
             <Plus aria-hidden="true" className="button-icon" />
             新建徽章
-          </button>
+          </Button>
         }
         description="创建徽章并分配给成员，成员最多佩戴 3 个。"
         title="徽章管理"
@@ -246,7 +253,7 @@ export function BadgeManagementClient() {
           {badges.length > 0 ? (
             <label className="search-field badge-catalog-search">
               <Search aria-hidden="true" />
-              <input
+              <Input
                 aria-label="搜索徽章"
                 placeholder="搜索徽章"
                 value={badgeSearch}
@@ -259,13 +266,14 @@ export function BadgeManagementClient() {
             <div className="empty-panel">
               <BadgeCheck aria-hidden="true" />
               <strong>还没有徽章</strong>
-              <button
+              <Button
+                variant="secondary"
                 type="button"
                 className="button secondary"
                 onClick={openCreate}
               >
                 创建第一个徽章
-              </button>
+              </Button>
             </div>
           ) : null}
           <div className="badge-catalog-list">
@@ -302,22 +310,26 @@ export function BadgeManagementClient() {
                   ) : null}
                 </div>
                 <div className="inline-actions">
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     className="inline-icon-button"
                     onClick={() => openEdit(selectedBadge)}
                     title="编辑徽章"
                     type="button"
                   >
                     <Pencil aria-hidden="true" />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    size="icon"
                     className="inline-icon-button danger"
                     onClick={() => void removeBadge(selectedBadge)}
                     title="删除徽章"
                     type="button"
                   >
                     <Trash2 aria-hidden="true" />
-                  </button>
+                  </Button>
                 </div>
               </div>
               <AdminSectionSwitch
@@ -341,13 +353,13 @@ export function BadgeManagementClient() {
               <div className="badge-member-toolbar">
                 <label className="search-field">
                   <Search aria-hidden="true" />
-                  <input
+                  <Input
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder="搜索姓名或账号"
                     value={search}
                   />
                 </label>
-                <select
+                <NativeSelect
                   aria-label="按成员标签筛选"
                   className="select"
                   onChange={(event) => setTagId(event.target.value)}
@@ -359,7 +371,7 @@ export function BadgeManagementClient() {
                       {tag.name}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
               <div className="badge-member-list">
                 {loadingUsers ? (
@@ -386,9 +398,13 @@ export function BadgeManagementClient() {
                         </span>
                         <span className="user-tag-list">
                           {user.tags?.map((tag) => (
-                            <span className="user-tag" key={tag.id}>
+                            <Badge
+                              variant="outline"
+                              className="user-tag"
+                              key={tag.id}
+                            >
                               {tag.name}
-                            </span>
+                            </Badge>
                           ))}
                         </span>
                         <span className="muted">
@@ -414,23 +430,27 @@ export function BadgeManagementClient() {
       </section>
 
       {badgeEditorOpen ? (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog onClose={() => setBadgeEditorOpen(false)}>
           <form className="modal-panel badge-editor-modal" onSubmit={saveBadge}>
             <div className="modal-head">
-              <h2>{editingBadge ? "编辑徽章" : "新建徽章"}</h2>
-              <button
+              <DialogTitle>
+                {editingBadge ? "编辑徽章" : "新建徽章"}
+              </DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
                 className="icon-button subtle"
                 onClick={() => setBadgeEditorOpen(false)}
                 title="关闭"
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body">
               <label className="label">
                 名称
-                <input
+                <Input
                   autoFocus
                   className="input"
                   maxLength={20}
@@ -446,7 +466,7 @@ export function BadgeManagementClient() {
               </label>
               <label className="label">
                 说明
-                <textarea
+                <Textarea
                   className="textarea"
                   maxLength={120}
                   onChange={(event) =>
@@ -492,19 +512,20 @@ export function BadgeManagementClient() {
               </fieldset>
             </div>
             <div className="modal-foot">
-              <button
+              <Button
+                variant="secondary"
                 className="button secondary"
                 onClick={() => setBadgeEditorOpen(false)}
                 type="button"
               >
                 取消
-              </button>
-              <button className="button" disabled={saving} type="submit">
+              </Button>
+              <Button className="button" disabled={saving} type="submit">
                 {saving ? "保存中" : editingBadge ? "保存修改" : "创建徽章"}
-              </button>
+              </Button>
             </div>
           </form>
-        </div>
+        </WorkbenchDialog>
       ) : null}
     </div>
   );

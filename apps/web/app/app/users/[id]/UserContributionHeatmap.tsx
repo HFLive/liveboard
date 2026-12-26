@@ -2,7 +2,15 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import type {
   UserContributionCategory,
   UserContributionSummary,
@@ -24,33 +32,6 @@ export function UserContributionHeatmap({ userId }: { userId: string }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const yearMenuRef = useRef<HTMLDetailsElement | null>(null);
-
-  useEffect(() => {
-    function closeYearMenu(event: PointerEvent) {
-      if (
-        yearMenuRef.current?.open &&
-        !yearMenuRef.current.contains(event.target as Node)
-      ) {
-        yearMenuRef.current.open = false;
-      }
-    }
-
-    function closeYearMenuOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape" && yearMenuRef.current?.open) {
-        yearMenuRef.current.open = false;
-        yearMenuRef.current.querySelector("summary")?.focus();
-      }
-    }
-
-    document.addEventListener("pointerdown", closeYearMenu);
-    document.addEventListener("keydown", closeYearMenuOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeYearMenu);
-      document.removeEventListener("keydown", closeYearMenuOnEscape);
-    };
-  }, []);
-
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -106,53 +87,38 @@ export function UserContributionHeatmap({ userId }: { userId: string }) {
     >
       <div className="contribution-head">
         <h2 id="contribution-title">{title}</h2>
-        <details className="contribution-year-picker" ref={yearMenuRef}>
-          <summary
-            aria-disabled={loading}
-            aria-label={`选择贡献年份，当前为${selection === "last_year" ? "过去 12 个月" : `${selection} 年`}`}
-            onClick={(event) => {
-              if (loading) event.preventDefault();
-            }}
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="secondary"
+                disabled={loading}
+                aria-label={`选择贡献年份，当前为${selection === "last_year" ? "过去 12 个月" : `${selection} 年`}`}
+              />
+            }
           >
             <span>
               {selection === "last_year" ? "过去 12 个月" : `${selection} 年`}
             </span>
             <ChevronDown aria-hidden="true" />
-          </summary>
-          <div className="contribution-year-options" role="menu">
-            <button
-              className={selection === "last_year" ? "active" : ""}
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuRadioGroup
+              value={selection}
+              onValueChange={setSelection}
               disabled={loading}
-              onClick={() => {
-                setSelection("last_year");
-                if (yearMenuRef.current) yearMenuRef.current.open = false;
-              }}
-              role="menuitemradio"
-              aria-checked={selection === "last_year"}
-              type="button"
             >
-              <Check aria-hidden="true" />
-              <span>过去 12 个月</span>
-            </button>
-            {summary.availableYears.map((year) => (
-              <button
-                className={selection === year ? "active" : ""}
-                disabled={loading}
-                key={year}
-                onClick={() => {
-                  setSelection(year);
-                  if (yearMenuRef.current) yearMenuRef.current.open = false;
-                }}
-                role="menuitemradio"
-                aria-checked={selection === year}
-                type="button"
-              >
-                <Check aria-hidden="true" />
-                <span>{year} 年</span>
-              </button>
-            ))}
-          </div>
-        </details>
+              <DropdownMenuRadioItem value="last_year" closeOnClick>
+                <span>过去 12 个月</span>
+              </DropdownMenuRadioItem>
+              {summary.availableYears.map((year) => (
+                <DropdownMenuRadioItem value={year} key={year} closeOnClick>
+                  <span>{year} 年</span>
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       <div

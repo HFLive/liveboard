@@ -1,0 +1,234 @@
+/* Only the theme and prefixed utilities are loaded. Legacy routes retain their
+ * own base stylesheet; do not install Tailwind Preflight during migration. */
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tw-animate-css";
+@import "tailwindcss/utilities.css" prefix(tw);
+
+@custom-variant data-active (&[data-active]);
+@custom-variant data-open (&[data-open]);
+@custom-variant data-closed (&[data-closed]);
+@custom-variant data-horizontal (&[data-orientation="horizontal"]);
+@custom-variant data-vertical (&[data-orientation="vertical"]);
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-primary: var(--text);
+  --color-primary-foreground: var(--surface);
+  --color-secondary: var(--fill-subtle);
+  --color-secondary-foreground: var(--text);
+  --color-muted: var(--fill-active);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--fill-hover);
+  --color-accent-foreground: var(--text);
+  --color-border: var(--line);
+  --color-input: var(--ui-input);
+  --color-ring: var(--ui-ring);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--text);
+  --color-destructive: var(--danger);
+  --font-heading: inherit;
+  --radius-sm: calc(var(--ui-radius) * 0.6);
+  --radius-md: calc(var(--ui-radius) * 0.8);
+  --radius-lg: var(--ui-radius);
+  --radius-xl: calc(var(--ui-radius) * 1.4);
+  --radius-4xl: calc(var(--ui-radius) * 2.6);
+}
+
+/* Bridge the generated components to the existing document without resetting
+ * unrelated native elements. Portalled controls inherit the same root tokens. */
+:where(
+  [data-slot="button"],
+  [data-slot="input"],
+  [data-slot="textarea"],
+  [data-slot="select-trigger"],
+  [data-slot="native-select"],
+  [data-slot="tabs-trigger"],
+  [data-slot="badge"],
+  [data-slot="dialog-content"],
+  [data-slot="dialog-footer"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="select-content"],
+  [data-slot="popover-content"]
+) {
+  border-style: solid;
+  border-width: 0;
+  border-color: var(--line);
+}
+
+[data-slot="button"],
+[data-slot="input"],
+[data-slot="textarea"],
+[data-slot="select-trigger"],
+[data-slot="native-select"],
+[data-slot="tabs-trigger"],
+[data-slot="badge"] {
+  border-width: 1px;
+}
+
+[data-slot="input"]:focus-visible,
+[data-slot="textarea"]:focus-visible,
+[data-slot="select-trigger"]:focus-visible,
+[data-slot="native-select"]:focus-visible,
+[data-slot="button"]:focus-visible,
+[data-slot="tabs-trigger"]:focus-visible {
+  box-shadow: none;
+  outline: 1px solid var(--ui-ring);
+  outline-offset: 0;
+}
+
+[data-slot="dialog-overlay"],
+[data-slot="dialog-content"] {
+  z-index: 1100;
+}
+
+[data-slot="dialog-content"] {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  border-radius: 18px;
+}
+
+[data-slot="dialog-title"] {
+  margin: 0;
+}
+
+.workbench-dialog-host {
+  display: contents;
+}
+
+[data-slot="dialog-content"].workbench-dialog-content {
+  max-width: calc(100vw - 28px);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+/* The route classes continue to handle alignment and responsive sizing during
+ * migration. Shared variants own the appearance of migrated action controls. */
+:is(body, .workspace) [data-slot="button"].button[data-variant="default"] {
+  border-color: transparent;
+  background: var(--text);
+  color: var(--surface);
+  box-shadow: none;
+}
+
+:is(body, .workspace) [data-slot="button"].button[data-variant="secondary"] {
+  border-color: transparent;
+  background: var(--fill-subtle);
+  color: var(--text);
+  box-shadow: none;
+}
+
+:is(body, .workspace) [data-slot="button"].button[data-variant="destructive"] {
+  border-color: transparent;
+  background: var(--danger-soft);
+  color: var(--danger);
+  box-shadow: none;
+}
+
+:is(body, .workspace)
+  [data-slot="button"].button[data-variant="default"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 85%, var(--surface));
+  color: var(--surface);
+}
+
+:is(body, .workspace)
+  [data-slot="button"].button[data-variant="secondary"]:hover:not(:disabled) {
+  background: var(--fill-hover);
+  color: var(--text);
+}
+
+:is(body, .workspace)
+  [data-slot="button"].button[data-variant="destructive"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger-soft) 90%, var(--danger));
+  color: var(--danger);
+}
+
+:is(body, .workspace)
+  :is(.icon-button, .inline-icon-button)[data-slot="button"] {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+:is(body, .workspace)
+  :is(.icon-button, .inline-icon-button)[data-slot="button"]:hover:not(
+    :disabled
+  ) {
+  background: var(--fill-hover);
+  color: var(--text);
+}
+
+:is(.workspace, body) .segmented-control:has([data-slot="button"]) {
+  background: transparent;
+  border-color: transparent;
+}
+
+:is(body, .workspace)
+  .segmented-control
+  [data-slot="button"]:is(.active, [aria-pressed="true"]) {
+  background: var(--fill-active);
+  color: var(--text);
+  box-shadow: none;
+}
+
+:is(
+    .search-field,
+    .permission-group-search,
+    .sort-icon-control,
+    .admin-tool-search
+  )
+  [data-slot="input"] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+:is(.search-field, .permission-group-search, .admin-tool-search)
+  [data-slot="input"]:focus-visible {
+  border-color: transparent;
+  outline: none;
+  box-shadow: none;
+}
+
+[data-slot="tabs-trigger"][data-active] {
+  background-color: var(--fill-active);
+  color: var(--text);
+}
+
+[data-slot="tabs-trigger"]:not([data-active]) {
+  background-color: transparent;
+}
+
+[data-role-tag="teacher"] {
+  background-color: var(--accent-soft);
+  border-color: var(--role-tag-teacher-border);
+  color: var(--text);
+}
+
+[data-role-tag="student"] {
+  background-color: var(--fill-subtle);
+  border-color: var(--role-tag-student-border);
+  color: var(--text);
+}
+
+input:is([type="checkbox"], [type="radio"]) {
+  accent-color: var(--text);
+}
+
+[data-slot="table-row"]:not([aria-hidden="true"]):not(:has(.empty-cell)):hover {
+  background: var(--fill-hover);
+}
+
+@media (min-width: 761px) {
+  .rail-mobile-menu-toggle[data-slot="button"] {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  [data-slot="input"],
+  [data-slot="textarea"] {
+    font-size: 16px;
+  }
+}

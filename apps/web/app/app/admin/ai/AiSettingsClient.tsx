@@ -26,6 +26,12 @@ import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminSectionSwitch } from "@/components/admin/AdminSectionSwitch";
 import { SkeletonRows } from "@/components/system/ProgressiveLoading";
 import { AiRetrievalPanel } from "./AiRetrievalPanel";
+import { WorkbenchDialog } from "@/components/ui/workbench-dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { DialogTitle } from "@/components/ui/dialog";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Badge } from "@/components/ui/badge";
 
 const providerOptions = [
   {
@@ -520,13 +526,14 @@ export function AiSettingsClient() {
                     个字符。
                   </p>
                 </div>
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   onClick={() => setContextModalOpen(true)}
                   type="button"
                 >
                   修改范围
-                </button>
+                </Button>
               </div>
 
               <form className="ai-setting-row" onSubmit={onSaveCallLimit}>
@@ -540,7 +547,7 @@ export function AiSettingsClient() {
                   <p>每人每天的调用上限；可在成员管理中单独调整。</p>
                 </div>
                 <div className="ai-call-limit-control">
-                  <input
+                  <Input
                     className="input"
                     disabled={savingGlobal}
                     id="ai-call-limit-input"
@@ -555,13 +562,14 @@ export function AiSettingsClient() {
                     value={globalForm.defaultCallLimit}
                   />
                   <span>次/人/天</span>
-                  <button
+                  <Button
+                    variant="secondary"
                     className="button secondary"
                     disabled={savingGlobal}
                     type="submit"
                   >
                     保存限额
-                  </button>
+                  </Button>
                 </div>
               </form>
             </div>
@@ -578,10 +586,10 @@ export function AiSettingsClient() {
               <h2 id="ai-provider-settings-title">模型配置</h2>
               <p>API Key 加密保存，之后不会完整显示。</p>
             </div>
-            <button className="button" onClick={startNewConfig} type="button">
+            <Button className="button" onClick={startNewConfig} type="button">
               <Plus aria-hidden="true" className="button-icon" />
               添加配置
-            </button>
+            </Button>
           </div>
 
           {loadingSettings ? (
@@ -611,23 +619,26 @@ export function AiSettingsClient() {
                       </div>
                       <div className="ai-config-row-actions">
                         {!active ? (
-                          <button
+                          <Button
+                            variant="secondary"
                             className="button secondary"
                             disabled={activating}
                             onClick={() => onActivateConfig(config)}
                             type="button"
                           >
                             {activating ? "切换中" : "设为当前"}
-                          </button>
+                          </Button>
                         ) : null}
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           aria-label={`编辑 ${config.name}`}
                           className="icon-button"
                           onClick={() => openConfigEditor(config)}
                           type="button"
                         >
                           <Pencil aria-hidden="true" />
-                        </button>
+                        </Button>
                       </div>
                     </article>
                   );
@@ -655,32 +666,32 @@ export function AiSettingsClient() {
       </section>
 
       {contextModalOpen ? (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog onClose={() => setContextModalOpen(false)}>
           <form
-            aria-modal="true"
             aria-labelledby="ai-context-title"
             className="modal-panel ai-context-modal"
             onSubmit={onSaveGlobal}
-            role="dialog"
           >
             <div className="modal-head">
               <div>
-                <h2 id="ai-context-title">回答范围</h2>
+                <DialogTitle id="ai-context-title">回答范围</DialogTitle>
                 <p>设置单次问答可读取的资料数量和文本长度。</p>
               </div>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 aria-label="关闭回答范围设置"
                 className="icon-button"
                 onClick={() => setContextModalOpen(false)}
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body ai-context-fields">
               <label className="label">
                 最大参考文件数
-                <input
+                <Input
                   className="input"
                   max={20}
                   min={1}
@@ -699,7 +710,7 @@ export function AiSettingsClient() {
               </label>
               <label className="label">
                 上下文字符上限
-                <input
+                <Input
                   className="input"
                   max={40000}
                   min={1000}
@@ -720,63 +731,64 @@ export function AiSettingsClient() {
             </div>
             <div className="modal-foot">
               <div className="button-row">
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   onClick={() => setContextModalOpen(false)}
                   type="button"
                 >
                   取消
-                </button>
-                <button
+                </Button>
+                <Button
                   className="button"
                   disabled={savingGlobal}
                   type="submit"
                 >
                   {savingGlobal ? "保存中" : "保存回答范围"}
-                </button>
+                </Button>
               </div>
             </div>
           </form>
-        </div>
+        </WorkbenchDialog>
       ) : null}
 
       {configModalOpen ? (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog onClose={() => setConfigModalOpen(false)}>
           <form
-            aria-modal="true"
             aria-labelledby="ai-config-title"
             className="modal-panel ai-config-modal"
             onSubmit={onSaveConfig}
-            role="dialog"
           >
             <div className="modal-head ai-config-modal-head">
               <div>
                 <div className="ai-config-modal-title">
-                  <h2 id="ai-config-title">
+                  <DialogTitle id="ai-config-title">
                     {configForm.id ? "编辑模型配置" : "添加模型配置"}
-                  </h2>
+                  </DialogTitle>
                   {isActiveConfig ? (
-                    <span className="ai-active-badge">
+                    <Badge variant="outline" className="ai-active-badge">
                       <Check aria-hidden="true" />
                       当前配置
-                    </span>
+                    </Badge>
                   ) : null}
                 </div>
               </div>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 aria-label="关闭模型配置"
                 className="icon-button"
                 onClick={() => setConfigModalOpen(false)}
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
 
             <div className="modal-body ai-config-fields">
               <label className="label">
                 配置名称
-                <input
+                <Input
                   className="input"
                   onChange={(event) =>
                     updateConfigForm({ name: event.target.value })
@@ -790,7 +802,7 @@ export function AiSettingsClient() {
               <div className="ai-provider-grid">
                 <label className="label">
                   AI 服务商
-                  <select
+                  <NativeSelect
                     className="select"
                     onChange={(event) =>
                       updateConfigForm({
@@ -805,7 +817,7 @@ export function AiSettingsClient() {
                       </option>
                     ))}
                     <option value="custom">其他兼容服务</option>
-                  </select>
+                  </NativeSelect>
                   <small className="field-hint">
                     {selectedProvider?.description ??
                       "支持 OpenAI Chat Completions 协议的服务"}
@@ -814,7 +826,7 @@ export function AiSettingsClient() {
 
                 <label className="label">
                   模型 ID
-                  <input
+                  <Input
                     className="input"
                     onChange={(event) =>
                       updateConfigForm({ model: event.target.value })
@@ -833,7 +845,7 @@ export function AiSettingsClient() {
               {configForm.providerId === "custom" ? (
                 <label className="label ai-custom-url-field">
                   API 地址
-                  <input
+                  <Input
                     className="input"
                     onChange={(event) =>
                       updateConfigForm({ customBaseUrl: event.target.value })
@@ -856,7 +868,7 @@ export function AiSettingsClient() {
 
               <label className="label">
                 API Key
-                <input
+                <Input
                   autoComplete="off"
                   className="input"
                   onChange={(event) =>
@@ -880,36 +892,38 @@ export function AiSettingsClient() {
             <div className="modal-foot ai-config-modal-foot">
               <div>
                 {configForm.id && !isActiveConfig ? (
-                  <button
+                  <Button
+                    variant="destructive"
                     className="button danger"
                     onClick={onDeleteConfig}
                     type="button"
                   >
                     <Trash2 aria-hidden="true" className="button-icon" />
                     删除配置
-                  </button>
+                  </Button>
                 ) : null}
               </div>
               <div className="button-row">
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   onClick={() => setConfigModalOpen(false)}
                   type="button"
                 >
                   取消
-                </button>
-                <button
+                </Button>
+                <Button
                   className="button"
                   disabled={savingConfig}
                   type="submit"
                 >
                   <Save aria-hidden="true" className="button-icon" />
                   {savingConfig ? "保存中" : "保存配置"}
-                </button>
+                </Button>
               </div>
             </div>
           </form>
-        </div>
+        </WorkbenchDialog>
       ) : null}
     </div>
   );

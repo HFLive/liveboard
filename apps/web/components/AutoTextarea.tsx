@@ -7,15 +7,22 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/ui-utils";
 
-type AutoTextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement>;
+type AutoTextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
+  appearance?: "default" | "editor";
+};
 
 /**
  * 自适应高度的多行输入框：高度随内容增长，不允许用户手动拖拽改变高度。
  * 以初始渲染高度为最小高度，CSS max-height 作为上限，超出上限时出现滚动条。
  */
 export const AutoTextarea = forwardRef<HTMLTextAreaElement, AutoTextareaProps>(
-  function AutoTextarea({ style, value, ...props }, forwardedRef) {
+  function AutoTextarea(
+    { style, value, className, appearance = "default", ...props },
+    forwardedRef,
+  ) {
     const ref = useRef<HTMLTextAreaElement | null>(null);
     const minHeightRef = useRef<number | null>(null);
 
@@ -39,9 +46,14 @@ export const AutoTextarea = forwardRef<HTMLTextAreaElement, AutoTextareaProps>(
       element.style.overflowY = wanted > capped ? "auto" : "hidden";
     }, [value]);
 
+    const Control = appearance === "editor" ? "textarea" : Textarea;
     return (
-      <textarea
+      <Control
         ref={ref}
+        className={cn(
+          appearance === "default" && "tw:field-sizing-fixed",
+          className,
+        )}
         style={{ resize: "none", ...style }}
         value={value}
         {...props}

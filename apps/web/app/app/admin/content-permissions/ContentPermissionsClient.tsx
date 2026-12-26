@@ -21,6 +21,8 @@ import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { IdentityName } from "@/components/IdentityName";
 import { AdminSectionSwitch } from "@/components/admin/AdminSectionSwitch";
 import { SkeletonRows } from "@/components/system/ProgressiveLoading";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const permissionOptions: Array<{
   value: PermissionLevel;
@@ -164,7 +166,7 @@ export function ContentPermissionsClient() {
         <div className="content-permission-filters">
           <label>
             <Search aria-hidden="true" />
-            <input
+            <Input
               aria-label="搜索文档权限成员"
               className="input"
               onChange={(event) => setQuery(event.target.value)}
@@ -172,7 +174,7 @@ export function ContentPermissionsClient() {
               value={query}
             />
           </label>
-          <select
+          <NativeSelect
             aria-label="按成员标签筛选"
             className="select"
             onChange={(event) => setTagId(event.target.value)}
@@ -184,7 +186,7 @@ export function ContentPermissionsClient() {
                 {tag.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
         <div className="content-permission-list">
           <div className="content-permission-column-head">
@@ -222,7 +224,7 @@ export function ContentPermissionsClient() {
                     {grant ? "单独授权" : "工作区默认"}
                   </span>
                   <label>
-                    <select
+                    <NativeSelect
                       aria-label={`${user.displayName}的文档权限`}
                       className="select"
                       disabled={savingUserId !== null}
@@ -240,7 +242,7 @@ export function ContentPermissionsClient() {
                           {option.label}
                         </option>
                       ))}
-                    </select>
+                    </NativeSelect>
                     {savingUserId === user.id ? (
                       <small role="status">保存中…</small>
                     ) : null}

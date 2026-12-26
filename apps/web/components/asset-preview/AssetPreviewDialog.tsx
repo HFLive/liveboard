@@ -6,6 +6,9 @@ import { Download, File as FileIcon, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { apiResourceUrl, assetDownloadUrl } from "@/lib/api";
 import { PdfAssetPreview } from "./PdfAssetPreview";
+import { WorkbenchDialog } from "@/components/ui/workbench-dialog";
+import { DialogTitle } from "@/components/ui/dialog";
+import { Button, ButtonLink } from "@/components/ui/button";
 
 const AssetTextPreview = dynamic(
   () => import("./AssetTextPreview").then((module) => module.AssetTextPreview),
@@ -121,11 +124,10 @@ export function AssetPreviewDialog({
   const previewPath = asset.previewPath ?? `/assets/${asset.id}/preview`;
 
   return (
-    <div className="modal-backdrop" onClick={onClose} role="presentation">
+    <WorkbenchDialog onClose={onClose} dismissOnBackdrop>
       <div
         aria-describedby={canPreview ? undefined : "asset-preview-description"}
         aria-labelledby="asset-preview-title"
-        aria-modal="true"
         className={`modal-panel asset-preview-dialog ${
           previewKind === "image"
             ? "asset-preview-dialog--image"
@@ -134,13 +136,14 @@ export function AssetPreviewDialog({
               : "asset-preview-dialog--file"
         }`}
         onClick={(event) => event.stopPropagation()}
-        role="dialog"
       >
         <div className="modal-head">
-          <h2 id="asset-preview-title" title={asset.filename}>
+          <DialogTitle id="asset-preview-title" title={asset.filename}>
             {asset.filename}
-          </h2>
-          <button
+          </DialogTitle>
+          <Button
+            variant="ghost"
+            size="icon"
             className="icon-button subtle"
             aria-label="关闭文件预览"
             onClick={onClose}
@@ -148,7 +151,7 @@ export function AssetPreviewDialog({
             type="button"
           >
             <X aria-hidden="true" />
-          </button>
+          </Button>
         </div>
         <div className="modal-body asset-preview-body">
           {previewKind === "image" ? (
@@ -185,16 +188,17 @@ export function AssetPreviewDialog({
             {fileKind} <i aria-hidden="true">·</i> {formatSize(asset.sizeBytes)}
           </span>
           <div className="button-row">
-            <a
+            <ButtonLink
+              variant={previewKind === "pdf" ? "secondary" : "default"}
               className={previewKind === "pdf" ? "button secondary" : "button"}
-              href={downloadUrl}
+              render={<a href={downloadUrl} />}
             >
               <Download aria-hidden="true" />
               下载
-            </a>
+            </ButtonLink>
           </div>
         </div>
       </div>
-    </div>
+    </WorkbenchDialog>
   );
 }

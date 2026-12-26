@@ -9,6 +9,10 @@ import {
 } from "@liveboard/shared/resource-name";
 import { X } from "lucide-react";
 import { renameAsset } from "@/lib/api";
+import { WorkbenchDialog } from "@/components/ui/workbench-dialog";
+import { DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 type RenamedAsset = Pick<FolderAssetSummary, "id" | "filename" | "updatedAt">;
 
@@ -56,10 +60,9 @@ export function AssetRenameDialog({
   }
 
   return (
-    <div className="modal-backdrop" role="presentation">
+    <WorkbenchDialog onClose={onClose} busy={saving}>
       <form
         aria-labelledby={titleId}
-        aria-modal="true"
         className="modal-panel"
         onKeyDown={(event) => {
           if (event.key !== "Escape") return;
@@ -67,11 +70,12 @@ export function AssetRenameDialog({
           if (!saving) onClose();
         }}
         onSubmit={onSubmit}
-        role="dialog"
       >
         <div className="modal-head">
-          <h2 id={titleId}>重命名{label}</h2>
-          <button
+          <DialogTitle id={titleId}>重命名{label}</DialogTitle>
+          <Button
+            variant="ghost"
+            size="icon"
             aria-label={`关闭重命名${label}`}
             className="icon-button subtle"
             disabled={saving}
@@ -79,12 +83,12 @@ export function AssetRenameDialog({
             type="button"
           >
             <X aria-hidden="true" />
-          </button>
+          </Button>
         </div>
         <div className="modal-body">
           <label className="label">
             {label}名称
-            <input
+            <Input
               autoFocus
               className="input"
               maxLength={MAX_RESOURCE_NAME_LENGTH}
@@ -96,20 +100,21 @@ export function AssetRenameDialog({
         </div>
         <div className="modal-foot">
           <div className="button-row">
-            <button
+            <Button
+              variant="secondary"
               className="button secondary"
               disabled={saving}
               onClick={onClose}
               type="button"
             >
               取消
-            </button>
-            <button className="button" disabled={saving} type="submit">
+            </Button>
+            <Button className="button" disabled={saving} type="submit">
               {saving ? "正在保存…" : "保存名称"}
-            </button>
+            </Button>
           </div>
         </div>
       </form>
-    </div>
+    </WorkbenchDialog>
   );
 }

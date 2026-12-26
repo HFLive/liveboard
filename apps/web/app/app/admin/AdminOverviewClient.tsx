@@ -6,6 +6,8 @@ import { useState } from "react";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { useAdminAccess } from "@/components/admin/AdminAccessProvider";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 export function AdminOverviewClient() {
   const { groups } = useAdminAccess();
@@ -31,7 +33,7 @@ export function AdminOverviewClient() {
         actions={
           <label className="admin-tool-search">
             <Search aria-hidden="true" />
-            <input
+            <Input
               aria-label="搜索管理工具"
               placeholder="搜索管理工具"
               value={query}
@@ -80,13 +82,14 @@ export function AdminOverviewClient() {
       {term && visibleGroups.length === 0 ? (
         <div className="admin-access-message" role="status">
           没有匹配的管理工具
-          <button
+          <Button
+            variant="secondary"
             className="button secondary"
             type="button"
             onClick={() => setQuery("")}
           >
             清空搜索
-          </button>
+          </Button>
         </div>
       ) : null}
     </div>

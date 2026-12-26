@@ -80,38 +80,21 @@
   gap: 6px;
 }
 
-.reader-settings {
-  position: relative;
-}
-
-.reader-settings > summary {
+.reader-settings-trigger {
   list-style: none;
   cursor: pointer;
 }
 
-.reader-settings > summary::-webkit-details-marker {
-  display: none;
-}
-
-.reader-settings[open] > summary,
-.reader-settings > summary:hover {
+.reader-settings-trigger[aria-expanded="true"],
+.reader-settings-trigger:hover {
   background: var(--fill-hover);
   color: var(--text);
 }
 
 .reader-settings-popover {
-  position: absolute;
-  z-index: 40;
-  top: calc(100% + 8px);
-  right: 0;
   display: grid;
   gap: 12px;
   width: 252px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-popover);
-  padding: 16px;
 }
 
 .reader-settings-popover > strong {
@@ -533,11 +516,11 @@
 
   /* 移动端两个操作都收成纯图标按钮：同高（沿用 .button 的
      control-height）、同 padding，尺寸完全一致。 */
-  .reader-settings > summary {
+  .reader-settings-trigger {
     padding: 0 11px;
   }
 
-  .reader-settings > summary > span {
+  .reader-settings-trigger > span {
     display: none;
   }
 
@@ -556,8 +539,6 @@
   }
 
   .reader-settings-popover {
-    right: 0;
-    left: auto;
     width: min(280px, calc(100vw - 28px));
   }
 

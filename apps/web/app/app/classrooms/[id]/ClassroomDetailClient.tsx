@@ -17,7 +17,6 @@ import {
   MoreHorizontal,
   Pencil,
   Plus,
-  Search,
   Trash2,
   Upload,
   X,
@@ -78,6 +77,24 @@ import {
   AssetPreviewDialog,
   type AssetPreviewTarget,
 } from "@/components/asset-preview/AssetPreviewDialog";
+
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import {
+  ClassroomDialog,
+  ClassroomRoleBadge,
+  ClassroomSearch,
+  ClassroomSelect,
+} from "../ClassroomControls";
 
 export type ClassroomTab =
   "announcements" | "teaching" | "exercises" | "files" | "members";
@@ -501,521 +518,551 @@ export function ClassroomDetailClient({
           <h1>{classroom.name}</h1>
           <p>{classroom.description || "暂无课堂说明"}</p>
         </div>
-        {classroom.canEditClassroom ? (
-          <div className="classroom-detail-meta">
-            <button
+        <div className="classroom-detail-meta">
+          <ClassroomRoleBadge role={classroom.role} />
+          {classroom.canEditClassroom ? (
+            <Button
               aria-label="编辑课堂"
-              className="button secondary mobile-icon-action"
+              variant="secondary"
+              className="mobile-icon-action"
               onClick={openClassroomEditor}
               title="编辑课堂"
               type="button"
             >
               <Pencil aria-hidden="true" className="button-icon" />
-              编辑课堂
-            </button>
-          </div>
-        ) : null}
+              <span className="classroom-action-label">编辑课堂</span>
+            </Button>
+          ) : null}
+        </div>
       </header>
       <FeedbackNotice notice={errorNotice} tone="error" />
       <FeedbackNotice notice={messageNotice} tone="success" />
 
-      <div className="segmented-control classroom-tabs" aria-label="课堂内容">
-        <button
-          className={tab === "announcements" ? "active" : ""}
-          onClick={() => selectTab("announcements")}
-          type="button"
+      <Tabs
+        value={tab}
+        onValueChange={(value) => selectTab(value as ClassroomTab)}
+      >
+        <TabsList
+          className="classroom-tabs"
+          aria-label="课堂内容"
+          variant="line"
         >
-          公告
-          <span className="classroom-tab-count">
-            {classroom.announcements.length}
-          </span>
-        </button>
-        <button
-          className={tab === "teaching" ? "active" : ""}
-          onClick={() => selectTab("teaching")}
-          type="button"
-        >
-          课件
-          <span className="classroom-tab-count">{decks.length}</span>
-        </button>
-        <button
-          className={tab === "exercises" ? "active" : ""}
-          onClick={() => selectTab("exercises")}
-          type="button"
-        >
-          练习
-          <span className="classroom-tab-count">{exercises.length}</span>
-        </button>
-        <button
-          className={tab === "files" ? "active" : ""}
-          onClick={() => selectTab("files")}
-          type="button"
-        >
-          文件
-          <span className="classroom-tab-count">{files.length}</span>
-        </button>
-        {classroom.canManageMembers ? (
-          <button
-            className={tab === "members" ? "active" : ""}
-            onClick={() => selectTab("members")}
-            type="button"
-          >
-            成员
+          <TabsTrigger value="announcements">
+            公告
             <span className="classroom-tab-count">
-              {classroom.members?.length ?? 0}
+              {classroom.announcements.length}
             </span>
-          </button>
-        ) : null}
-      </div>
-
-      {tab !== "members" ? (
-        <div className="list-toolbar classroom-content-toolbar">
-          <label className="search-field">
-            <Search aria-hidden="true" />
-            <input
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={`搜索${tab === "announcements" ? "公告" : tab === "teaching" ? "课件" : tab === "exercises" ? "练习" : "文件"}`}
-              value={query}
-            />
-          </label>
-          {classroom.canEditContent && tab === "announcements" ? (
-            <button
-              aria-label="发布公告"
-              className="button mobile-icon-action"
-              onClick={() => openAnnouncementEditor()}
-              title="发布公告"
-              type="button"
-            >
-              <Plus aria-hidden="true" className="button-icon" />
-              发布公告
-            </button>
-          ) : null}
-          {classroom.canEditContent && tab === "teaching" ? (
-            <Link
-              aria-label="创建课件"
-              className="button mobile-icon-action"
-              href={classroomTeachingNew(classroomId)}
-              title="创建课件"
-            >
-              <Plus aria-hidden="true" className="button-icon" />
-              创建课件
-            </Link>
-          ) : null}
-          {classroom.canEditContent && tab === "exercises" ? (
-            <Link
-              aria-label="创建练习"
-              className="button mobile-icon-action"
-              href={classroomExerciseNew(classroomId)}
-              title="创建练习"
-            >
-              <Plus aria-hidden="true" className="button-icon" />
-              创建练习
-            </Link>
-          ) : null}
-          {tab === "files" ? (
-            <span className="classroom-section-caption">
-              课堂文件已用 {formatFileSize(classroom.storageUsedBytes)} / 上限{" "}
-              {formatFileSize(classroom.storageQuotaBytes)}
-            </span>
-          ) : null}
-          {classroom.canEditContent && tab === "files" ? (
-            <>
-              <button
-                aria-label={uploading ? "正在上传文件" : "上传文件"}
-                className="button classroom-upload-button mobile-icon-action"
-                disabled={
-                  uploading ||
-                  classroom.storageUsedBytes >= classroom.storageQuotaBytes
-                }
-                onClick={() => fileInputRef.current?.click()}
-                title={uploading ? "上传中" : "上传文件"}
-                type="button"
-              >
-                <Upload aria-hidden="true" className="button-icon" />
-                {uploading ? "上传中" : "上传文件"}
-              </button>
-              <input
-                className="classroom-upload-input"
-                disabled={uploading}
-                multiple
-                onChange={(event) => void onUpload(event)}
-                ref={fileInputRef}
-                type="file"
-              />
-            </>
-          ) : null}
-        </div>
-      ) : null}
-
-      {tab === "announcements" ? (
-        <section aria-label="课堂公告" className="classroom-announcement-list">
-          {filteredAnnouncements.map((announcement) => (
-            <article className="classroom-announcement" key={announcement.id}>
-              <header>
-                <div>
-                  <h2>{announcement.title}</h2>
-                  <small>
-                    <UserProfileLink compactBadges user={announcement.author} />{" "}
-                    · {formatDateTime(announcement.createdAt)}
-                    {announcement.updatedAt !== announcement.createdAt
-                      ? " · 已编辑"
-                      : ""}
-                  </small>
-                </div>
-                {classroom.canEditContent ? (
-                  <div className="classroom-announcement-actions">
-                    <button
-                      className="icon-button subtle"
-                      onClick={() => openAnnouncementEditor(announcement)}
-                      title="编辑公告"
-                      type="button"
-                    >
-                      <Pencil aria-hidden="true" />
-                    </button>
-                    <button
-                      className="icon-button danger"
-                      onClick={() => void onDeleteAnnouncement(announcement)}
-                      title="删除公告"
-                      type="button"
-                    >
-                      <Trash2 aria-hidden="true" />
-                    </button>
-                  </div>
-                ) : null}
-              </header>
-              <p>{announcement.content}</p>
-            </article>
-          ))}
-          {filteredAnnouncements.length === 0 ? (
-            normalizedQuery ? (
-              <ClassroomEmpty
-                detail="换个关键词试试。"
-                title="没有匹配的公告"
-              />
-            ) : (
-              <ClassroomEmpty
-                detail={
-                  classroom.canEditContent
-                    ? "发布第一条课堂通知。"
-                    : "教师尚未发布课堂通知。"
-                }
-                title="暂无公告"
-              />
-            )
-          ) : null}
-        </section>
-      ) : null}
-
-      {tab === "teaching" ? (
-        <section className="classroom-resource-list">
-          {filteredDecks.map((deck) => (
-            <article className="classroom-resource-row" key={deck.id}>
-              <span className="classroom-resource-main">
-                <Link
-                  className="classroom-resource-link"
-                  href={teachingPresent(deck.id)}
-                >
-                  {deck.title}
-                </Link>
-                <small>
-                  <UserProfileLink compactBadges user={deck.createdBy} /> ·{" "}
-                  {formatRelativeTime(deck.updatedAt)}
-                </small>
+          </TabsTrigger>
+          <TabsTrigger value="teaching">
+            课件
+            <span className="classroom-tab-count">{decks.length}</span>
+          </TabsTrigger>
+          <TabsTrigger value="exercises">
+            练习
+            <span className="classroom-tab-count">{exercises.length}</span>
+          </TabsTrigger>
+          <TabsTrigger value="files">
+            文件
+            <span className="classroom-tab-count">{files.length}</span>
+          </TabsTrigger>
+          {classroom.canManageMembers ? (
+            <TabsTrigger value="members">
+              成员
+              <span className="classroom-tab-count">
+                {classroom.members?.length ?? 0}
               </span>
-              {deck.canEdit ? (
-                <details className="editor-more-menu">
-                  <summary className="icon-button subtle">
-                    <MoreHorizontal aria-hidden="true" />
-                  </summary>
-                  <div className="context-menu">
-                    <Link href={teachingEdit(deck.id)}>编辑课件</Link>
-                    <button
-                      className="danger"
-                      onClick={() => void onDeleteDeck(deck)}
-                      type="button"
-                    >
-                      <Trash2 aria-hidden="true" />
-                      删除课件
-                    </button>
-                  </div>
-                </details>
+            </TabsTrigger>
+          ) : null}
+        </TabsList>
+
+        <TabsContent value={tab}>
+          {tab !== "members" ? (
+            <div className="list-toolbar classroom-content-toolbar">
+              <ClassroomSearch
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={`搜索${tab === "announcements" ? "公告" : tab === "teaching" ? "课件" : tab === "exercises" ? "练习" : "文件"}`}
+                value={query}
+              />
+              {classroom.canEditContent && tab === "announcements" ? (
+                <Button
+                  aria-label="发布公告"
+                  className="mobile-icon-action"
+                  onClick={() => openAnnouncementEditor()}
+                  title="发布公告"
+                  type="button"
+                >
+                  <Plus aria-hidden="true" className="button-icon" />
+                  <span className="classroom-action-label">发布公告</span>
+                </Button>
               ) : null}
-            </article>
-          ))}
-          {filteredDecks.length === 0 ? (
-            normalizedQuery ? (
-              <ClassroomEmpty
-                detail="换个关键词试试。"
-                title="没有匹配的课件"
-              />
-            ) : (
-              <ClassroomEmpty
-                detail={
-                  classroom.canEditContent
-                    ? "创建第一份课件，课堂学生即可查看。"
-                    : "教师尚未发布课件。"
-                }
-                title="暂无课件"
-              />
-            )
-          ) : null}
-        </section>
-      ) : null}
-
-      {tab === "exercises" ? (
-        <section className="classroom-resource-list">
-          {filteredExercises.map((exercise) => (
-            <article className="classroom-resource-row" key={exercise.id}>
-              <span className="classroom-resource-main">
-                <Link
-                  className="classroom-resource-link"
-                  href={exerciseDetail(exercise.id)}
+              {classroom.canEditContent && tab === "teaching" ? (
+                <ButtonLink
+                  aria-label="创建课件"
+                  className="mobile-icon-action"
+                  render={<Link href={classroomTeachingNew(classroomId)} />}
+                  title="创建课件"
                 >
-                  {exercise.title}
-                </Link>
-                <small>
-                  {exercise.questionCount} 题 ·{" "}
-                  {formatRelativeTime(exercise.updatedAt)}
-                </small>
-              </span>
-              {exercise.canManage ? (
-                <span className="classroom-row-actions">
-                  <Link
-                    className="classroom-text-action"
-                    href={exerciseEdit(exercise.id)}
-                  >
-                    编辑
-                  </Link>
-                  <Link
-                    className="classroom-text-action"
-                    href={exerciseSubmissions(exercise.id)}
-                  >
-                    批改
-                  </Link>
-                  <button
-                    className="icon-button danger"
-                    onClick={() => void onDeleteExercise(exercise)}
-                    title="删除练习"
+                  <Plus aria-hidden="true" className="button-icon" />
+                  <span className="classroom-action-label">创建课件</span>
+                </ButtonLink>
+              ) : null}
+              {classroom.canEditContent && tab === "exercises" ? (
+                <ButtonLink
+                  aria-label="创建练习"
+                  className="mobile-icon-action"
+                  render={<Link href={classroomExerciseNew(classroomId)} />}
+                  title="创建练习"
+                >
+                  <Plus aria-hidden="true" className="button-icon" />
+                  <span className="classroom-action-label">创建练习</span>
+                </ButtonLink>
+              ) : null}
+              {tab === "files" ? (
+                <span className="classroom-section-caption">
+                  课堂文件已用 {formatFileSize(classroom.storageUsedBytes)} /
+                  上限 {formatFileSize(classroom.storageQuotaBytes)}
+                </span>
+              ) : null}
+              {classroom.canEditContent && tab === "files" ? (
+                <>
+                  <Button
+                    aria-label={uploading ? "正在上传文件" : "上传文件"}
+                    className="classroom-upload-button mobile-icon-action"
+                    disabled={
+                      uploading ||
+                      classroom.storageUsedBytes >= classroom.storageQuotaBytes
+                    }
+                    onClick={() => fileInputRef.current?.click()}
+                    title={uploading ? "上传中" : "上传文件"}
                     type="button"
                   >
-                    <Trash2 aria-hidden="true" />
-                  </button>
-                </span>
-              ) : null}
-            </article>
-          ))}
-          {filteredExercises.length === 0 ? (
-            normalizedQuery ? (
-              <ClassroomEmpty
-                detail="换个关键词试试。"
-                title="没有匹配的练习"
-              />
-            ) : (
-              <ClassroomEmpty
-                detail={
-                  classroom.canEditContent
-                    ? "创建练习后，只有本课堂学生可以作答。"
-                    : "教师尚未发布练习。"
-                }
-                title="暂无练习"
-              />
-            )
-          ) : null}
-        </section>
-      ) : null}
-
-      {tab === "files" ? (
-        <section className="classroom-resource-list">
-          {filteredFiles.map((file) => (
-            <article className="classroom-resource-row" key={file.id}>
-              <span className="classroom-resource-main">
-                <button
-                  className="classroom-resource-link"
-                  onClick={() =>
-                    setPreviewFile({
-                      id: file.id,
-                      filename: file.filename,
-                      mimeType: file.mimeType,
-                      sizeBytes: file.sizeBytes,
-                      downloadPath: file.url,
-                      imagePath: `${file.url}?inline=1`,
-                      previewPath: `/classrooms/${classroomId}/files/${file.id}/preview`,
-                    })
-                  }
-                  type="button"
-                >
-                  {file.filename}
-                </button>
-                <small>
-                  {formatFileSize(file.sizeBytes)} ·{" "}
-                  {formatDateTime(file.createdAt)}
-                </small>
-              </span>
-              <a
-                className="icon-button subtle"
-                href={apiResourceUrl(file.url)}
-                title="下载"
-              >
-                <Download aria-hidden="true" />
-              </a>
-              {classroom.canEditContent ? (
-                <button
-                  className="icon-button danger"
-                  onClick={() => void onDeleteFile(file)}
-                  title="删除"
-                  type="button"
-                >
-                  <Trash2 aria-hidden="true" />
-                </button>
-              ) : null}
-            </article>
-          ))}
-          {filteredFiles.length === 0 ? (
-            normalizedQuery ? (
-              <ClassroomEmpty
-                detail="换个关键词试试。"
-                title="没有匹配的文件"
-              />
-            ) : (
-              <ClassroomEmpty
-                detail={
-                  classroom.canEditContent
-                    ? "上传 PDF、PPT 或其他课堂资料供学生下载。"
-                    : "教师尚未上传课堂文件。"
-                }
-                title="暂无文件"
-              />
-            )
-          ) : null}
-        </section>
-      ) : null}
-
-      {tab === "members" && classroom.canManageMembers ? (
-        <section className="classroom-members-panel">
-          <p className="classroom-member-summary">
-            {classroom.teacherCount} 位教师 · {classroom.studentCount} 位学生
-          </p>
-          <div className="classroom-member-list">
-            {classroom.members?.map((member) => (
-              <div className="classroom-member-row" key={member.user.id}>
-                <span>
-                  <UserProfileLink compactBadges user={member.user} />
-                  <small>@{member.user.username}</small>
-                </span>
-                <select
-                  aria-label={`${member.user.displayName}的课堂角色`}
-                  className="select compact-select"
-                  onChange={(event) =>
-                    void changeMember(
-                      member.user.id,
-                      event.target.value as ClassroomMemberRole | "remove",
-                    )
-                  }
-                  value={member.role}
-                >
-                  <option value="teacher">教师</option>
-                  <option value="student">学生</option>
-                  <option value="remove">移出课堂</option>
-                </select>
-              </div>
-            ))}
-          </div>
-          {addableUsers.length ? (
-            <div className="classroom-add-members">
-              <h3>添加成员</h3>
-              <div className="classroom-member-filters">
-                <label className="search-field">
-                  <Search aria-hidden="true" />
-                  <input
-                    aria-label="搜索可添加成员"
-                    onChange={(event) => setMemberQuery(event.target.value)}
-                    placeholder="搜索成员"
-                    value={memberQuery}
-                  />
-                </label>
-                {tags.length ? (
-                  <select
-                    aria-label="按成员标签筛选"
-                    className="select compact-select"
-                    onChange={(event) => setMemberTagFilter(event.target.value)}
-                    value={memberTagFilter}
-                  >
-                    <option value="all">全部标签</option>
-                    {tags.map((tag) => (
-                      <option key={tag.id} value={tag.id}>
-                        {tag.name}
-                      </option>
-                    ))}
-                  </select>
-                ) : null}
-              </div>
-              {matchingUsers.length ? (
-                matchingUsers.map((user) => (
-                  <div className="classroom-member-row" key={user.id}>
-                    <span>
-                      <IdentityName user={user} />
+                    <Upload aria-hidden="true" className="button-icon" />
+                    <span className="classroom-action-label">
+                      {uploading ? "上传中" : "上传文件"}
                     </span>
-                    <div>
-                      <button
-                        className="classroom-text-action"
-                        onClick={() => void changeMember(user.id, "student")}
-                        type="button"
-                      >
-                        添加为学生
-                      </button>
-                      <button
-                        className="classroom-text-action"
-                        onClick={() => void changeMember(user.id, "teacher")}
-                        type="button"
-                      >
-                        添加为教师
-                      </button>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <p className="classroom-add-members-empty">
-                  没有匹配的成员，调整标签或搜索词试试。
-                </p>
-              )}
+                  </Button>
+                  <input
+                    className="classroom-upload-input"
+                    disabled={uploading}
+                    multiple
+                    onChange={(event) => void onUpload(event)}
+                    ref={fileInputRef}
+                    type="file"
+                  />
+                </>
+              ) : null}
             </div>
           ) : null}
-        </section>
-      ) : null}
+
+          {tab === "announcements" ? (
+            <section
+              aria-label="课堂公告"
+              className="classroom-announcement-list"
+            >
+              {filteredAnnouncements.map((announcement) => (
+                <article
+                  className="classroom-announcement"
+                  key={announcement.id}
+                >
+                  <header>
+                    <div>
+                      <h2>{announcement.title}</h2>
+                      <small>
+                        <UserProfileLink
+                          compactBadges
+                          user={announcement.author}
+                        />{" "}
+                        · {formatDateTime(announcement.createdAt)}
+                        {announcement.updatedAt !== announcement.createdAt
+                          ? " · 已编辑"
+                          : ""}
+                      </small>
+                    </div>
+                    {classroom.canEditContent ? (
+                      <div className="classroom-announcement-actions">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => openAnnouncementEditor(announcement)}
+                          title="编辑公告"
+                          type="button"
+                        >
+                          <Pencil aria-hidden="true" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="classroom-danger-action"
+                          onClick={() =>
+                            void onDeleteAnnouncement(announcement)
+                          }
+                          title="删除公告"
+                          type="button"
+                        >
+                          <Trash2 aria-hidden="true" />
+                        </Button>
+                      </div>
+                    ) : null}
+                  </header>
+                  <p>{announcement.content}</p>
+                </article>
+              ))}
+              {filteredAnnouncements.length === 0 ? (
+                normalizedQuery ? (
+                  <ClassroomEmpty
+                    detail="换个关键词试试。"
+                    title="没有匹配的公告"
+                  />
+                ) : (
+                  <ClassroomEmpty
+                    detail={
+                      classroom.canEditContent
+                        ? "发布第一条课堂通知。"
+                        : "教师尚未发布课堂通知。"
+                    }
+                    title="暂无公告"
+                  />
+                )
+              ) : null}
+            </section>
+          ) : null}
+
+          {tab === "teaching" ? (
+            <section className="classroom-resource-list">
+              {filteredDecks.map((deck) => (
+                <article className="classroom-resource-row" key={deck.id}>
+                  <span className="classroom-resource-main">
+                    <Link
+                      className="classroom-resource-link"
+                      href={teachingPresent(deck.id)}
+                    >
+                      {deck.title}
+                    </Link>
+                    <small>
+                      <UserProfileLink compactBadges user={deck.createdBy} /> ·{" "}
+                      {formatRelativeTime(deck.updatedAt)}
+                    </small>
+                  </span>
+                  {deck.canEdit ? (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        render={
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`${deck.title}的更多操作`}
+                          />
+                        }
+                      >
+                        <MoreHorizontal aria-hidden="true" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          render={<Link href={teachingEdit(deck.id)} />}
+                        >
+                          编辑课件
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          variant="destructive"
+                          onClick={() => void onDeleteDeck(deck)}
+                        >
+                          <Trash2 aria-hidden="true" />
+                          删除课件
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  ) : null}
+                </article>
+              ))}
+              {filteredDecks.length === 0 ? (
+                normalizedQuery ? (
+                  <ClassroomEmpty
+                    detail="换个关键词试试。"
+                    title="没有匹配的课件"
+                  />
+                ) : (
+                  <ClassroomEmpty
+                    detail={
+                      classroom.canEditContent
+                        ? "创建第一份课件，课堂学生即可查看。"
+                        : "教师尚未发布课件。"
+                    }
+                    title="暂无课件"
+                  />
+                )
+              ) : null}
+            </section>
+          ) : null}
+
+          {tab === "exercises" ? (
+            <section className="classroom-resource-list">
+              {filteredExercises.map((exercise) => (
+                <article className="classroom-resource-row" key={exercise.id}>
+                  <span className="classroom-resource-main">
+                    <Link
+                      className="classroom-resource-link"
+                      href={exerciseDetail(exercise.id)}
+                    >
+                      {exercise.title}
+                    </Link>
+                    <small>
+                      {exercise.questionCount} 题 ·{" "}
+                      {formatRelativeTime(exercise.updatedAt)}
+                    </small>
+                  </span>
+                  {exercise.canManage ? (
+                    <span className="classroom-row-actions">
+                      <ButtonLink
+                        variant="ghost"
+                        size="sm"
+                        render={<Link href={exerciseEdit(exercise.id)} />}
+                      >
+                        编辑
+                      </ButtonLink>
+                      <ButtonLink
+                        variant="ghost"
+                        size="sm"
+                        render={
+                          <Link href={exerciseSubmissions(exercise.id)} />
+                        }
+                      >
+                        批改
+                      </ButtonLink>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="classroom-danger-action"
+                        onClick={() => void onDeleteExercise(exercise)}
+                        title="删除练习"
+                        type="button"
+                      >
+                        <Trash2 aria-hidden="true" />
+                      </Button>
+                    </span>
+                  ) : null}
+                </article>
+              ))}
+              {filteredExercises.length === 0 ? (
+                normalizedQuery ? (
+                  <ClassroomEmpty
+                    detail="换个关键词试试。"
+                    title="没有匹配的练习"
+                  />
+                ) : (
+                  <ClassroomEmpty
+                    detail={
+                      classroom.canEditContent
+                        ? "创建练习后，只有本课堂学生可以作答。"
+                        : "教师尚未发布练习。"
+                    }
+                    title="暂无练习"
+                  />
+                )
+              ) : null}
+            </section>
+          ) : null}
+
+          {tab === "files" ? (
+            <section className="classroom-resource-list">
+              {filteredFiles.map((file) => (
+                <article className="classroom-resource-row" key={file.id}>
+                  <span className="classroom-resource-main">
+                    <button
+                      className="classroom-resource-link"
+                      onClick={() =>
+                        setPreviewFile({
+                          id: file.id,
+                          filename: file.filename,
+                          mimeType: file.mimeType,
+                          sizeBytes: file.sizeBytes,
+                          downloadPath: file.url,
+                          imagePath: `${file.url}?inline=1`,
+                          previewPath: `/classrooms/${classroomId}/files/${file.id}/preview`,
+                        })
+                      }
+                      type="button"
+                    >
+                      {file.filename}
+                    </button>
+                    <small>
+                      {formatFileSize(file.sizeBytes)} ·{" "}
+                      {formatDateTime(file.createdAt)}
+                    </small>
+                  </span>
+                  <ButtonLink
+                    variant="ghost"
+                    size="icon"
+                    render={<a href={apiResourceUrl(file.url)} />}
+                    title="下载"
+                  >
+                    <Download aria-hidden="true" />
+                  </ButtonLink>
+                  {classroom.canEditContent ? (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="classroom-danger-action"
+                      onClick={() => void onDeleteFile(file)}
+                      title="删除"
+                      type="button"
+                    >
+                      <Trash2 aria-hidden="true" />
+                    </Button>
+                  ) : null}
+                </article>
+              ))}
+              {filteredFiles.length === 0 ? (
+                normalizedQuery ? (
+                  <ClassroomEmpty
+                    detail="换个关键词试试。"
+                    title="没有匹配的文件"
+                  />
+                ) : (
+                  <ClassroomEmpty
+                    detail={
+                      classroom.canEditContent
+                        ? "上传 PDF、PPT 或其他课堂资料供学生下载。"
+                        : "教师尚未上传课堂文件。"
+                    }
+                    title="暂无文件"
+                  />
+                )
+              ) : null}
+            </section>
+          ) : null}
+
+          {tab === "members" && classroom.canManageMembers ? (
+            <section className="classroom-members-panel">
+              <p className="classroom-member-summary">
+                {classroom.teacherCount} 位教师 · {classroom.studentCount}{" "}
+                位学生
+              </p>
+              <div className="classroom-member-list">
+                {classroom.members?.map((member) => (
+                  <div className="classroom-member-row" key={member.user.id}>
+                    <span>
+                      <UserProfileLink compactBadges user={member.user} />
+                      <small>@{member.user.username}</small>
+                    </span>
+                    <ClassroomSelect<ClassroomMemberRole | "remove">
+                      label={`${member.user.displayName}的课堂角色`}
+                      roleTag={member.role}
+                      onChange={(role) =>
+                        void changeMember(member.user.id, role)
+                      }
+                      value={member.role}
+                      options={[
+                        { value: "teacher", label: "教师" },
+                        { value: "student", label: "学生" },
+                        { value: "remove", label: "移出课堂" },
+                      ]}
+                    />
+                  </div>
+                ))}
+              </div>
+              {addableUsers.length ? (
+                <div className="classroom-add-members">
+                  <h3>添加成员</h3>
+                  <div className="classroom-member-filters">
+                    <ClassroomSearch
+                      aria-label="搜索可添加成员"
+                      onChange={(event) => setMemberQuery(event.target.value)}
+                      placeholder="搜索成员"
+                      value={memberQuery}
+                    />
+                    {tags.length ? (
+                      <ClassroomSelect
+                        label="按成员标签筛选"
+                        onChange={setMemberTagFilter}
+                        value={memberTagFilter}
+                        options={[
+                          { value: "all", label: "全部标签" },
+                          ...tags.map((tag) => ({
+                            value: tag.id,
+                            label: tag.name,
+                          })),
+                        ]}
+                      />
+                    ) : null}
+                  </div>
+                  {matchingUsers.length ? (
+                    matchingUsers.map((user) => (
+                      <div className="classroom-member-row" key={user.id}>
+                        <span>
+                          <IdentityName user={user} />
+                        </span>
+                        <div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() =>
+                              void changeMember(user.id, "student")
+                            }
+                            type="button"
+                          >
+                            添加为学生
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() =>
+                              void changeMember(user.id, "teacher")
+                            }
+                            type="button"
+                          >
+                            添加为教师
+                          </Button>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="classroom-add-members-empty">
+                      没有匹配的成员，调整标签或搜索词试试。
+                    </p>
+                  )}
+                </div>
+              ) : null}
+            </section>
+          ) : null}
+        </TabsContent>
+      </Tabs>
 
       {showClassroomEditor ? (
-        <div className="modal-backdrop" role="presentation">
+        <ClassroomDialog
+          className="classroom-editor-modal"
+          onClose={() => setShowClassroomEditor(false)}
+          busy={savingClassroom}
+        >
           <form
-            aria-labelledby="classroom-editor-title"
-            className="modal-panel classroom-editor-modal"
+            className="classroom-dialog-form"
             onSubmit={(event) => void saveClassroom(event)}
           >
-            <div className="modal-head">
-              <h2 id="classroom-editor-title">编辑课堂</h2>
-              <button
-                className="icon-button subtle"
+            <div className="classroom-dialog-head">
+              <DialogTitle>编辑课堂</DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
+                disabled={savingClassroom}
                 onClick={() => setShowClassroomEditor(false)}
                 title="关闭"
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
-            <div className="modal-body classroom-announcement-form">
-              <label className="label">
+            <div className="classroom-announcement-form">
+              <label className="classroom-field">
                 课堂名称
-                <input
+                <Input
                   autoFocus
-                  className="input"
                   maxLength={120}
                   onChange={(event) => setClassroomName(event.target.value)}
                   value={classroomName}
                 />
               </label>
-              <label className="label">
+              <label className="classroom-field">
                 课堂说明
-                <textarea
-                  className="textarea"
+                <Textarea
                   maxLength={500}
                   onChange={(event) =>
                     setClassroomDescription(event.target.value)
@@ -1028,58 +1075,57 @@ export function ClassroomDetailClient({
                 <span className="muted">
                   删除课堂将永久移除其中的课件、练习、文件和公告。
                 </span>
-                <button
-                  className="button danger"
+                <Button
+                  variant="destructive"
+                  disabled={savingClassroom}
                   onClick={openClassroomDelete}
                   type="button"
                 >
                   <Trash2 aria-hidden="true" className="button-icon" />
                   删除课堂
-                </button>
+                </Button>
               </div>
             </div>
-            <div className="modal-foot">
-              <div className="button-row">
-                <button
-                  className="button secondary"
-                  disabled={savingClassroom}
-                  onClick={() => setShowClassroomEditor(false)}
-                  type="button"
-                >
-                  取消
-                </button>
-                <button className="button" disabled={savingClassroom}>
-                  {savingClassroom ? "保存中" : "保存课堂"}
-                </button>
-              </div>
-            </div>
+            <DialogFooter>
+              <Button
+                variant="secondary"
+                disabled={savingClassroom}
+                onClick={() => setShowClassroomEditor(false)}
+                type="button"
+              >
+                取消
+              </Button>
+              <Button type="submit" disabled={savingClassroom}>
+                {savingClassroom ? "保存中" : "保存课堂"}
+              </Button>
+            </DialogFooter>
           </form>
-        </div>
+        </ClassroomDialog>
       ) : null}
 
       {showClassroomDelete ? (
-        <div className="modal-backdrop" role="presentation">
-          <section
-            aria-labelledby="classroom-delete-title"
-            aria-modal="true"
-            className="modal-panel classroom-delete-modal"
-            role="dialog"
-          >
-            <div className="modal-head">
-              <h2 id="classroom-delete-title">
+        <ClassroomDialog
+          className="classroom-delete-modal"
+          onClose={closeClassroomDelete}
+          busy={deletingClassroom}
+        >
+          <section className="classroom-dialog-form">
+            <div className="classroom-dialog-head">
+              <DialogTitle>
                 {classroomDeleteStep === 1 ? "删除课堂？" : "再次确认删除"}
-              </h2>
-              <button
-                className="icon-button subtle"
+              </DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
                 disabled={deletingClassroom}
                 onClick={closeClassroomDelete}
                 title="关闭"
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
-            <div className="modal-body">
+            <div className="classroom-delete-body">
               {classroomDeleteStep === 1 ? (
                 <>
                   <div className="classroom-delete-warning">
@@ -1093,11 +1139,10 @@ export function ClassroomDetailClient({
                   </p>
                 </>
               ) : (
-                <label className="label">
+                <label className="classroom-field">
                   输入课堂名称“{classroom.name}”以确认
-                  <input
+                  <Input
                     autoFocus
-                    className="input"
                     disabled={deletingClassroom}
                     onChange={(event) =>
                       setClassroomDeleteConfirmation(event.target.value)
@@ -1107,85 +1152,86 @@ export function ClassroomDetailClient({
                 </label>
               )}
             </div>
-            <div className="modal-foot">
-              <div className="button-row">
-                <button
-                  className="button secondary"
-                  disabled={deletingClassroom}
-                  onClick={
-                    classroomDeleteStep === 1
-                      ? closeClassroomDelete
-                      : () => {
-                          setClassroomDeleteStep(1);
-                          setClassroomDeleteConfirmation("");
-                        }
-                  }
+            <DialogFooter>
+              <Button
+                variant="secondary"
+                disabled={deletingClassroom}
+                onClick={
+                  classroomDeleteStep === 1
+                    ? closeClassroomDelete
+                    : () => {
+                        setClassroomDeleteStep(1);
+                        setClassroomDeleteConfirmation("");
+                      }
+                }
+                type="button"
+              >
+                {classroomDeleteStep === 1 ? "取消" : "返回"}
+              </Button>
+              {classroomDeleteStep === 1 ? (
+                <Button
+                  variant="destructive"
+                  onClick={() => setClassroomDeleteStep(2)}
                   type="button"
                 >
-                  {classroomDeleteStep === 1 ? "取消" : "返回"}
-                </button>
-                {classroomDeleteStep === 1 ? (
-                  <button
-                    className="button danger"
-                    onClick={() => setClassroomDeleteStep(2)}
-                    type="button"
-                  >
-                    继续删除
-                  </button>
-                ) : (
-                  <button
-                    className="button danger"
-                    disabled={
-                      deletingClassroom ||
-                      classroomDeleteConfirmation !== classroom.name
-                    }
-                    onClick={() => void onDeleteClassroom()}
-                    type="button"
-                  >
-                    {deletingClassroom ? "正在删除…" : "永久删除"}
-                  </button>
-                )}
-              </div>
-            </div>
+                  继续删除
+                </Button>
+              ) : (
+                <Button
+                  variant="destructive"
+                  disabled={
+                    deletingClassroom ||
+                    classroomDeleteConfirmation !== classroom.name
+                  }
+                  onClick={() => void onDeleteClassroom()}
+                  type="button"
+                >
+                  {deletingClassroom ? "正在删除…" : "永久删除"}
+                </Button>
+              )}
+            </DialogFooter>
           </section>
-        </div>
+        </ClassroomDialog>
       ) : null}
 
       {showAnnouncementEditor ? (
-        <div className="modal-backdrop" role="presentation">
+        <ClassroomDialog
+          className="classroom-announcement-modal"
+          onClose={closeAnnouncementEditor}
+          busy={savingAnnouncement}
+        >
           <form
-            aria-labelledby="announcement-editor-title"
-            className="modal-panel classroom-announcement-modal"
+            className="classroom-dialog-form"
             onSubmit={(event) => void saveAnnouncement(event)}
           >
-            <div className="modal-head">
-              <h2 id="announcement-editor-title">
+            <div className="classroom-dialog-head">
+              <DialogTitle>
                 {editingAnnouncement ? "编辑公告" : "发布公告"}
-              </h2>
-              <button
-                className="icon-button subtle"
+              </DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
+                disabled={savingAnnouncement}
                 onClick={closeAnnouncementEditor}
                 title="关闭"
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
-            <div className="modal-body classroom-announcement-form">
-              <label className="label">
+            <div className="classroom-announcement-form">
+              <label className="classroom-field">
                 公告标题
-                <input
+                <Input
                   autoFocus
-                  className="input"
                   maxLength={120}
                   onChange={(event) => setAnnouncementTitle(event.target.value)}
                   value={announcementTitle}
                 />
               </label>
-              <label className="label">
+              <label className="classroom-field">
                 公告内容
-                <textarea
-                  className="textarea"
+                <Textarea
                   maxLength={5000}
                   onChange={(event) =>
                     setAnnouncementContent(event.target.value)
@@ -1195,27 +1241,25 @@ export function ClassroomDetailClient({
                 />
               </label>
             </div>
-            <div className="modal-foot">
-              <div className="button-row">
-                <button
-                  className="button secondary"
-                  disabled={savingAnnouncement}
-                  onClick={closeAnnouncementEditor}
-                  type="button"
-                >
-                  取消
-                </button>
-                <button className="button" disabled={savingAnnouncement}>
-                  {savingAnnouncement
-                    ? "保存中"
-                    : editingAnnouncement
-                      ? "保存公告"
-                      : "发布公告"}
-                </button>
-              </div>
-            </div>
+            <DialogFooter>
+              <Button
+                variant="secondary"
+                disabled={savingAnnouncement}
+                onClick={closeAnnouncementEditor}
+                type="button"
+              >
+                取消
+              </Button>
+              <Button type="submit" disabled={savingAnnouncement}>
+                {savingAnnouncement
+                  ? "保存中"
+                  : editingAnnouncement
+                    ? "保存公告"
+                    : "发布公告"}
+              </Button>
+            </DialogFooter>
           </form>
-        </div>
+        </ClassroomDialog>
       ) : null}
       <UploadTaskToast
         onCancel={cancelUpload}

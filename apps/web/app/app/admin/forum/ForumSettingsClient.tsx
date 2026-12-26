@@ -13,6 +13,10 @@ import { AutoTextarea } from "@/components/AutoTextarea";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { SkeletonRows } from "@/components/system/ProgressiveLoading";
 import { InlineLoading } from "@/components/system/Loading";
+import { WorkbenchDialog } from "@/components/ui/workbench-dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { DialogTitle } from "@/components/ui/dialog";
 
 type CategoryDraft = {
   name: string;
@@ -156,14 +160,14 @@ export function ForumSettingsClient() {
         description="创建、编辑和排序论坛版块。"
         title="版块管理"
         actions={
-          <button
+          <Button
             className="button"
             type="button"
             onClick={() => setShowCreateModal(true)}
           >
             <Plus aria-hidden="true" className="button-icon" />
             新建版块
-          </button>
+          </Button>
         }
       />
 
@@ -189,7 +193,7 @@ export function ForumSettingsClient() {
           </div>
           <label className="search-field forum-admin-search">
             <Search aria-hidden="true" />
-            <input
+            <Input
               aria-label="搜索论坛版块"
               placeholder="搜索版块"
               value={query}
@@ -258,7 +262,7 @@ export function ForumSettingsClient() {
             <form className="profile-form" onSubmit={onSaveCategory}>
               <label className="label">
                 名称
-                <input
+                <Input
                   className="input"
                   maxLength={40}
                   value={editDraft.name}
@@ -286,7 +290,7 @@ export function ForumSettingsClient() {
               </label>
               <label className="label">
                 排序
-                <input
+                <Input
                   className="input"
                   min={0}
                   type="number"
@@ -303,16 +307,17 @@ export function ForumSettingsClient() {
                 </small>
               </label>
               <div className="button-row left forum-category-save-row">
-                <button
+                <Button
                   className="button"
                   disabled={!editDraft.name.trim() || !dirty || saving}
                   type="submit"
                 >
                   <Save aria-hidden="true" className="button-icon" />
                   {saving ? "保存中…" : "保存版块信息"}
-                </button>
+                </Button>
                 {dirty ? (
-                  <button
+                  <Button
+                    variant="secondary"
                     type="button"
                     className="button secondary"
                     disabled={saving}
@@ -325,7 +330,7 @@ export function ForumSettingsClient() {
                     }
                   >
                     撤销修改
-                  </button>
+                  </Button>
                 ) : null}
               </div>
               <div className="forum-category-danger-zone">
@@ -338,14 +343,15 @@ export function ForumSettingsClient() {
                   </span>
                 </div>
                 {selectedCategory.threadCount === 0 ? (
-                  <button
+                  <Button
+                    variant="destructive"
                     className="button danger"
                     onClick={onDeleteCategory}
                     type="button"
                   >
                     <Trash2 aria-hidden="true" className="button-icon" />
                     删除版块
-                  </button>
+                  </Button>
                 ) : null}
               </div>
             </form>
@@ -359,23 +365,25 @@ export function ForumSettingsClient() {
       </section>
 
       {showCreateModal ? (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog onClose={() => setShowCreateModal(false)}>
           <form className="modal-panel" onSubmit={onCreateCategory}>
             <div className="modal-head">
-              <h2>新建版块</h2>
-              <button
+              <DialogTitle>新建版块</DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
                 className="icon-button subtle"
                 onClick={() => setShowCreateModal(false)}
                 title="关闭"
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body">
               <label className="label">
                 名称
-                <input
+                <Input
                   autoFocus
                   className="input"
                   maxLength={40}
@@ -406,7 +414,7 @@ export function ForumSettingsClient() {
               </label>
               <label className="label">
                 排序
-                <input
+                <Input
                   className="input"
                   min={0}
                   type="number"
@@ -423,24 +431,25 @@ export function ForumSettingsClient() {
             </div>
             <div className="modal-foot">
               <div className="button-row">
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   onClick={() => setShowCreateModal(false)}
                   type="button"
                 >
                   取消
-                </button>
-                <button
+                </Button>
+                <Button
                   className="button"
                   disabled={!createDraft.name.trim()}
                   type="submit"
                 >
                   创建
-                </button>
+                </Button>
               </div>
             </div>
           </form>
-        </div>
+        </WorkbenchDialog>
       ) : null}
     </div>
   );

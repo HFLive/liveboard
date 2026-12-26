@@ -5,6 +5,9 @@ import { useMemo, useState } from "react";
 import type { UserSummary, UserTagSummary } from "@liveboard/shared";
 import { IdentityName } from "./IdentityName";
 import styles from "./PermissionUserPicker.module.css";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Button } from "@/components/ui/button";
 
 interface PermissionUserPickerProps {
   users: UserSummary[];
@@ -41,14 +44,14 @@ export function PermissionUserPicker({
       <div className={styles.filters}>
         <label className={styles.search}>
           <Search aria-hidden="true" />
-          <input
+          <Input
             aria-label="搜索成员"
             onChange={(event) => setQuery(event.target.value)}
             placeholder="搜索姓名或用户名"
             value={query}
           />
         </label>
-        <select
+        <NativeSelect
           aria-label="按成员标签筛选"
           onChange={(event) => setTagId(event.target.value)}
           value={tagId}
@@ -59,11 +62,12 @@ export function PermissionUserPicker({
               {tag.name}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </div>
       <div className={styles.users}>
         {filteredUsers.map((user) => (
-          <button
+          <Button
+            variant="ghost"
             aria-pressed={selectedUserId === user.id}
             className={selectedUserId === user.id ? styles.selected : undefined}
             key={user.id}
@@ -78,7 +82,7 @@ export function PermissionUserPicker({
             {user.tags?.length ? (
               <em>{user.tags.map((tag) => tag.name).join(" · ")}</em>
             ) : null}
-          </button>
+          </Button>
         ))}
         {filteredUsers.length === 0 ? (
           <p>没有匹配且尚未设置例外的成员</p>

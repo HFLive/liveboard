@@ -7,6 +7,7 @@ import { APP_ROUTES } from "@/lib/routes";
 import { useAdminAccess } from "./AdminAccessProvider";
 import { AdminSubnav } from "./AdminSubnav";
 import { canViewAdminPage } from "./adminNavigation";
+import { Button, ButtonLink } from "@/components/ui/button";
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -25,21 +26,33 @@ export function AdminShell({ children }: { children: ReactNode }) {
         ) : status === "error" ? (
           <div className="admin-access-message">
             <strong>无法加载管理权限</strong>
-            <button className="button secondary" type="button" onClick={retry}>
+            <Button
+              variant="secondary"
+              className="button secondary"
+              type="button"
+              onClick={retry}
+            >
               重新加载
-            </button>
+            </Button>
           </div>
         ) : allowed ? (
           children
         ) : (
           <div className="admin-access-message">
             <strong>你没有权限访问此管理功能</strong>
-            <Link
+            <ButtonLink
+              variant="secondary"
               className="button secondary"
-              href={role === "admin" ? APP_ROUTES.admin : APP_ROUTES.classrooms}
+              render={
+                <Link
+                  href={
+                    role === "admin" ? APP_ROUTES.admin : APP_ROUTES.classrooms
+                  }
+                />
+              }
             >
               返回{role === "admin" ? "管理总览" : "课堂"}
-            </Link>
+            </ButtonLink>
           </div>
         )}
       </div>

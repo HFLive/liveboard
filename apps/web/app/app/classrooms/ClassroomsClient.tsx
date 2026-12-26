@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { Plus, Search, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import type {
   ClassroomMemberRole,
   ClassroomSummary,
@@ -17,6 +17,20 @@ import {
 } from "@/lib/api";
 import { classroomDetail } from "@/lib/routes";
 import { IdentityName } from "@/components/IdentityName";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import {
+  FeedbackNotice,
+  useFeedbackNotice,
+} from "@/components/system/FeedbackNotice";
+import {
+  ClassroomDialog,
+  ClassroomRoleBadge,
+  ClassroomSearch,
+  ClassroomSelect,
+} from "./ClassroomControls";
 
 type DraftRole = ClassroomMemberRole | "none";
 
@@ -62,7 +76,8 @@ export function ClassroomsClient() {
   const [view, setView] = useState<ClassroomListView>("joined");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [errorNotice, setError] = useFeedbackNotice();
+  const [messageNotice, setMessage] = useFeedbackNotice();
 
   const filtered = useMemo(() => {
     // 管理员可查看的课堂包含未参与的（role 为 administrator），
@@ -174,6 +189,7 @@ export function ClassroomsClient() {
       setDescription("");
       setRoles({});
       setShowCreate(false);
+      setMessage("课堂已创建");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "创建课堂失败");
     } finally {
@@ -183,51 +199,49 @@ export function ClassroomsClient() {
 
   return (
     <div className="workspace classrooms-workspace">
-      {error ? <p className="error-text">{error}</p> : null}
+      <FeedbackNotice notice={errorNotice} tone="error" />
+      <FeedbackNotice notice={messageNotice} tone="success" />
       <div className="list-toolbar classrooms-toolbar">
-        <label className="search-field">
-          <Search aria-hidden="true" />
-          <input
-            aria-label="搜索课堂"
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="搜索课堂"
-            value={query}
-          />
-        </label>
+        <ClassroomSearch
+          aria-label="搜索课堂"
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="搜索课堂"
+          value={query}
+        />
         {canCreate ? (
           <div className="classrooms-toolbar-actions">
             <div
               aria-label="课堂范围"
-              className="segmented-control classrooms-view-switch"
+              className="classrooms-view-switch"
               role="group"
             >
-              <button
+              <Button
                 aria-pressed={view === "joined"}
-                className={view === "joined" ? "active" : ""}
+                variant={view === "joined" ? "secondary" : "ghost"}
                 onClick={() => setView("joined")}
                 type="button"
               >
                 我参与的
-              </button>
-              <button
+              </Button>
+              <Button
                 aria-pressed={view === "all"}
-                className={view === "all" ? "active" : ""}
+                variant={view === "all" ? "secondary" : "ghost"}
                 onClick={() => setView("all")}
                 type="button"
               >
                 全部
-              </button>
+              </Button>
             </div>
-            <button
+            <Button
               aria-label="新建课堂"
-              className="button mobile-icon-action"
+              className="mobile-icon-action"
               onClick={openCreate}
               title="新建课堂"
               type="button"
             >
               <Plus aria-hidden="true" className="button-icon" />
-              新建课堂
-            </button>
+              <span className="classroom-action-label">新建课堂</span>
+            </Button>
           </div>
         ) : null}
       </div>
@@ -249,13 +263,7 @@ export function ClassroomsClient() {
           >
             <span className="classroom-row-head">
               <strong>{classroom.name}</strong>
-              <em>
-                {classroom.role === "teacher"
-                  ? "教师"
-                  : classroom.role === "student"
-                    ? "学生"
-                    : "管理员"}
-              </em>
+              <ClassroomRoleBadge role={classroom.role} />
             </span>
             {classroom.description ? (
               <small className="classroom-row-desc">
@@ -280,37 +288,37 @@ export function ClassroomsClient() {
       </section>
 
       {showCreate ? (
-        <div className="modal-backdrop" role="presentation">
-          <form
-            aria-labelledby="create-classroom-title"
-            className="modal-panel classroom-create-modal"
-            onSubmit={onCreate}
-          >
-            <div className="modal-head">
-              <h2 id="create-classroom-title">新建课堂</h2>
-              <button
-                className="icon-button subtle"
+        <ClassroomDialog
+          className="classroom-create-modal"
+          onClose={() => setShowCreate(false)}
+          busy={saving}
+        >
+          <form className="classroom-dialog-form" onSubmit={onCreate}>
+            <div className="classroom-dialog-head">
+              <DialogTitle>新建课堂</DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => setShowCreate(false)}
                 title="关闭"
+                disabled={saving}
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
-            <div className="modal-body classroom-create-body">
-              <label className="label">
+            <div className="classroom-create-body">
+              <label className="classroom-field">
                 课堂名称
-                <input
-                  className="input"
+                <Input
                   maxLength={120}
                   onChange={(event) => setName(event.target.value)}
                   value={name}
                 />
               </label>
-              <label className="label">
+              <label className="classroom-field">
                 课堂说明
-                <textarea
-                  className="textarea"
+                <Textarea
                   maxLength={500}
                   onChange={(event) => setDescription(event.target.value)}
                   rows={3}
@@ -336,37 +344,31 @@ export function ClassroomsClient() {
                   </p>
                 ) : null}
                 <div className="classroom-member-filters">
-                  <label className="search-field">
-                    <Search aria-hidden="true" />
-                    <input
-                      aria-label="搜索成员"
-                      onChange={(event) => setMemberQuery(event.target.value)}
-                      placeholder="搜索成员"
-                      value={memberQuery}
-                    />
-                  </label>
+                  <ClassroomSearch
+                    aria-label="搜索成员"
+                    onChange={(event) => setMemberQuery(event.target.value)}
+                    placeholder="搜索成员"
+                    value={memberQuery}
+                  />
                   {tags.length ? (
-                    <select
-                      aria-label="按成员标签筛选"
-                      className="select compact-select classroom-tag-filter"
-                      onChange={(event) =>
-                        setMemberTagFilter(event.target.value)
-                      }
+                    <ClassroomSelect
+                      label="按成员标签筛选"
+                      onChange={setMemberTagFilter}
                       value={memberTagFilter}
-                    >
-                      <option value="all">全部标签</option>
-                      {tags.map((tag) => (
-                        <option key={tag.id} value={tag.id}>
-                          {tag.name}
-                        </option>
-                      ))}
-                    </select>
+                      options={[
+                        { value: "all", label: "全部标签" },
+                        ...tags.map((tag) => ({
+                          value: tag.id,
+                          label: tag.name,
+                        })),
+                      ]}
+                    />
                   ) : null}
                 </div>
                 <div className="classroom-member-options">
                   {filteredUsers.length ? (
                     filteredUsers.map((user) => (
-                      <label className="classroom-member-option" key={user.id}>
+                      <div className="classroom-member-option" key={user.id}>
                         <span className="classroom-member-option-main">
                           <strong>
                             <IdentityName user={user} />
@@ -377,21 +379,22 @@ export function ClassroomsClient() {
                             </small>
                           ) : null}
                         </span>
-                        <select
-                          className="select compact-select"
-                          onChange={(event) =>
+                        <ClassroomSelect<DraftRole>
+                          label={`${user.displayName}的课堂角色`}
+                          onChange={(role) =>
                             setRoles((current) => ({
                               ...current,
-                              [user.id]: event.target.value as DraftRole,
+                              [user.id]: role,
                             }))
                           }
                           value={roles[user.id] ?? "none"}
-                        >
-                          <option value="none">不加入</option>
-                          <option value="teacher">教师</option>
-                          <option value="student">学生</option>
-                        </select>
-                      </label>
+                          options={[
+                            { value: "none", label: "不加入" },
+                            { value: "teacher", label: "教师" },
+                            { value: "student", label: "学生" },
+                          ]}
+                        />
+                      </div>
                     ))
                   ) : (
                     <p className="classroom-add-members-empty">
@@ -401,22 +404,21 @@ export function ClassroomsClient() {
                 </div>
               </div>
             </div>
-            <div className="modal-foot">
-              <div className="button-row">
-                <button
-                  className="button secondary"
-                  onClick={() => setShowCreate(false)}
-                  type="button"
-                >
-                  取消
-                </button>
-                <button className="button" disabled={saving} type="submit">
-                  {saving ? "创建中" : "创建课堂"}
-                </button>
-              </div>
-            </div>
+            <DialogFooter>
+              <Button
+                variant="secondary"
+                disabled={saving}
+                onClick={() => setShowCreate(false)}
+                type="button"
+              >
+                取消
+              </Button>
+              <Button disabled={saving} type="submit">
+                {saving ? "创建中" : "创建课堂"}
+              </Button>
+            </DialogFooter>
           </form>
-        </div>
+        </ClassroomDialog>
       ) : null}
     </div>
   );

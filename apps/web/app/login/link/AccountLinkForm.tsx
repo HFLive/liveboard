@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { linkHfliveWithPassword } from "@/lib/api";
 import { APP_ROUTES } from "@/lib/routes";
 import { InlineLoading, Spinner } from "@/components/system/Loading";
+import { ButtonLink, Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export function AccountLinkForm() {
   const router = useRouter();
@@ -47,9 +49,9 @@ export function AccountLinkForm() {
     return (
       <div className="login-link-expired" role="alert">
         <p>{error ?? "关联请求无效或已过期，请重新发起统一身份登录。"}</p>
-        <Link className="button" href="/login">
+        <ButtonLink className="button" render={<Link href="/login" />}>
           返回登录
-        </Link>
+        </ButtonLink>
       </div>
     );
   }
@@ -65,7 +67,7 @@ export function AccountLinkForm() {
       </div>
       <label className="label">
         旧 LiveBoard 登录账号
-        <input
+        <Input
           autoComplete="username"
           autoFocus
           className="input"
@@ -76,7 +78,7 @@ export function AccountLinkForm() {
       </label>
       <label className="label">
         旧账号密码
-        <input
+        <Input
           autoComplete="current-password"
           className="input"
           minLength={8}
@@ -86,10 +88,10 @@ export function AccountLinkForm() {
           value={password}
         />
       </label>
-      <button className="button login-submit" disabled={loading} type="submit">
+      <Button className="button login-submit" disabled={loading} type="submit">
         {loading ? <Spinner size={16} className="button-icon" /> : null}
         {loading ? "正在关联…" : "确认关联并登录"}
-      </button>
+      </Button>
       <Link className="login-cancel-link" href="/login">
         取消并返回登录
       </Link>

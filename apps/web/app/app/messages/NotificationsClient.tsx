@@ -22,6 +22,8 @@ import {
   type NotificationUpdateSource,
 } from "@/lib/notifications";
 import styles from "./messages.module.css";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Button } from "@/components/ui/button";
 
 type StatusFilter = "all" | "unread";
 type CategoryFilter = "all" | NotificationCategory;
@@ -235,19 +237,21 @@ export function NotificationsClient() {
         <div className={styles.tools}>
           <div className={styles.segments} aria-label="消息状态">
             {(["unread", "all"] as const).map((value) => (
-              <button
+              <Button
+                variant={status === value ? "secondary" : "ghost"}
+                size="sm"
                 aria-pressed={status === value}
                 key={value}
                 onClick={() => selectStatus(value)}
                 type="button"
               >
                 {value === "unread" ? "未读" : "全部"}
-              </button>
+              </Button>
             ))}
           </div>
           <label className={styles.category}>
             <span className="sr-only">消息类型</span>
-            <select
+            <NativeSelect
               onChange={(event) =>
                 setCategory(event.target.value as CategoryFilter)
               }
@@ -258,16 +262,17 @@ export function NotificationsClient() {
                   {option.label}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </label>
-          <button
+          <Button
+            variant="ghost"
             className={styles.markAll}
             disabled={unreadCount === 0}
             onClick={() => void markAllRead()}
             type="button"
           >
             全部已读
-          </button>
+          </Button>
         </div>
       </header>
 
@@ -298,7 +303,8 @@ export function NotificationsClient() {
       </div>
 
       {nextCursor ? (
-        <button
+        <Button
+          variant="ghost"
           className={styles.loadMore}
           disabled={loadingMore}
           onClick={() => void loadMore()}
@@ -309,7 +315,7 @@ export function NotificationsClient() {
           ) : (
             "加载更多"
           )}
-        </button>
+        </Button>
       ) : null}
     </section>
   );
@@ -329,24 +335,39 @@ export function NotificationsSkeleton() {
         <div className={styles.tools}>
           <div className={styles.segments} aria-label="消息状态">
             {(["未读", "全部"] as const).map((label) => (
-              <button aria-pressed={false} disabled key={label} type="button">
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-pressed={false}
+                disabled
+                key={label}
+                type="button"
+              >
                 {label}
-              </button>
+              </Button>
             ))}
           </div>
           <label className={styles.category}>
             <span className="sr-only">消息类型</span>
-            <select defaultValue={CATEGORY_OPTIONS[0]?.value ?? "all"} disabled>
+            <NativeSelect
+              defaultValue={CATEGORY_OPTIONS[0]?.value ?? "all"}
+              disabled
+            >
               {CATEGORY_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </label>
-          <button className={styles.markAll} disabled type="button">
+          <Button
+            variant="ghost"
+            className={styles.markAll}
+            disabled
+            type="button"
+          >
             全部已读
-          </button>
+          </Button>
         </div>
       </header>
       <div aria-label="正在加载消息" className={styles.skeleton}>

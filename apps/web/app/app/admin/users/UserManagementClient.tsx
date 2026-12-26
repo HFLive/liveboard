@@ -55,6 +55,20 @@ import {
 } from "@/components/system/FeedbackNotice";
 import { TableSkeletonRows } from "@/components/system/ProgressiveLoading";
 import { InlineLoading } from "@/components/system/Loading";
+import { WorkbenchDialog } from "@/components/ui/workbench-dialog";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from "@/components/ui/table";
+import { DialogTitle } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
 
 type UserEditDraft = {
   username: string;
@@ -631,32 +645,34 @@ export function UserManagementClient() {
         title="成员管理"
         actions={
           <>
-            <button
+            <Button
+              variant="secondary"
               className="button secondary"
               onClick={() => setShowTagModal(true)}
               type="button"
             >
               <Tags aria-hidden="true" className="button-icon" />
               标签管理
-            </button>
+            </Button>
             {authMode !== null && !ssoOnly ? (
               <>
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   onClick={() => setShowImportModal(true)}
                   type="button"
                 >
                   <FileUp aria-hidden="true" className="button-icon" />
                   批量导入
-                </button>
-                <button
+                </Button>
+                <Button
                   className="button"
                   onClick={() => setShowCreateUserModal(true)}
                   type="button"
                 >
                   <Plus aria-hidden="true" className="button-icon" />
                   创建成员
-                </button>
+                </Button>
               </>
             ) : null}
           </>
@@ -697,14 +713,14 @@ export function UserManagementClient() {
           <div className="admin-user-filters">
             <label className="search-field">
               <Search aria-hidden="true" />
-              <input
+              <Input
                 aria-label="搜索成员"
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="搜索姓名、账号或身份"
                 value={query}
               />
             </label>
-            <select
+            <NativeSelect
               aria-label="按标签筛选"
               className="select compact-select"
               onChange={(event) => setTagFilter(event.target.value)}
@@ -716,8 +732,8 @@ export function UserManagementClient() {
                   {tag.name}
                 </option>
               ))}
-            </select>
-            <select
+            </NativeSelect>
+            <NativeSelect
               aria-label="按角色筛选"
               className="select compact-select"
               onChange={(event) =>
@@ -729,9 +745,9 @@ export function UserManagementClient() {
               <option value="super_admin">最高管理员</option>
               <option value="admin">管理员</option>
               <option value="member">成员</option>
-            </select>
+            </NativeSelect>
             {hfliveEnabled ? (
-              <select
+              <NativeSelect
                 aria-label="按统一身份筛选"
                 className="select compact-select"
                 onChange={(event) =>
@@ -746,16 +762,17 @@ export function UserManagementClient() {
                 <option value="linked">已绑定</option>
                 <option value="unlinked">未绑定</option>
                 <option value="attention">需处理</option>
-              </select>
+              </NativeSelect>
             ) : null}
             {hasFilters ? (
-              <button
+              <Button
+                variant="secondary"
                 type="button"
                 className="button secondary"
                 onClick={resetFilters}
               >
                 重置筛选
-              </button>
+              </Button>
             ) : null}
           </div>
           <div className="admin-user-list-summary" aria-live="polite">
@@ -768,36 +785,39 @@ export function UserManagementClient() {
           {selectedCount > 0 ? (
             <div className="admin-user-batch-bar">
               <span>已选择 {selectedCount} 位成员</span>
-              <button
+              <Button
+                variant="secondary"
                 className="button secondary"
                 disabled={batchUpdating}
                 onClick={() => void batchSetStatus("active")}
                 type="button"
               >
                 批量启用
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="destructive"
                 className="button danger"
                 disabled={batchUpdating}
                 onClick={() => void batchSetStatus("disabled")}
                 type="button"
               >
                 批量停用
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="secondary"
                 className="button secondary"
                 onClick={() => setSelectedUserIds(new Set())}
                 type="button"
               >
                 取消选择
-              </button>
+              </Button>
             </div>
           ) : null}
           <div className="table-wrap">
-            <table className="table responsive-table">
-              <thead>
-                <tr>
-                  <th className="admin-member-check">
+            <Table scroll={false} className="table responsive-table">
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="admin-member-check">
                     <input
                       type="checkbox"
                       aria-label="选择当前筛选结果中的可管理成员"
@@ -810,17 +830,17 @@ export function UserManagementClient() {
                       }}
                       onChange={toggleAllVisible}
                     />
-                  </th>
-                  <th>成员</th>
-                  <th>标签</th>
-                  <th>角色</th>
-                  <th>状态</th>
-                  {hfliveEnabled ? <th>统一身份</th> : null}
-                  <th>今日 AI</th>
-                  <th>操作</th>
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHead>
+                  <TableHead>成员</TableHead>
+                  <TableHead>标签</TableHead>
+                  <TableHead>角色</TableHead>
+                  <TableHead>状态</TableHead>
+                  {hfliveEnabled ? <TableHead>统一身份</TableHead> : null}
+                  <TableHead>今日 AI</TableHead>
+                  <TableHead>操作</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {loadingUsers ? (
                   <TableSkeletonRows
                     colSpan={hfliveEnabled ? 8 : 7}
@@ -828,8 +848,8 @@ export function UserManagementClient() {
                   />
                 ) : null}
                 {filteredUsers.map((user) => (
-                  <tr key={user.id}>
-                    <td data-label="选择" className="admin-member-check">
+                  <TableRow key={user.id}>
+                    <TableCell data-label="选择" className="admin-member-check">
                       <input
                         aria-label={`选择 ${user.displayName}`}
                         checked={selectedUserIds.has(user.id)}
@@ -843,8 +863,8 @@ export function UserManagementClient() {
                         onChange={() => toggleSelectedUser(user.id)}
                         type="checkbox"
                       />
-                    </td>
-                    <td data-label="成员">
+                    </TableCell>
+                    <TableCell data-label="成员">
                       <div className="admin-member-cell">
                         <span
                           className="admin-member-avatar"
@@ -867,87 +887,100 @@ export function UserManagementClient() {
                           </span>
                         </div>
                       </div>
-                    </td>
-                    <td data-label="标签">
+                    </TableCell>
+                    <TableCell data-label="标签">
                       <div className="user-tag-list">
                         {user.tags?.length ? (
                           user.tags.map((tag) => (
-                            <span className="user-tag" key={tag.id}>
+                            <Badge
+                              variant="outline"
+                              className="user-tag"
+                              key={tag.id}
+                            >
                               {tag.name}
-                            </span>
+                            </Badge>
                           ))
                         ) : (
                           <span className="muted">—</span>
                         )}
                       </div>
-                    </td>
-                    <td data-label="角色">{roleLabel(user.systemRole)}</td>
-                    <td data-label="状态">
+                    </TableCell>
+                    <TableCell data-label="角色">
+                      {roleLabel(user.systemRole)}
+                    </TableCell>
+                    <TableCell data-label="状态">
                       {user.status === "disabled" &&
                       user.hflive?.externalStatus === "DISABLED"
                         ? "已停用（统一身份）"
                         : userStatusLabel(user.status)}
-                    </td>
+                    </TableCell>
                     {hfliveEnabled ? (
-                      <td data-label="统一身份">
+                      <TableCell data-label="统一身份">
                         <IdentityStateBadge user={user} />
-                      </td>
+                      </TableCell>
                     ) : null}
-                    <td data-label="今日 AI">
+                    <TableCell data-label="今日 AI">
                       {user.aiCallCount} 次
                       <span className="muted">
                         {" "}
                         /{" "}
                         {user.aiCallLimit === null ? "默认" : user.aiCallLimit}
                       </span>
-                    </td>
-                    <td data-label="操作">
+                    </TableCell>
+                    <TableCell data-label="操作">
                       {actorIsSuperAdmin || user.systemRole === "member" ? (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           className="inline-icon-button"
                           onClick={() => startEdit(user)}
                           title="编辑成员"
                           type="button"
                         >
                           <Pencil aria-hidden="true" />
-                        </button>
+                        </Button>
                       ) : (
                         <span className="muted">—</span>
                       )}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
                 {!loadingUsers && filteredUsers.length === 0 ? (
-                  <tr>
-                    <td className="empty-cell" colSpan={hfliveEnabled ? 8 : 7}>
+                  <TableRow>
+                    <TableCell
+                      className="empty-cell"
+                      colSpan={hfliveEnabled ? 8 : 7}
+                    >
                       {users.length ? "没有匹配的成员" : "暂无成员"}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ) : null}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </div>
       </section>
 
       {showCreateUserModal ? (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog onClose={() => setShowCreateUserModal(false)}>
           <form className="modal-panel" onSubmit={onCreateUser}>
             <div className="modal-head">
-              <h2>创建成员</h2>
-              <button
+              <DialogTitle>创建成员</DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
                 className="icon-button subtle"
                 onClick={() => setShowCreateUserModal(false)}
                 title="关闭"
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body">
               <label className="label">
                 登录账号
-                <input
+                <Input
                   autoFocus
                   className="input"
                   placeholder="用于登录，例如 zhang-san"
@@ -957,7 +990,7 @@ export function UserManagementClient() {
               </label>
               <label className="label">
                 显示名
-                <input
+                <Input
                   className="input"
                   placeholder="界面展示，例如 张三"
                   value={displayName}
@@ -966,7 +999,7 @@ export function UserManagementClient() {
               </label>
               <label className="label">
                 初始密码
-                <input
+                <Input
                   className="input"
                   type="password"
                   value={password}
@@ -975,7 +1008,7 @@ export function UserManagementClient() {
               </label>
               <label className="label">
                 角色
-                <select
+                <NativeSelect
                   className="select"
                   value={systemRole}
                   onChange={(event) =>
@@ -989,43 +1022,46 @@ export function UserManagementClient() {
                       <option value="super_admin">最高管理员</option>
                     </>
                   ) : null}
-                </select>
+                </NativeSelect>
               </label>
             </div>
             <div className="modal-foot">
               <div className="button-row">
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   onClick={() => setShowCreateUserModal(false)}
                   type="button"
                 >
                   取消
-                </button>
-                <button className="button" type="submit">
+                </Button>
+                <Button className="button" type="submit">
                   创建成员
-                </button>
+                </Button>
               </div>
             </div>
           </form>
-        </div>
+        </WorkbenchDialog>
       ) : null}
 
       {showImportModal ? (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog onClose={() => setShowImportModal(false)}>
           <form className="modal-panel" onSubmit={onImportUsers}>
             <div className="modal-head">
               <div>
-                <h2>批量导入</h2>
+                <DialogTitle>批量导入</DialogTitle>
                 <p className="muted">从 CSV 创建成员</p>
               </div>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 className="icon-button subtle"
                 onClick={() => setShowImportModal(false)}
                 title="关闭"
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body import-form">
               <label className="label">
@@ -1051,14 +1087,16 @@ export function UserManagementClient() {
                 />
               </label>
               <div className="button-row left">
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   type="button"
                   onClick={() => setCsvText(csvExample)}
                 >
                   填入示例
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   type="button"
                   onClick={() => {
@@ -1067,7 +1105,7 @@ export function UserManagementClient() {
                   }}
                 >
                   清空
-                </button>
+                </Button>
               </div>
               <div className="import-preview">
                 <strong>预览：{parsedImport.rows.length} 个可导入成员</strong>
@@ -1093,14 +1131,15 @@ export function UserManagementClient() {
             </div>
             <div className="modal-foot">
               <div className="button-row">
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   onClick={() => setShowImportModal(false)}
                   type="button"
                 >
                   {importResult ? "完成" : "取消"}
-                </button>
-                <button
+                </Button>
+                <Button
                   className="button"
                   disabled={
                     Boolean(importResult) ||
@@ -1110,15 +1149,15 @@ export function UserManagementClient() {
                   type="submit"
                 >
                   {importResult ? "导入完成" : "导入成员"}
-                </button>
+                </Button>
               </div>
             </div>
           </form>
-        </div>
+        </WorkbenchDialog>
       ) : null}
 
       {editingUser && editDraft ? (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog onClose={cancelEdit}>
           <form
             className="modal-panel"
             onSubmit={(event) => {
@@ -1127,15 +1166,17 @@ export function UserManagementClient() {
             }}
           >
             <div className="modal-head">
-              <h2>编辑成员</h2>
-              <button
+              <DialogTitle>编辑成员</DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
                 className="icon-button subtle"
                 onClick={cancelEdit}
                 title="关闭"
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body">
               {hfliveEnabled && editingUser.hflive?.linked ? (
@@ -1201,7 +1242,8 @@ export function UserManagementClient() {
                     </div>
                   ) : null}
                   <div className="button-row">
-                    <button
+                    <Button
+                      variant="secondary"
                       className="button secondary"
                       disabled={identitySyncing}
                       onClick={() => void onSyncIdentity(editingUser.id)}
@@ -1212,20 +1254,25 @@ export function UserManagementClient() {
                         className={identitySyncing ? "spinner" : "button-icon"}
                       />
                       {identitySyncing ? "正在同步…" : "立即同步"}
-                    </button>
+                    </Button>
                     {authProfileUrl ? (
-                      <a
+                      <ButtonLink
+                        variant="secondary"
                         className="button secondary"
-                        href={authProfileUrl}
-                        rel="noreferrer"
-                        target="_blank"
+                        render={
+                          <a
+                            href={authProfileUrl}
+                            rel="noreferrer"
+                            target="_blank"
+                          />
+                        }
                       >
                         <ExternalLink
                           aria-hidden="true"
                           className="button-icon"
                         />
                         前往 HFLive Auth 修改
-                      </a>
+                      </ButtonLink>
                     ) : null}
                   </div>
                 </section>
@@ -1245,7 +1292,7 @@ export function UserManagementClient() {
                     {actorIsSuperAdmin &&
                     !(hfliveEnabled && editingUser.hflive?.linked) ? (
                       <>
-                        <input
+                        <Input
                           className="input"
                           value={editDraft.username}
                           onChange={(event) =>
@@ -1267,7 +1314,7 @@ export function UserManagementClient() {
                 {!editingUser.hflive?.linked ? (
                   <label className="label">
                     显示名
-                    <input
+                    <Input
                       className="input"
                       value={editDraft.displayName}
                       onChange={(event) =>
@@ -1282,7 +1329,7 @@ export function UserManagementClient() {
                 <div className="form-grid two">
                   <label className="label">
                     角色
-                    <select
+                    <NativeSelect
                       className="select"
                       value={editDraft.systemRole}
                       onChange={(event) =>
@@ -1299,11 +1346,11 @@ export function UserManagementClient() {
                           <option value="super_admin">最高管理员</option>
                         </>
                       ) : null}
-                    </select>
+                    </NativeSelect>
                   </label>
                   <label className="label">
                     状态
-                    <select
+                    <NativeSelect
                       className="select"
                       value={editDraft.status}
                       onChange={(event) =>
@@ -1315,7 +1362,7 @@ export function UserManagementClient() {
                     >
                       <option value="active">正常</option>
                       <option value="disabled">已停用</option>
-                    </select>
+                    </NativeSelect>
                   </label>
                 </div>
                 {editingUser.systemRole === "super_admin" ? (
@@ -1326,7 +1373,7 @@ export function UserManagementClient() {
                 {!editingUser.hflive?.linked ? (
                   <label className="label">
                     重置密码
-                    <input
+                    <Input
                       className="input"
                       type="password"
                       placeholder="不修改密码可留空"
@@ -1342,7 +1389,7 @@ export function UserManagementClient() {
                 ) : null}
                 <label className="label">
                   每日 AI 调用限额
-                  <input
+                  <Input
                     className="input"
                     min={0}
                     placeholder="留空则跟随默认限额"
@@ -1388,39 +1435,42 @@ export function UserManagementClient() {
             </div>
             <div className="modal-foot">
               <div className="button-row">
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   onClick={cancelEdit}
                   type="button"
                 >
                   取消
-                </button>
-                <button className="button" type="submit">
+                </Button>
+                <Button className="button" type="submit">
                   保存修改
-                </button>
+                </Button>
               </div>
             </div>
           </form>
-        </div>
+        </WorkbenchDialog>
       ) : null}
 
       {showTagModal ? (
-        <div className="modal-backdrop" role="presentation">
-          <section className="modal-panel" role="dialog" aria-modal="true">
+        <WorkbenchDialog onClose={() => setShowTagModal(false)}>
+          <section className="modal-panel">
             <div className="modal-head">
-              <h2>标签管理</h2>
-              <button
+              <DialogTitle>标签管理</DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
                 className="icon-button subtle"
                 onClick={() => setShowTagModal(false)}
                 title="关闭"
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body">
               <form className="tag-create-row" onSubmit={onCreateTag}>
-                <input
+                <Input
                   autoFocus
                   className="input"
                   maxLength={32}
@@ -1428,9 +1478,9 @@ export function UserManagementClient() {
                   placeholder="新标签名称"
                   value={newTagName}
                 />
-                <button className="button" type="submit">
+                <Button className="button" type="submit">
                   创建标签
-                </button>
+                </Button>
               </form>
               <div className="tag-manager-list">
                 {tags.map((tag) => (
@@ -1440,22 +1490,26 @@ export function UserManagementClient() {
                       <small>{tag.memberCount ?? 0} 人</small>
                     </span>
                     <div className="button-row">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         className="inline-icon-button"
                         onClick={() => void onRenameTag(tag)}
                         title="重命名标签"
                         type="button"
                       >
                         <Pencil aria-hidden="true" />
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        size="icon"
                         className="inline-icon-button danger"
                         onClick={() => void onDeleteTag(tag)}
                         title="删除标签"
                         type="button"
                       >
                         <Trash2 aria-hidden="true" />
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 ))}
@@ -1463,7 +1517,7 @@ export function UserManagementClient() {
               </div>
             </div>
           </section>
-        </div>
+        </WorkbenchDialog>
       ) : null}
     </div>
   );
@@ -1492,11 +1546,12 @@ function IdentityStateBadge({ user }: { user: AdminUserSummary }) {
       })
     : "从未";
   return (
-    <span
+    <Badge
+      variant="outline"
       className={`identity-state-badge ${tone}`}
       title={`绑定方式：${hfliveLinkMethodLabel(identity.linkMethod)}；最近同步：${syncedAt}`}
     >
       {text}
-    </span>
+    </Badge>
   );
 }

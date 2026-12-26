@@ -83,7 +83,7 @@ describe("NewForumThreadClient", () => {
     });
 
     fireEvent.click(screen.getByRole("button", { name: "更多发布方式" }));
-    fireEvent.click(screen.getByRole("button", { name: "匿名发布" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "匿名发布" }));
 
     await waitFor(() =>
       expect(createForumThread).toHaveBeenCalledWith(

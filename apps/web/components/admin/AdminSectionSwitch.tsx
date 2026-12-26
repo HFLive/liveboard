@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+
 export function AdminSectionSwitch<T extends string>({
   label,
   options,
@@ -14,7 +16,9 @@ export function AdminSectionSwitch<T extends string>({
   return (
     <div className="admin-section-switch" role="group" aria-label={label}>
       {options.map((option) => (
-        <button
+        <Button
+          variant={value === option.value ? "secondary" : "ghost"}
+          size="sm"
           key={option.value}
           aria-pressed={value === option.value}
           type="button"
@@ -22,7 +26,7 @@ export function AdminSectionSwitch<T extends string>({
         >
           {option.label}
           {option.count === undefined ? null : <small>{option.count}</small>}
-        </button>
+        </Button>
       ))}
     </div>
   );

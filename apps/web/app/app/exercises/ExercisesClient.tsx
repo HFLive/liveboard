@@ -13,6 +13,16 @@ import {
 import { APP_ROUTES, exerciseDetail, exerciseSubmissions } from "@/lib/routes";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { TableSkeletonRows } from "@/components/system/ProgressiveLoading";
+import { Input } from "@/components/ui/input";
+import { Button, ButtonLink } from "@/components/ui/button";
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from "@/components/ui/table";
 
 type ExerciseFilter = "all" | "not_started" | "submitted" | "graded";
 
@@ -70,7 +80,7 @@ export function ExercisesClient() {
         <div className="list-toolbar">
           <label className="search-field">
             <Search aria-hidden="true" />
-            <input
+            <Input
               placeholder="搜索练习"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -78,59 +88,70 @@ export function ExercisesClient() {
           </label>
           <div className="exercise-toolbar-actions">
             <div className="segmented-control" aria-label="练习状态筛选">
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
                 className={filter === "all" ? "active" : ""}
                 onClick={() => setFilter("all")}
                 type="button"
               >
                 全部
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 className={filter === "not_started" ? "active" : ""}
                 onClick={() => setFilter("not_started")}
                 type="button"
               >
                 未开始
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 className={filter === "submitted" ? "active" : ""}
                 onClick={() => setFilter("submitted")}
                 type="button"
               >
                 待处理
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 className={filter === "graded" ? "active" : ""}
                 onClick={() => setFilter("graded")}
                 type="button"
               >
                 已批改
-              </button>
+              </Button>
             </div>
-            <Link className="button" href={APP_ROUTES.exercisesNew}>
+            <ButtonLink
+              className="button"
+              render={<Link href={APP_ROUTES.exercisesNew} />}
+            >
               <Plus aria-hidden="true" className="button-icon" />
               创建练习
-            </Link>
+            </ButtonLink>
           </div>
         </div>
         <div className="table-wrap">
-          <table className="table responsive-table">
-            <thead>
-              <tr>
-                <th>练习</th>
-                <th>状态</th>
-                <th>开放时间</th>
-                <th>得分</th>
-                <th>提交情况</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table scroll={false} className="table responsive-table">
+            <TableHeader>
+              <TableRow>
+                <TableHead>练习</TableHead>
+                <TableHead>状态</TableHead>
+                <TableHead>开放时间</TableHead>
+                <TableHead>得分</TableHead>
+                <TableHead>提交情况</TableHead>
+                <TableHead>操作</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {loadingExercises ? (
                 <TableSkeletonRows colSpan={6} count={6} />
               ) : null}
               {filteredExerciseSets.map((exercise) => (
-                <tr
+                <TableRow
                   className="exercise-row-link"
                   key={exercise.id}
                   onClick={(event) => {
@@ -143,7 +164,7 @@ export function ExercisesClient() {
                     router.push(exerciseDetail(exercise.id));
                   }}
                 >
-                  <td data-label="练习">
+                  <TableCell data-label="练习">
                     <div className="exercise-title-cell">
                       <Link
                         className={
@@ -168,22 +189,22 @@ export function ExercisesClient() {
                         {formatRelativeTime(exercise.updatedAt)}
                       </small>
                     </div>
-                  </td>
-                  <td data-label="状态">
+                  </TableCell>
+                  <TableCell data-label="状态">
                     {submissionStatusLabel(exercise.latestSubmissionStatus)}
-                  </td>
-                  <td data-label="开放时间">
+                  </TableCell>
+                  <TableCell data-label="开放时间">
                     <div className="schedule-cell">
                       <span>开始 {formatDateTime(exercise.openAt)}</span>
                       <span>截止 {formatDateTime(exercise.dueAt)}</span>
                     </div>
-                  </td>
-                  <td data-label="得分">
+                  </TableCell>
+                  <TableCell data-label="得分">
                     {exercise.latestScore === null || exercise.maxScore === null
                       ? "-"
                       : `${exercise.latestScore}/${exercise.maxScore}`}
-                  </td>
-                  <td data-label="提交情况">
+                  </TableCell>
+                  <TableCell data-label="提交情况">
                     {exercise.canManage ? (
                       <div className="submission-count-cell">
                         <span>{exercise.submissionCount} 份提交</span>
@@ -194,28 +215,32 @@ export function ExercisesClient() {
                     ) : (
                       "已提交"
                     )}
-                  </td>
-                  <td data-label="操作">
+                  </TableCell>
+                  <TableCell data-label="操作">
                     <div className="table-actions compact">
                       {exercise.canManage ? (
-                        <Link
+                        <ButtonLink
+                          variant="ghost"
+                          size="sm"
                           className="table-action"
-                          href={exerciseSubmissions(exercise.id)}
+                          render={
+                            <Link href={exerciseSubmissions(exercise.id)} />
+                          }
                         >
                           <ClipboardCheck
                             aria-hidden="true"
                             className="button-icon"
                           />
                           批改
-                        </Link>
+                        </ButtonLink>
                       ) : null}
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
               {!loadingExercises && filteredExerciseSets.length === 0 ? (
-                <tr className="exercise-empty-row">
-                  <td className="empty-cell" colSpan={6}>
+                <TableRow className="exercise-empty-row">
+                  <TableCell className="empty-cell" colSpan={6}>
                     <div className="empty-panel">
                       <strong>
                         {exerciseSets.length === 0
@@ -228,20 +253,21 @@ export function ExercisesClient() {
                           : "换一个关键词或状态筛选。"}
                       </span>
                       {exerciseSets.length === 0 ? (
-                        <Link
+                        <ButtonLink
+                          variant="secondary"
                           className="button secondary"
-                          href={APP_ROUTES.exercisesNew}
+                          render={<Link href={APP_ROUTES.exercisesNew} />}
                         >
                           <Plus aria-hidden="true" className="button-icon" />
                           创建练习
-                        </Link>
+                        </ButtonLink>
                       ) : null}
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </section>
     </div>

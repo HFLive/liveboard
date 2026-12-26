@@ -3,6 +3,7 @@
 import { ExternalLink, File as FileIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { resolvePdfPreviewUrl } from "@/lib/api";
+import { ButtonLink } from "@/components/ui/button";
 
 export function PdfAssetPreview({ previewPath }: { previewPath: string }) {
   const [source, setSource] = useState<string | null>(null);
@@ -36,15 +37,15 @@ export function PdfAssetPreview({ previewPath }: { previewPath: string }) {
         {error ? (
           <span role="alert">{error}</span>
         ) : source ? (
-          <a
+          <ButtonLink
             className="button asset-preview-pdf-open"
-            href={source}
-            rel="noopener noreferrer"
-            target="_blank"
+            render={
+              <a href={source} rel="noopener noreferrer" target="_blank" />
+            }
           >
             <ExternalLink aria-hidden="true" />
             新窗口打开
-          </a>
+          </ButtonLink>
         ) : (
           <span className="muted" role="status">
             正在准备文件…

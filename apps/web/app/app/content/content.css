@@ -128,23 +128,12 @@
   height: 16px;
 }
 
-.context-menu.content-row-context-menu {
-  width: 180px;
-  min-width: 180px;
-  box-sizing: border-box;
-}
-
 .new-content-menu {
   position: relative;
 }
 
 .new-content-menu > .button {
   gap: 6px;
-}
-
-.new-content-options {
-  top: calc(100% + 6px);
-  min-width: 154px;
 }
 
 .content-path-head .breadcrumb {
@@ -732,58 +721,6 @@
   height: 17px;
 }
 
-.content-breadcrumb-overflow-menu {
-  position: absolute;
-  z-index: 110;
-  top: calc(100% + 6px);
-  left: 0;
-  display: grid;
-  width: min(280px, calc(100vw - 32px));
-  max-height: min(340px, calc(100dvh - 120px));
-  overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--bg);
-  box-shadow: var(--shadow-popover);
-  padding: 10px;
-}
-
-.workspace.content-workspace .content-breadcrumb-overflow-menu button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  min-height: 38px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text-soft);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 620;
-  padding: 0 12px;
-  text-align: left;
-}
-
-.workspace.content-workspace .content-breadcrumb-overflow-menu button:hover {
-  background: var(--fill-hover);
-  color: var(--text);
-}
-
-.content-breadcrumb-overflow-menu button > svg {
-  flex: 0 0 auto;
-  width: 15px;
-  height: 15px;
-  color: var(--accent-dark);
-}
-
-.content-breadcrumb-overflow-menu button > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .content-drive-search {
   display: flex;
   flex: 1 1 250px;
@@ -924,10 +861,6 @@
 
 .new-content-menu {
   position: relative;
-}
-
-.new-content-options {
-  z-index: 100;
 }
 
 .content-drive-content {
@@ -1532,10 +1465,6 @@
     max-width: 112px;
   }
 
-  .content-breadcrumb-overflow-menu {
-    width: min(280px, calc(100vw - 48px));
-  }
-
   .content-drive-search {
     width: 100%;
     max-width: none;
@@ -1610,11 +1539,6 @@
 
   .content-drive-actions .new-content-menu {
     margin-left: auto;
-  }
-
-  .content-drive-actions .new-content-options {
-    right: 0;
-    left: auto;
   }
 
   .content-drive-content {

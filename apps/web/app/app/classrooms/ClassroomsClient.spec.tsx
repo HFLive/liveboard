@@ -114,11 +114,14 @@ describe("ClassroomsClient loading", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "新建课堂" }));
     const adminRole = await screen.findByRole("combobox", { name: /Admin/ });
-    expect(adminRole).toHaveValue("teacher");
+    expect(adminRole).toHaveTextContent("教师");
     // 已是教师时不显示失去管理权的提醒。
     expect(screen.queryByText(/只能查看这个课堂/)).toBeNull();
 
-    fireEvent.change(adminRole, { target: { value: "none" } });
+    fireEvent.click(adminRole);
+    const exclude = await screen.findByRole("option", { name: "不加入" });
+    fireEvent.pointerDown(exclude, { pointerType: "mouse" });
+    fireEvent.click(exclude);
     expect(
       screen.getByText(/创建后就只能查看这个课堂，无法再编辑课堂内容/),
     ).toBeTruthy();
