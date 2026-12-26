@@ -32,6 +32,8 @@ import {
   getBlockLabel,
   getBlockText,
 } from "../content/[id]/ContentBlockRenderer";
+import { Button } from "@/components/ui/button";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const EXERCISE_SOURCE = "嵌套练习";
 
@@ -340,7 +342,7 @@ export function TeachingEditor({
           </div>
         </div>
         <div className="button-row">
-          <button
+          <Button
             aria-label={saveState === "saving" ? "正在保存课件" : "保存课件"}
             className="button"
             disabled={saveState === "saving"}
@@ -352,7 +354,7 @@ export function TeachingEditor({
             <span className="teaching-save-label">
               {saveState === "saving" ? "保存中" : "保存课件"}
             </span>
-          </button>
+          </Button>
         </div>
       </header>
 
@@ -363,7 +365,9 @@ export function TeachingEditor({
         className="segmented-control mobile-editor-pane-switch"
         role="group"
       >
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
           aria-pressed={mobilePane === "outline"}
           className={mobilePane === "outline" ? "active" : ""}
           onClick={() => setMobilePane("outline")}
@@ -371,15 +375,17 @@ export function TeachingEditor({
         >
           课件大纲
           <span>{items.length}</span>
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
           aria-pressed={mobilePane === "source"}
           className={mobilePane === "source" ? "active" : ""}
           onClick={() => setMobilePane("source")}
           type="button"
         >
           添加内容
-        </button>
+        </Button>
       </div>
 
       <div className="editor-split teaching-editor-split">
@@ -435,7 +441,7 @@ export function TeachingEditor({
                               className="teaching-image-fit"
                               title="图片展示方式"
                             >
-                              <select
+                              <NativeSelect
                                 aria-label={`“${item.label}”的图片展示方式`}
                                 onChange={(event) =>
                                   editItems((current) =>
@@ -456,7 +462,7 @@ export function TeachingEditor({
                                 <option value="fit">适应画布</option>
                                 <option value="fill">填满区域</option>
                                 <option value="original">原始比例</option>
-                              </select>
+                              </NativeSelect>
                             </label>
                           ) : (
                             <small>
@@ -468,7 +474,9 @@ export function TeachingEditor({
                         </span>
                       </div>
                       <div className="teaching-item-actions">
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           aria-label={`上移第 ${index + 1} 项`}
                           className="inline-icon-button"
                           disabled={index === 0}
@@ -477,8 +485,10 @@ export function TeachingEditor({
                           type="button"
                         >
                           <ArrowUp aria-hidden="true" />
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           aria-label={`下移第 ${index + 1} 项`}
                           className="inline-icon-button"
                           disabled={index === items.length - 1}
@@ -487,8 +497,10 @@ export function TeachingEditor({
                           type="button"
                         >
                           <ArrowDown aria-hidden="true" />
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="destructive"
+                          size="icon"
                           aria-label={`移除第 ${index + 1} 项`}
                           className="inline-icon-button danger"
                           onClick={() =>
@@ -502,7 +514,7 @@ export function TeachingEditor({
                           type="button"
                         >
                           <Trash2 aria-hidden="true" />
-                        </button>
+                        </Button>
                       </div>
                     </li>
                   </Fragment>
@@ -523,28 +535,32 @@ export function TeachingEditor({
             className="segmented-control teaching-source-tabs"
             role="group"
           >
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               aria-pressed={sourceTab === "document"}
               className={sourceTab === "document" ? "active" : ""}
               onClick={() => setSourceTab("document")}
               type="button"
             >
               文档段落
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               aria-pressed={sourceTab === "exercise"}
               className={sourceTab === "exercise" ? "active" : ""}
               onClick={() => setSourceTab("exercise")}
               type="button"
             >
               嵌套练习
-            </button>
+            </Button>
           </div>
 
           <div className="teaching-source-body">
             {sourceTab === "document" ? (
               <>
-                <select
+                <NativeSelect
                   aria-label="选择文档"
                   className="select teaching-source-select"
                   onChange={(event) => setSelectedFileId(event.target.value)}
@@ -556,7 +572,7 @@ export function TeachingEditor({
                       {file.title}
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
 
                 {blocks.length ? (
                   <div className="teaching-picker-tools">
@@ -663,7 +679,7 @@ export function TeachingEditor({
           </div>
 
           <div className="teaching-source-actions">
-            <button
+            <Button
               className="button"
               disabled={!selectedCount}
               onClick={addSelected}
@@ -671,7 +687,7 @@ export function TeachingEditor({
             >
               <Plus aria-hidden="true" className="button-icon" />
               {selectedCount ? `添加 ${selectedCount} 项` : "添加到课件"}
-            </button>
+            </Button>
           </div>
         </aside>
       </div>

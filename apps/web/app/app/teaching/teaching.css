@@ -81,15 +81,6 @@
   gap: 8px;
 }
 
-.teaching-deck-actions .editor-more-menu {
-  position: relative;
-}
-
-.teaching-deck-actions .context-menu {
-  right: 0;
-  left: auto;
-}
-
 .teaching-empty {
   margin: 18px;
 }

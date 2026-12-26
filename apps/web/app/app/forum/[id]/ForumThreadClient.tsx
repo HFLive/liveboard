@@ -46,6 +46,14 @@ import { ForumImagePicker } from "../ForumImagePicker";
 import { ForumPostImages } from "../ForumPostImages";
 import { AutoTextarea } from "@/components/AutoTextarea";
 import { Spinner } from "@/components/system/Loading";
+import { Button, ButtonLink } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui/badge";
 
 interface ForumThreadClientProps {
   threadId: string;
@@ -521,7 +529,9 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
                 {renderCommentMeta(replyPost)}
                 <span>
                   {replyPost.canDelete ? (
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       className="icon-button subtle"
                       disabled={actionLoading}
                       onClick={() => removePost(replyPost.id, false)}
@@ -533,7 +543,7 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
                       ) : (
                         <Trash2 aria-hidden="true" />
                       )}
-                    </button>
+                    </Button>
                   ) : null}
                 </span>
               </div>
@@ -564,7 +574,9 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
               <div className="forum-post-actions">
                 {renderPostVotes(replyPost)}
                 {thread.canReply ? (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     className="forum-text-button"
                     onClick={() =>
                       setActiveReplyPostId((current) =>
@@ -575,7 +587,7 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
                   >
                     <MessageSquareReply aria-hidden="true" />
                     回复
-                  </button>
+                  </Button>
                 ) : null}
               </div>
 
@@ -599,15 +611,16 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
                   />
                   {renderImagePicker(replyPost.id)}
                   <div className="button-row forum-reply-actions">
-                    <button
+                    <Button
+                      variant="secondary"
                       className="button secondary"
                       onClick={() => setActiveReplyPostId(null)}
                       type="button"
                     >
                       取消
-                    </button>
+                    </Button>
                     {renderAnonymousOption(replyPost.id)}
-                    <button
+                    <Button
                       className="button"
                       disabled={
                         submitting ||
@@ -618,7 +631,7 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
                     >
                       <Send aria-hidden="true" className="button-icon" />
                       {submitting ? "发送中" : "回复"}
-                    </button>
+                    </Button>
                   </div>
                 </form>
               ) : null}
@@ -647,25 +660,33 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
                 返回论坛
               </Link>
               {thread.status === "locked" ? (
-                <em className="forum-status-badge locked">
+                <Badge variant="outline" className="forum-status-badge locked">
                   <Lock aria-hidden="true" />
                   已锁定
-                </em>
+                </Badge>
               ) : null}
             </div>
             <div className="forum-thread-actions">
               {thread.canModerate || thread.canDelete ? (
-                <details className="forum-thread-more">
-                  <summary aria-label="更多帖子操作" title="更多帖子操作">
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label="更多帖子操作"
+                        title="更多帖子操作"
+                      />
+                    }
+                  >
                     <MoreHorizontal aria-hidden="true" />
-                  </summary>
-                  <div className="forum-thread-more-menu">
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
                     {thread.canModerate ? (
                       thread.status === "locked" ? (
-                        <button
+                        <DropdownMenuItem
                           disabled={actionLoading}
                           onClick={() => setThreadStatus("open")}
-                          type="button"
                         >
                           {pendingAction === "thread-status" ? (
                             <Spinner size={14} />
@@ -673,12 +694,11 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
                             <Unlock aria-hidden="true" />
                           )}
                           解锁帖子
-                        </button>
+                        </DropdownMenuItem>
                       ) : (
-                        <button
+                        <DropdownMenuItem
                           disabled={actionLoading}
                           onClick={() => setThreadStatus("locked")}
-                          type="button"
                         >
                           {pendingAction === "thread-status" ? (
                             <Spinner size={14} />
@@ -686,15 +706,14 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
                             <Lock aria-hidden="true" />
                           )}
                           锁定帖子
-                        </button>
+                        </DropdownMenuItem>
                       )
                     ) : null}
                     {thread.canDelete ? (
-                      <button
-                        className="danger"
+                      <DropdownMenuItem
+                        variant="destructive"
                         disabled={actionLoading}
                         onClick={deleteThread}
-                        type="button"
                       >
                         {pendingAction === "thread-delete" ? (
                           <Spinner size={14} />
@@ -702,10 +721,10 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
                           <Trash2 aria-hidden="true" />
                         )}
                         删除帖子
-                      </button>
+                      </DropdownMenuItem>
                     ) : null}
-                  </div>
-                </details>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               ) : null}
             </div>
           </header>
@@ -754,7 +773,9 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
                     </span>
                   </div>
                   {postStructure.mainPost.canDelete ? (
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       className="icon-button subtle forum-main-post-delete"
                       disabled={actionLoading}
                       onClick={() =>
@@ -768,7 +789,7 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
                       ) : (
                         <Trash2 aria-hidden="true" />
                       )}
-                    </button>
+                    </Button>
                   ) : null}
                 </header>
                 <div className="forum-post-content">
@@ -846,7 +867,9 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
                           {renderCommentMeta(post)}
                           <span>
                             {post.canDelete ? (
-                              <button
+                              <Button
+                                variant="ghost"
+                                size="icon"
                                 className="icon-button subtle"
                                 disabled={actionLoading}
                                 onClick={() => removePost(post.id, false)}
@@ -858,7 +881,7 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
                                 ) : (
                                   <Trash2 aria-hidden="true" />
                                 )}
-                              </button>
+                              </Button>
                             ) : null}
                           </span>
                         </div>
@@ -871,7 +894,9 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
                         <div className="forum-post-actions">
                           {renderPostVotes(post)}
                           {thread.canReply ? (
-                            <button
+                            <Button
+                              variant="ghost"
+                              size="sm"
                               className="forum-text-button"
                               onClick={() =>
                                 setActiveReplyPostId((current) =>
@@ -882,7 +907,7 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
                             >
                               <MessageSquareReply aria-hidden="true" />
                               回复
-                            </button>
+                            </Button>
                           ) : null}
                         </div>
 
@@ -912,15 +937,16 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
                             />
                             {renderImagePicker(post.id)}
                             <div className="button-row forum-reply-actions">
-                              <button
+                              <Button
+                                variant="secondary"
                                 className="button secondary"
                                 onClick={() => setActiveReplyPostId(null)}
                                 type="button"
                               >
                                 取消
-                              </button>
+                              </Button>
                               {renderAnonymousOption(post.id)}
-                              <button
+                              <Button
                                 className="button"
                                 disabled={
                                   submitting ||
@@ -934,7 +960,7 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
                                   className="button-icon"
                                 />
                                 {submitting ? "发送中" : "回复"}
-                              </button>
+                              </Button>
                             </div>
                           </form>
                         ) : null}
@@ -969,7 +995,7 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
               {renderImagePicker("root")}
               <div className="button-row forum-reply-actions">
                 {renderAnonymousOption("root")}
-                <button
+                <Button
                   className="button"
                   disabled={
                     submitting || processingReplyImages.root || !reply.trim()
@@ -978,7 +1004,7 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
                 >
                   <Send aria-hidden="true" className="button-icon" />
                   {submitting ? "发送中" : "回复"}
-                </button>
+                </Button>
               </div>
             </form>
           ) : (
@@ -992,9 +1018,13 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
         <section className="empty-panel surface">
           <strong>没有找到这个帖子</strong>
           <span>帖子可能已被删除，或链接已经失效。</span>
-          <Link className="button secondary" href={APP_ROUTES.forum}>
+          <ButtonLink
+            variant="secondary"
+            className="button secondary"
+            render={<Link href={APP_ROUTES.forum} />}
+          >
             返回论坛
-          </Link>
+          </ButtonLink>
         </section>
       ) : null}
       <UploadTaskToast

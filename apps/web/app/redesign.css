@@ -12,9 +12,9 @@
   --panel: #ffffff;
   --panel-soft: #f2f0eb;
   /* 统一填充层级：输入框/信息块、列表 hover、选中按下 */
-  --fill-subtle: #f3f1ec;
-  --fill-hover: #f0eee8;
-  --fill-active: #e9e7e2;
+  --fill-subtle: #f3f2f1;
+  --fill-hover: #efeeeb;
+  --fill-active: #eae8e6;
   --surface: #ffffff;
   --surface-raised: #ffffff;
   --rail: #24231f;
@@ -22,12 +22,17 @@
   --rail-muted: #b9b3a8;
   --text: #24231f;
   --text-soft: #49453f;
-  --muted: #77716a;
-  --line: #e7e2d9;
+  --muted: #6a645d;
+  --line: #e5e2dc;
   --line-strong: #d8d5ce;
   --accent: #b7791f;
   --accent-dark: #875514;
   --accent-soft: #f7edd8;
+  --ui-input: #8c8a84;
+  --ui-ring: #77716a;
+  --ui-radius: 10px;
+  --role-tag-teacher-border: #c5ad7b;
+  --role-tag-student-border: #a8a39a;
   --danger: #b13a3a;
   --danger-soft: #fff0ef;
   --code: #f1eee7;
@@ -144,11 +149,14 @@ textarea {
 }
 
 .app-rail {
+  --rail: var(--bg);
+  --rail-ink: var(--text);
+  --rail-muted: var(--muted);
   position: sticky;
   z-index: 200;
   top: 0;
   height: 100dvh;
-  border-right: 0;
+  border-right: 1px solid var(--line);
   background: var(--rail);
   padding: 12px 8px 10px;
   scrollbar-width: none;
@@ -173,9 +181,10 @@ textarea {
 .rail-mark {
   width: 38px;
   height: 38px;
-  border-color: rgba(255, 255, 255, 0.18);
+  border-color: transparent;
   border-radius: 11px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--text);
+  color: var(--surface);
   font-size: 12px;
   letter-spacing: 0.04em;
 }
@@ -186,7 +195,7 @@ textarea {
 }
 
 .rail-brand small {
-  color: rgba(233, 242, 237, 0.57);
+  color: var(--muted);
   font-size: 11px;
 }
 
@@ -208,22 +217,23 @@ textarea {
 
 .rail-link:hover {
   border-color: transparent;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--fill-hover);
+  color: var(--text);
 }
 
 .rail-link.active {
   border-color: transparent;
-  background: rgba(255, 255, 255, 0.07);
-  color: #fff;
+  background: var(--fill-active);
+  color: var(--text);
   box-shadow: none;
 }
 
 .rail-link.active::before {
-  top: 10px;
-  bottom: 10px;
-  left: 0;
-  width: 2px;
-  background: #d4a145;
+  display: none;
+}
+
+.rail-link.active .rail-icon {
+  color: var(--accent);
 }
 
 .rail-icon {
@@ -257,7 +267,8 @@ textarea {
 
 .rail-activity-button:hover,
 .rail-activity-button.active {
-  color: #fff;
+  color: var(--text);
+  background: var(--fill-hover);
 }
 
 .rail-activity-button svg {
@@ -383,7 +394,7 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid var(--line);
   padding-top: 10px;
 }
 
@@ -404,7 +415,7 @@ textarea {
   width: 30px;
   height: 30px;
   border-color: var(--line-strong);
-  background: rgba(255, 255, 255, 0.09);
+  background: var(--fill-subtle);
   font-size: 12px;
   overflow: hidden;
 }
@@ -453,7 +464,7 @@ textarea {
 }
 
 .rail-user:hover {
-  color: #fff;
+  color: var(--text);
 }
 
 .rail-user:not(.profile-context):hover .rail-avatar {
@@ -467,8 +478,8 @@ textarea {
 
 .nav-button:hover {
   border-color: transparent;
-  background: transparent;
-  color: #fff;
+  background: var(--fill-hover);
+  color: var(--text);
 }
 
 .nav-button {
@@ -889,29 +900,6 @@ button:disabled {
 }
 
 /* Context menus and dialogs */
-
-.context-menu {
-  min-width: 176px;
-  border-color: rgba(207, 217, 211, 0.9);
-  border-radius: 12px;
-  box-shadow: var(--shadow-popover);
-  padding: 6px;
-}
-
-.context-menu button,
-.context-menu a {
-  min-height: 38px;
-  border: 0;
-  border-radius: 8px;
-  padding: 0 10px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.context-menu button:hover,
-.context-menu a:hover {
-  background: var(--panel-soft);
-}
 
 .modal-backdrop {
   background: rgba(11, 22, 17, 0.48);
@@ -2666,7 +2654,7 @@ body,
 }
 
 .rail-link.active {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--fill-active);
 }
 
 .workbench-main,
@@ -3922,30 +3910,6 @@ body,
   }
 }
 
-.editor-more-menu {
-  position: relative;
-}
-
-.editor-more-menu > summary {
-  display: inline-grid;
-  list-style: none;
-  cursor: pointer;
-}
-
-.editor-more-menu > summary::-webkit-details-marker {
-  display: none;
-}
-
-.editor-more-menu > .context-menu {
-  position: absolute;
-  z-index: 40;
-  top: calc(100% + 6px);
-  right: 0;
-  left: auto;
-  min-width: 170px;
-  max-width: calc(100vw - 24px);
-}
-
 /* Page titles identify context; actions live with the content they affect. */
 .page-back-link {
   display: inline-flex;
@@ -3971,19 +3935,6 @@ body,
     grid-column: 1 / -1;
     justify-content: center;
     width: 100%;
-  }
-
-  .editor-more-menu > .context-menu {
-    top: auto;
-    right: 0;
-    bottom: calc(100% + 6px);
-    left: auto;
-    box-sizing: border-box;
-    width: max-content;
-    min-width: 160px;
-    max-width: min(220px, calc(100vw - 24px));
-    max-height: calc(100dvh - 88px);
-    overflow-y: auto;
   }
 
   .panel-head {
@@ -4449,19 +4400,6 @@ body .success-text::before {
 
 .workspace .empty-panel strong {
   font-size: 14px;
-}
-
-.workspace .context-menu {
-  min-width: 124px;
-  border-radius: 12px;
-  padding: 4px;
-}
-
-.workspace .context-menu :is(button, a) {
-  min-height: 28px;
-  border-radius: 8px;
-  padding: 0 7px;
-  font-size: 11px;
 }
 
 .workspace .modal-backdrop {
@@ -5269,25 +5207,6 @@ body .success-text::before {
 .asset-reference-button:disabled {
   cursor: default;
   opacity: 0.72;
-}
-
-.asset-detail-menu {
-  position: relative;
-  margin-top: 14px;
-}
-
-.asset-detail-menu > summary {
-  justify-content: center;
-  width: 100%;
-  list-style: none;
-}
-
-.asset-detail-menu > .context-menu {
-  top: auto;
-  right: 0;
-  bottom: calc(100% + 6px);
-  left: 0;
-  width: auto;
 }
 
 .user-profile-activity {

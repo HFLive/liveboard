@@ -4,6 +4,9 @@ import { Search } from "lucide-react";
 import type { UserSummary, UserTagSummary } from "@liveboard/shared";
 import { IdentityName } from "./IdentityName";
 import styles from "./UserVisibilityPicker.module.css";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Button } from "@/components/ui/button";
 
 interface UserVisibilityPickerProps {
   users: UserSummary[];
@@ -67,13 +70,19 @@ export function UserVisibilityPicker({
           <strong>可见范围</strong>
           <span>已选择 {selectedUserIds.size} 人</span>
         </div>
-        <button disabled={disabled} onClick={toggleAll} type="button">
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={disabled}
+          onClick={toggleAll}
+          type="button"
+        >
           {allSelected ? "取消全选" : "全选"}
-        </button>
+        </Button>
       </div>
       <label className={styles.search}>
         <Search aria-hidden="true" />
-        <input
+        <Input
           disabled={disabled}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="搜索姓名或用户名"
@@ -81,7 +90,7 @@ export function UserVisibilityPicker({
         />
       </label>
       {tags.length ? (
-        <select
+        <NativeSelect
           aria-label="按成员标签筛选"
           className={styles.tagFilter}
           disabled={disabled}
@@ -94,7 +103,7 @@ export function UserVisibilityPicker({
               {tag.name}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       ) : null}
       <div className={styles.users}>
         {filteredUsers.map((user) => {

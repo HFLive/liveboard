@@ -13,6 +13,11 @@ import {
   useFeedbackNotice,
 } from "@/components/system/FeedbackNotice";
 import { SkeletonRows } from "@/components/system/ProgressiveLoading";
+import { WorkbenchDialog } from "@/components/ui/workbench-dialog";
+import { Button } from "@/components/ui/button";
+import { DialogTitle } from "@/components/ui/dialog";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
 
 const providers = [
   { name: "OpenAI", url: "https://api.openai.com/v1" },
@@ -171,7 +176,8 @@ export function AiRetrievalPanel() {
                   : "尚未开启，当前使用关键词检索"}
               </p>
             </div>
-            <button
+            <Button
+              variant="secondary"
               className="button secondary"
               type="button"
               onClick={edit}
@@ -179,7 +185,7 @@ export function AiRetrievalPanel() {
             >
               <Pencil aria-hidden="true" />
               配置向量模型
-            </button>
+            </Button>
           </div>
           {settings?.enabled && (
             <div className="ai-setting-row">
@@ -204,7 +210,8 @@ export function AiRetrievalPanel() {
                   </p>
                 )}
               </div>
-              <button
+              <Button
+                variant="secondary"
                 className="button secondary"
                 type="button"
                 onClick={sync}
@@ -215,26 +222,26 @@ export function AiRetrievalPanel() {
                   : settings.failedDocuments > 0
                     ? "重试并同步"
                     : "同步索引"}
-              </button>
+              </Button>
             </div>
           )}
         </div>
       )}
       {editing && (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog onClose={() => setEditing(false)} busy={saving}>
           <form
             className="modal-panel ai-config-modal"
-            role="dialog"
-            aria-modal="true"
             aria-labelledby="ai-embedding-title"
             onSubmit={save}
           >
             <div className="modal-head">
               <div>
-                <h2 id="ai-embedding-title">配置向量模型</h2>
+                <DialogTitle id="ai-embedding-title">配置向量模型</DialogTitle>
                 <p>向量模型负责检索资料，回答继续使用当前聊天模型。</p>
               </div>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 className="icon-button"
                 aria-label="关闭向量模型设置"
                 type="button"
@@ -242,7 +249,7 @@ export function AiRetrievalPanel() {
                 onClick={() => setEditing(false)}
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body ai-config-fields">
               <label className="ai-compact-switch">
@@ -258,7 +265,7 @@ export function AiRetrievalPanel() {
               <div className="ai-provider-grid">
                 <label className="label">
                   向量服务商
-                  <select
+                  <NativeSelect
                     className="select"
                     value={form.providerName}
                     onChange={(event) => {
@@ -276,11 +283,11 @@ export function AiRetrievalPanel() {
                     {providers.map((provider) => (
                       <option key={provider.name}>{provider.name}</option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </label>
                 <label className="label">
                   Embedding 模型 ID
-                  <input
+                  <Input
                     className="input"
                     value={form.model}
                     required={form.enabled}
@@ -295,7 +302,7 @@ export function AiRetrievalPanel() {
               {form.providerName === "其他兼容服务" ? (
                 <label className="label">
                   API 地址
-                  <input
+                  <Input
                     className="input"
                     type="url"
                     required={form.enabled}
@@ -315,7 +322,7 @@ export function AiRetrievalPanel() {
               )}
               <label className="label">
                 API Key
-                <input
+                <Input
                   className="input"
                   type="password"
                   autoComplete="new-password"
@@ -343,16 +350,16 @@ export function AiRetrievalPanel() {
               </p>
             </div>
             <div className="modal-foot">
-              <button className="button" type="submit" disabled={saving}>
+              <Button className="button" type="submit" disabled={saving}>
                 {saving
                   ? "验证并保存中…"
                   : form.enabled
                     ? "验证并保存"
                     : "保存设置"}
-              </button>
+              </Button>
             </div>
           </form>
-        </div>
+        </WorkbenchDialog>
       )}
     </section>
   );

@@ -32,6 +32,10 @@ import { questionTypeLabel } from "@/lib/labels";
 import { classroomDetail } from "@/lib/routes";
 import { AutoTextarea } from "@/components/AutoTextarea";
 import { Spinner } from "@/components/system/Loading";
+import { WorkbenchDialog } from "@/components/ui/workbench-dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { DialogTitle } from "@/components/ui/dialog";
 
 const questionTypes: Array<{ value: QuestionType; label: string }> = [
   { value: "single_choice", label: questionTypeLabel("single_choice") },
@@ -589,7 +593,9 @@ export function NewExerciseClient({
         role="group"
       >
         {questionTypes.map((item) => (
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             aria-pressed={type === item.value}
             className={type === item.value ? "active" : ""}
             key={item.value}
@@ -597,7 +603,7 @@ export function NewExerciseClient({
             type="button"
           >
             {item.label}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -633,7 +639,7 @@ export function NewExerciseClient({
                     onChange={() => toggleCorrectOption(option)}
                     type={type === "single_choice" ? "radio" : "checkbox"}
                   />
-                  <input
+                  <Input
                     aria-label={`选项 ${index + 1}`}
                     className="quiz-option-input"
                     onChange={(event) =>
@@ -642,7 +648,9 @@ export function NewExerciseClient({
                     placeholder={`选项 ${index + 1}`}
                     value={option}
                   />
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     aria-label={`删除选项 ${index + 1}`}
                     className="inline-icon-button"
                     disabled={options.length <= 2}
@@ -651,7 +659,7 @@ export function NewExerciseClient({
                     type="button"
                   >
                     <X aria-hidden="true" />
-                  </button>
+                  </Button>
                 </div>
               );
             })}
@@ -669,28 +677,32 @@ export function NewExerciseClient({
             className="segmented-control quiz-tf-picker"
             role="group"
           >
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               aria-pressed={answer === true}
               className={answer === true ? "active" : ""}
               onClick={() => setAnswer(true)}
               type="button"
             >
               正确
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               aria-pressed={answer === false}
               className={answer === false ? "active" : ""}
               onClick={() => setAnswer(false)}
               type="button"
             >
               错误
-            </button>
+            </Button>
           </div>
         </div>
       ) : type === "fill_blank" ? (
         <label className="label quiz-answer-field">
           标准答案
-          <input
+          <Input
             className="input"
             onChange={(event) => setAnswer(event.target.value)}
             placeholder="输入可接受的标准答案"
@@ -707,7 +719,7 @@ export function NewExerciseClient({
         <div className="quiz-editor-options">
           <label className="quiz-score-field">
             <span>分值</span>
-            <input
+            <Input
               className="input"
               min={1}
               onChange={(event) => setScore(Number(event.target.value))}
@@ -735,7 +747,8 @@ export function NewExerciseClient({
             </button>
           ) : null}
           {/* 全页只留顶栏一颗实心主按钮，卡内提交用描边，层级不打架。 */}
-          <button
+          <Button
+            variant="secondary"
             className="button secondary"
             onClick={saveQuestion}
             type="button"
@@ -746,7 +759,7 @@ export function NewExerciseClient({
               <Check aria-hidden="true" className="button-icon" />
             )}
             {editingIndex === null ? "添加题目" : "保存修改"}
-          </button>
+          </Button>
         </div>
       </footer>
     </article>
@@ -790,7 +803,7 @@ export function NewExerciseClient({
           </div>
         </div>
         <div className="button-row">
-          <button
+          <Button
             aria-label={
               loading
                 ? exerciseId
@@ -820,7 +833,7 @@ export function NewExerciseClient({
                   ? "保存练习"
                   : "创建练习"}
             </span>
-          </button>
+          </Button>
         </div>
       </header>
 
@@ -835,7 +848,9 @@ export function NewExerciseClient({
         className="segmented-control mobile-editor-pane-switch"
         role="group"
       >
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
           aria-pressed={mobilePane === "questions"}
           className={mobilePane === "questions" ? "active" : ""}
           onClick={() => setMobilePane("questions")}
@@ -843,15 +858,17 @@ export function NewExerciseClient({
         >
           题目
           <span>{questions.length}</span>
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
           aria-pressed={mobilePane === "settings"}
           className={mobilePane === "settings" ? "active" : ""}
           onClick={() => setMobilePane("settings")}
           type="button"
         >
           设置
-        </button>
+        </Button>
       </div>
 
       <div className="editor-split quiz-builder-split">
@@ -864,15 +881,17 @@ export function NewExerciseClient({
           <div className="editor-pane-head">
             <strong>题目</strong>
             <div className="quiz-pane-actions">
-              <button
+              <Button
+                variant="secondary"
                 className="button secondary"
                 onClick={() => setShowBulkImport(true)}
                 type="button"
               >
                 <FileInput aria-hidden="true" className="button-icon" />
                 批量导入
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="secondary"
                 className="button secondary"
                 disabled={!questions.length}
                 onClick={() => setShowPreview(true)}
@@ -880,7 +899,7 @@ export function NewExerciseClient({
               >
                 <Eye aria-hidden="true" className="button-icon" />
                 预览
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -931,7 +950,9 @@ export function NewExerciseClient({
                     </small>
                   </button>
                   <div className="quiz-question-actions">
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       aria-label={`复制第 ${index + 1} 题`}
                       className="inline-icon-button"
                       onClick={() => duplicateQuestion(index)}
@@ -939,8 +960,10 @@ export function NewExerciseClient({
                       type="button"
                     >
                       <Copy aria-hidden="true" />
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       aria-label={`上移第 ${index + 1} 题`}
                       className="inline-icon-button"
                       disabled={index === 0}
@@ -949,8 +972,10 @@ export function NewExerciseClient({
                       type="button"
                     >
                       <ArrowUp aria-hidden="true" />
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       aria-label={`下移第 ${index + 1} 题`}
                       className="inline-icon-button"
                       disabled={index === questions.length - 1}
@@ -959,8 +984,10 @@ export function NewExerciseClient({
                       type="button"
                     >
                       <ArrowDown aria-hidden="true" />
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      size="icon"
                       aria-label={`删除第 ${index + 1} 题`}
                       className="inline-icon-button danger"
                       onClick={() => removeQuestion(index)}
@@ -968,7 +995,7 @@ export function NewExerciseClient({
                       type="button"
                     >
                       <Trash2 aria-hidden="true" />
-                    </button>
+                    </Button>
                   </div>
                 </article>
               ),
@@ -990,7 +1017,7 @@ export function NewExerciseClient({
           <div className="quiz-setting-list">
             <label className="label">
               开始时间
-              <input
+              <Input
                 className="input"
                 onChange={(event) => setOpenAt(event.target.value)}
                 type="datetime-local"
@@ -1000,7 +1027,7 @@ export function NewExerciseClient({
             </label>
             <label className="label">
               截止时间
-              <input
+              <Input
                 className="input"
                 onChange={(event) => setDueAt(event.target.value)}
                 type="datetime-local"
@@ -1038,28 +1065,30 @@ export function NewExerciseClient({
         </aside>
       </div>
       {showPreview ? (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog onClose={() => setShowPreview(false)}>
           <section
             aria-labelledby="quiz-preview-title"
-            aria-modal="true"
             className="modal-panel quiz-preview-modal"
-            role="dialog"
           >
             <div className="modal-head">
               <div>
-                <h2 id="quiz-preview-title">{title.trim() || "未命名练习"}</h2>
+                <DialogTitle id="quiz-preview-title">
+                  {title.trim() || "未命名练习"}
+                </DialogTitle>
                 <p className="muted">
                   {questions.length} 道题 · 共 {totalScore} 分
                 </p>
               </div>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 className="icon-button subtle"
                 onClick={() => setShowPreview(false)}
                 title="关闭"
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body quiz-preview-list">
               {questions.map((question, index) => (
@@ -1083,26 +1112,26 @@ export function NewExerciseClient({
               ))}
             </div>
           </section>
-        </div>
+        </WorkbenchDialog>
       ) : null}
       {showBulkImport ? (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog onClose={() => setShowBulkImport(false)}>
           <section
             aria-labelledby="bulk-question-title"
-            aria-modal="true"
             className="modal-panel quiz-import-modal"
-            role="dialog"
           >
             <div className="modal-head">
-              <h2 id="bulk-question-title">文本批量导入</h2>
-              <button
+              <DialogTitle id="bulk-question-title">文本批量导入</DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
                 className="icon-button subtle"
                 onClick={() => setShowBulkImport(false)}
                 title="关闭"
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body">
               <label className="label">
@@ -1122,16 +1151,16 @@ export function NewExerciseClient({
               </p>
             </div>
             <div className="modal-foot">
-              <button
+              <Button
                 className="button"
                 onClick={importBulkQuestions}
                 type="button"
               >
                 导入文本
-              </button>
+              </Button>
             </div>
           </section>
-        </div>
+        </WorkbenchDialog>
       ) : null}
     </div>
   );

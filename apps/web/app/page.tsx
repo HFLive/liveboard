@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import "./home.css";
 import { SiteBrandMark } from "@/components/app-shell/SiteBrandMark";
+import { ButtonLink } from "@/components/ui/button";
 
 const FEATURES = [
   {
@@ -50,10 +51,13 @@ export default function HomePage() {
           课程资料、课堂课件与在线练习，使用课程团队提供的账号登录。
         </p>
         <div className="marketing-actions">
-          <Link className="home-primary-button" href="/login">
+          <ButtonLink
+            className="home-primary-button"
+            render={<Link href="/login" />}
+          >
             登录
             <ArrowRight aria-hidden="true" className="button-icon right" />
-          </Link>
+          </ButtonLink>
         </div>
 
         <div className="marketing-index">

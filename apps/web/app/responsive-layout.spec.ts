@@ -30,6 +30,13 @@ const reviewCss = readFileSync(
   "utf8",
 );
 const adminCss = readFileSync("app/app/admin/admin.css", "utf8");
+const dropdownSource = readFileSync("components/ui/dropdown-menu.tsx", "utf8");
+const contentSource = readFileSync("app/app/content/ContentClient.tsx", "utf8");
+const librarySource = readFileSync("app/app/library/LibraryClient.tsx", "utf8");
+const editorSource = readFileSync(
+  "app/app/content/[id]/FileEditor.tsx",
+  "utf8",
+);
 
 describe("responsive workspace contracts", () => {
   it("keeps shared data rows contiguous and their hover corners square", () => {
@@ -139,11 +146,8 @@ describe("responsive workspace contracts", () => {
     expect(contentCss).toMatch(
       /\.content-drive-tree \.tree-label > span:last-child\s*{[\s\S]*?text-overflow: ellipsis;[\s\S]*?white-space: nowrap/,
     );
-    expect(contentCss).toMatch(
-      /\.content-breadcrumb-overflow-menu\s*{[\s\S]*?padding: 10px/,
-    );
-    expect(contentCss).toMatch(
-      /\.workspace\.content-workspace \.content-breadcrumb-overflow-menu button\s*{[\s\S]*?min-height: 38px;[\s\S]*?padding: 0 12px/,
+    expect(contentSource).toMatch(
+      /<DropdownMenuContent\s+align="start"\s+className="tw:min-w-48 tw:max-w-\[calc\(100vw-32px\)\]"/,
     );
     expect(contentCss).toMatch(
       /\.content-breadcrumb-label\s*{[\s\S]*?line-height: 1\.45;[\s\S]*?padding-block: 1px/,
@@ -193,9 +197,12 @@ describe("responsive workspace contracts", () => {
   });
 
   it("keeps mobile row menus inside the viewport", () => {
-    expect(redesignCss).toMatch(
-      /@media \(max-width: 760px\)[\s\S]*?\.editor-more-menu > \.context-menu\s*{[\s\S]*?top: auto;[\s\S]*?right: 0;[\s\S]*?bottom: calc\(100% \+ 6px\);[\s\S]*?left: auto;[\s\S]*?max-width: min\(220px, calc\(100vw - 24px\)\);[\s\S]*?max-height: calc\(100dvh - 88px\)/,
+    expect(dropdownSource).toMatch(
+      /<MenuPrimitive\.Positioner[\s\S]*?collisionPadding=\{8\}/,
     );
+    expect(dropdownSource).toContain("tw:max-h-(--available-height)");
+    expect(dropdownSource).toContain("tw:max-w-[calc(100vw-16px)]");
+    expect(contentSource).toContain("content-row-context-menu tw:min-w-44");
   });
 
   it("exposes compact mobile entry points for enabled editors", () => {
@@ -207,7 +214,7 @@ describe("responsive workspace contracts", () => {
     );
     // 「阅读」「编辑」移动端都收成纯图标按钮，尺寸一致。
     expect(viewerCss).toMatch(
-      /\.reader-settings > summary > span\s*{\s*display: none/,
+      /\.reader-settings-trigger > span\s*{\s*display: none/,
     );
     expect(mobileCss).not.toMatch(
       /\.teaching-list-panel \.list-toolbar > \.button,[\s\S]*?\.exercises-workspace \.exercise-toolbar-actions > \.button\s*{\s*display: none/,
@@ -237,7 +244,7 @@ describe("responsive workspace contracts", () => {
       /\.workspace \.classrooms-toolbar\s*{[\s\S]*?padding-bottom: 8px/,
     );
     expect(classroomsCss).toMatch(
-      /\.classrooms-toolbar \.search-field\s*{[\s\S]*?grid-column: 1;[\s\S]*?grid-row: 1/,
+      /\.classrooms-toolbar \.classroom-search\s*{[\s\S]*?grid-column: 1;[\s\S]*?grid-row: 1/,
     );
     expect(classroomsCss).toMatch(
       /\.classrooms-toolbar-actions\s*{[\s\S]*?grid-column: 1 \/ -1;[\s\S]*?grid-row: 2/,
@@ -279,8 +286,8 @@ describe("responsive workspace contracts", () => {
   });
 
   it("lets the file detail action menu expand upward at every viewport", () => {
-    expect(redesignCss).toMatch(
-      /\.asset-detail-menu > \.context-menu\s*{[\s\S]*?top: auto;[\s\S]*?bottom: calc\(100% \+ 6px\)/,
+    expect(librarySource).toContain(
+      '<DropdownMenuContent align="end" side="top">',
     );
   });
 
@@ -327,9 +334,7 @@ describe("responsive workspace contracts", () => {
     expect(editorCss).toMatch(
       /@media \(max-width: 760px\)[\s\S]*?\.content-editor-workspace \.editor-outline\s*{[\s\S]*?position: sticky;[\s\S]*?top: 58px;[\s\S]*?padding: 8px 14px 10px/,
     );
-    expect(editorCss).toMatch(
-      /@media \(max-width: 760px\)[\s\S]*?\.content-editor-workspace \.editor-more-menu \.context-menu\s*{[\s\S]*?position: absolute;[\s\S]*?top: calc\(100% \+ 6px\);[\s\S]*?right: 0;[\s\S]*?bottom: auto;[\s\S]*?left: auto/,
-    );
+    expect(editorSource).toContain('<DropdownMenuContent align="end">');
     expect(quizBuilderCss).toMatch(
       /@media \(max-width: 760px\)[\s\S]*?\.quiz-builder-split > \.editor-pane:not\(\.mobile-pane-active\)\s*{[\s\S]*?display: none/,
     );

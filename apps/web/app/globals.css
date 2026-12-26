@@ -920,10 +920,6 @@ p.muted {
   color: var(--text);
 }
 
-.history-context-menu {
-  min-width: 132px;
-}
-
 .history-empty {
   align-self: center;
   color: var(--muted);
@@ -2075,9 +2071,7 @@ p.muted {
 .button.danger:focus-visible,
 .icon-button:focus-visible,
 .inline-icon-button:focus-visible,
-.segmented-control button:focus-visible,
-.context-menu button:focus-visible,
-.context-menu a:focus-visible {
+.segmented-control button:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
@@ -2581,65 +2575,6 @@ p.muted {
 .compact-button {
   min-height: 32px;
   padding: 0 10px;
-}
-
-.context-menu {
-  position: absolute;
-  z-index: 20;
-  top: 32px;
-  left: 32px;
-  display: grid;
-  min-width: 168px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  background: #fff;
-  box-shadow: var(--shadow-popover);
-  overflow: hidden;
-}
-
-.context-menu.floating-block-menu,
-.context-menu.floating-context-menu {
-  position: fixed;
-  z-index: 1000;
-}
-
-.context-menu.right {
-  right: 0;
-  left: auto;
-}
-
-.context-menu button,
-.context-menu a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  background: #fff;
-  color: var(--text);
-  padding: 0 10px;
-  text-align: left;
-}
-
-.context-menu button:last-child,
-.context-menu a:last-child {
-  border-bottom: 0;
-}
-
-.context-menu button:hover,
-.context-menu a:hover {
-  background: color-mix(in srgb, var(--panel-soft) 84%, #fff 16%);
-}
-
-.context-menu .danger,
-.context-menu button.danger {
-  color: var(--danger);
-}
-
-.context-menu svg {
-  width: 15px;
-  height: 15px;
 }
 
 .row-menu-wrap {

@@ -122,9 +122,10 @@ describe("LibraryClient selection", () => {
     expect(detailPanel).not.toBeNull();
     fireEvent.click(
       within(detailPanel as HTMLElement).getByRole("button", {
-        name: "查看引用来源",
+        name: "文件操作",
       }),
     );
+    fireEvent.click(screen.getByRole("menuitem", { name: "查看引用来源" }));
 
     const referenceDialog = await screen.findByRole("dialog", {
       name: "引用来源",
@@ -145,7 +146,7 @@ describe("LibraryClient selection", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: /example.png/ }));
     fireEvent.click(screen.getByText("文件操作"));
-    fireEvent.click(screen.getByRole("button", { name: "重命名图片" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "重命名图片" }));
     const dialog = screen.getByRole("dialog", { name: "重命名图片" });
     const input = within(dialog).getByRole("textbox", { name: "图片名称" });
     const save = within(dialog).getByRole("button", { name: "保存名称" });
@@ -192,8 +193,11 @@ describe("LibraryClient selection", () => {
     const detailPanel = container.querySelector(".asset-detail-panel");
     expect(detailPanel).not.toBeNull();
     fireEvent.click(
-      within(detailPanel as HTMLElement).getByRole("button", { name: "删除" }),
+      within(detailPanel as HTMLElement).getByRole("button", {
+        name: "文件操作",
+      }),
     );
+    fireEvent.click(screen.getByRole("menuitem", { name: "删除" }));
 
     const confirmation = screen
       .getByRole("heading", { name: "删除文件" })

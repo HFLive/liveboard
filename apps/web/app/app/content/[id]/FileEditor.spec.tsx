@@ -89,7 +89,7 @@ describe("FileEditor navigation", () => {
     render(<FileEditor fileId={asset.fileId} />);
 
     fireEvent.click(await screen.findByTitle("内容块操作"));
-    fireEvent.click(screen.getByRole("button", { name: "重命名图片" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "重命名图片" }));
     const dialog = screen.getByRole("dialog", { name: "重命名图片" });
     const input = within(dialog).getByRole("textbox", { name: "图片名称" });
     expect(input).toHaveValue(asset.filename);
@@ -100,7 +100,7 @@ describe("FileEditor navigation", () => {
     expect(renameAsset).toHaveBeenCalledWith(asset.id, "封面.webp");
     expect(screen.getByRole("img", { name: "图片说明" })).toBeVisible();
     fireEvent.click(screen.getByTitle("内容块操作"));
-    fireEvent.click(screen.getByRole("button", { name: "重命名图片" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "重命名图片" }));
     expect(screen.getByRole("textbox", { name: "图片名称" })).toHaveValue(
       "封面.webp",
     );

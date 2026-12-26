@@ -30,6 +30,11 @@ import { formatDateTime } from "@/lib/labels";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminSectionSwitch } from "@/components/admin/AdminSectionSwitch";
 import { SkeletonRows } from "@/components/system/ProgressiveLoading";
+import { WorkbenchDialog } from "@/components/ui/workbench-dialog";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { DialogTitle } from "@/components/ui/dialog";
 
 const WEEKDAY_LABELS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => i);
@@ -380,7 +385,7 @@ export function BackupClient() {
                       </small>
                     </span>
                     <div className="backup-schedule-control">
-                      <select
+                      <NativeSelect
                         className="select"
                         value={
                           form.scheduleWeekday == null ? "daily" : "weekly"
@@ -397,9 +402,9 @@ export function BackupClient() {
                       >
                         <option value="daily">每天</option>
                         <option value="weekly">每周</option>
-                      </select>
+                      </NativeSelect>
                       {form.scheduleWeekday != null && (
-                        <select
+                        <NativeSelect
                           className="select"
                           value={form.scheduleWeekday}
                           onChange={(e) =>
@@ -412,9 +417,9 @@ export function BackupClient() {
                               {label}
                             </option>
                           ))}
-                        </select>
+                        </NativeSelect>
                       )}
-                      <select
+                      <NativeSelect
                         className="select"
                         value={form.scheduleHour}
                         onChange={(e) =>
@@ -427,9 +432,9 @@ export function BackupClient() {
                             {String(hour).padStart(2, "0")}
                           </option>
                         ))}
-                      </select>
+                      </NativeSelect>
                       <span className="backup-schedule-colon">:</span>
-                      <select
+                      <NativeSelect
                         className="select"
                         value={form.scheduleMinute}
                         onChange={(e) =>
@@ -442,7 +447,7 @@ export function BackupClient() {
                             {String(minute).padStart(2, "0")}
                           </option>
                         ))}
-                      </select>
+                      </NativeSelect>
                     </div>
                   </div>
 
@@ -455,7 +460,7 @@ export function BackupClient() {
                         超过后自动删除最旧的自动备份；手动备份无数量上限
                       </small>
                     </span>
-                    <input
+                    <Input
                       type="number"
                       min={1}
                       max={100}
@@ -486,7 +491,8 @@ export function BackupClient() {
                   </label>
 
                   <div className="backup-settings-actions">
-                    <button
+                    <Button
+                      variant="secondary"
                       className="button secondary"
                       disabled={saving}
                       onClick={() => void onSaveSettings()}
@@ -496,7 +502,7 @@ export function BackupClient() {
                       ) : (
                         "保存设置"
                       )}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               )}
@@ -515,7 +521,8 @@ export function BackupClient() {
                     备份列表
                   </h2>
                 </div>
-                <button
+                <Button
+                  size="sm"
                   className="button small"
                   disabled={!info?.supported || starting || anyRunning}
                   onClick={() => void onStartBackup()}
@@ -526,7 +533,7 @@ export function BackupClient() {
                     <Database size={16} />
                   )}
                   立即备份
-                </button>
+                </Button>
               </div>
               <div
                 className="backup-list-tabs"
@@ -635,7 +642,9 @@ export function BackupClient() {
                       {job.error && (
                         <div className="backup-error-row">
                           <p className="backup-error">{job.error}</p>
-                          <button
+                          <Button
+                            variant="secondary"
+                            size="sm"
                             className="button secondary small"
                             disabled={dismissingJob === job.id}
                             onClick={() => void onDismiss(job.id)}
@@ -644,13 +653,15 @@ export function BackupClient() {
                               <Loader2 className="spinner" size={14} />
                             )}
                             知道了
-                          </button>
+                          </Button>
                         </div>
                       )}
                       {!running && job.kind !== "restore" && (
                         <div className="backup-job-actions">
                           {job.status === "succeeded" && (
-                            <button
+                            <Button
+                              variant="secondary"
+                              size="sm"
                               className="button secondary small"
                               disabled={anyRunning}
                               onClick={() => {
@@ -661,9 +672,11 @@ export function BackupClient() {
                             >
                               <RotateCcw size={14} />
                               从该备份回滚
-                            </button>
+                            </Button>
                           )}
-                          <button
+                          <Button
+                            variant="destructive"
+                            size="sm"
                             className="button danger small"
                             disabled={anyRunning}
                             onClick={() => {
@@ -674,14 +687,16 @@ export function BackupClient() {
                           >
                             <Trash2 size={14} />
                             {job.status === "failed" ? "清理失败任务" : "删除"}
-                          </button>
+                          </Button>
                         </div>
                       )}
                       {running &&
                         job.kind !== "restore" &&
                         info?.deploymentTarget === "vercel" && (
                           <div className="backup-job-actions">
-                            <button
+                            <Button
+                              variant="destructive"
+                              size="sm"
                               className="button danger small"
                               onClick={() => {
                                 setError(null);
@@ -691,7 +706,7 @@ export function BackupClient() {
                             >
                               <Trash2 size={14} />
                               删除
-                            </button>
+                            </Button>
                           </div>
                         )}
                     </div>
@@ -704,18 +719,20 @@ export function BackupClient() {
       )}
 
       {deleteTarget && (
-        <div className="modal-backdrop" role="presentation">
-          <section className="modal-panel" role="dialog" aria-modal="true">
+        <WorkbenchDialog onClose={() => setDeleteTarget(null)}>
+          <section className="modal-panel">
             <div className="modal-head">
-              <h2>删除备份</h2>
-              <button
+              <DialogTitle>删除备份</DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
                 className="icon-button subtle"
                 onClick={() => setDeleteTarget(null)}
                 title="关闭"
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body">
               <p className="backup-dialog-desc">
@@ -727,44 +744,44 @@ export function BackupClient() {
             </div>
             <div className="modal-foot">
               <div className="button-row">
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   disabled={deleting}
                   onClick={() => setDeleteTarget(null)}
                 >
                   取消
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="destructive"
                   className="button danger"
                   disabled={deleting}
                   onClick={() => void onDelete()}
                 >
                   {deleting && <Loader2 className="spinner" size={16} />}
                   删除备份
-                </button>
+                </Button>
               </div>
             </div>
           </section>
-        </div>
+        </WorkbenchDialog>
       )}
 
       {restoreTarget && (
-        <div className="modal-backdrop" role="presentation">
-          <section
-            className="modal-panel backup-confirm-modal"
-            role="dialog"
-            aria-modal="true"
-          >
+        <WorkbenchDialog onClose={() => setRestoreTarget(null)}>
+          <section className="modal-panel backup-confirm-modal">
             <div className="modal-head">
-              <h2>从备份回滚</h2>
-              <button
+              <DialogTitle>从备份回滚</DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
                 className="icon-button subtle"
                 onClick={() => setRestoreTarget(null)}
                 title="关闭"
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body">
               <p className="backup-dialog-desc">
@@ -784,7 +801,7 @@ export function BackupClient() {
                   </code>{" "}
                   以确认：
                 </span>
-                <input
+                <Input
                   type="text"
                   value={confirmInput}
                   onChange={(e) => setConfirmInput(e.target.value)}
@@ -795,25 +812,27 @@ export function BackupClient() {
             </div>
             <div className="modal-foot">
               <div className="button-row">
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   disabled={restoring}
                   onClick={() => setRestoreTarget(null)}
                 >
                   取消
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="destructive"
                   className="button danger"
                   disabled={restoring}
                   onClick={() => void onRestore()}
                 >
                   {restoring && <Loader2 className="spinner" size={16} />}
                   确认回滚
-                </button>
+                </Button>
               </div>
             </div>
           </section>
-        </div>
+        </WorkbenchDialog>
       )}
     </div>
   );

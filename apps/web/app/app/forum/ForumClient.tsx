@@ -15,6 +15,9 @@ import { useContentOpenMode } from "@/components/app-shell/UserPreferencesProvid
 import { SortIconSelect } from "@/components/SortIconSelect";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { ForumUserAvatar } from "./ForumUserAvatar";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Button, ButtonLink } from "@/components/ui/button";
 
 type CategoryFilter = "all" | string;
 type SortMode = "activity" | "newest" | "replies";
@@ -135,7 +138,7 @@ export function ForumClient() {
             <div className="forum-toolbar-primary">
               <label className="search-field forum-search">
                 <Search aria-hidden="true" />
-                <input
+                <Input
                   aria-label="搜索论坛"
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="搜索标题、内容或作者"
@@ -144,7 +147,7 @@ export function ForumClient() {
               </label>
             </div>
             <div className="forum-toolbar-secondary">
-              <select
+              <NativeSelect
                 aria-label="选择版块"
                 className="select compact-select forum-mobile-category-select"
                 value={activeCategoryId}
@@ -156,22 +159,26 @@ export function ForumClient() {
                     {category.name}（{category.threadCount}）
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
               <SortIconSelect
                 className="forum-sort-control"
                 onChange={setSortMode}
                 options={SORT_OPTIONS}
                 value={sortMode}
               />
-              <Link
-                aria-label="发布内容"
+              <ButtonLink
                 className="button forum-create-action mobile-icon-action"
-                href={APP_ROUTES.forumNew}
-                title="发布内容"
+                render={
+                  <Link
+                    aria-label="发布内容"
+                    href={APP_ROUTES.forumNew}
+                    title="发布内容"
+                  />
+                }
               >
                 <Plus aria-hidden="true" className="button-icon" />
                 <span className="forum-create-label">发内容</span>
-              </Link>
+              </ButtonLink>
             </div>
           </div>
 
@@ -276,17 +283,22 @@ export function ForumClient() {
                     : "调整搜索词或筛选条件。"}
                 </span>
                 {hasFilters ? (
-                  <button
+                  <Button
+                    variant="secondary"
                     className="button secondary"
                     onClick={resetFilters}
                     type="button"
                   >
                     清除筛选
-                  </button>
+                  </Button>
                 ) : (
-                  <Link className="button secondary" href={APP_ROUTES.forumNew}>
+                  <ButtonLink
+                    variant="secondary"
+                    className="button secondary"
+                    render={<Link href={APP_ROUTES.forumNew} />}
+                  >
                     发内容
-                  </Link>
+                  </ButtonLink>
                 )}
               </div>
             ) : null}

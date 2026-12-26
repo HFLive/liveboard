@@ -1,4 +1,12 @@
 import "./content.css";
+import {
+  TableBody,
+  TableRow,
+  TableCell,
+  Table,
+  TableHeader,
+  TableHead,
+} from "@/components/ui/table";
 
 function TreeRows() {
   return (
@@ -16,24 +24,24 @@ function TreeRows() {
 
 function TableRows() {
   return (
-    <tbody>
+    <TableBody>
       {Array.from({ length: 6 }, (_, index) => (
-        <tr className="content-table-skeleton-row" key={index}>
-          <td>
+        <TableRow className="content-table-skeleton-row" key={index}>
+          <TableCell>
             <span className="content-table-skeleton-name">
               <span className="skeleton-block content-table-skeleton-icon" />
               <span className="skeleton-block content-table-skeleton-title" />
             </span>
-          </td>
-          <td>
+          </TableCell>
+          <TableCell>
             <span className="skeleton-block content-table-skeleton-time" />
-          </td>
-          <td>
+          </TableCell>
+          <TableCell>
             <span className="skeleton-block content-table-skeleton-action" />
-          </td>
-        </tr>
+          </TableCell>
+        </TableRow>
       ))}
-    </tbody>
+    </TableBody>
   );
 }
 
@@ -70,18 +78,21 @@ export default function ContentLoading() {
 
           <div className="content-drive-content">
             <div className="content-drive-list table-wrap">
-              <table className="table responsive-table content-items-table content-drive-table">
-                <thead>
-                  <tr>
-                    <th scope="col">文件名</th>
-                    <th scope="col">最近更新</th>
-                    <th scope="col">
+              <Table
+                scroll={false}
+                className="table responsive-table content-items-table content-drive-table"
+              >
+                <TableHeader>
+                  <TableRow>
+                    <TableHead scope="col">文件名</TableHead>
+                    <TableHead scope="col">最近更新</TableHead>
+                    <TableHead scope="col">
                       <span className="sr-only">操作</span>
-                    </th>
-                  </tr>
-                </thead>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
                 <TableRows />
-              </table>
+              </Table>
             </div>
           </div>
         </div>

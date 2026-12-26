@@ -28,6 +28,7 @@ import { RenderBlockContent } from "../content/[id]/ContentBlockRenderer";
 import { buildTeachingSlides } from "./teachingSlides";
 import { AutoTextarea } from "@/components/AutoTextarea";
 import { InlineLoading } from "@/components/system/Loading";
+import { ButtonLink, Button } from "@/components/ui/button";
 
 type AnswerValue = string | string[] | boolean;
 
@@ -203,27 +204,38 @@ export function TeachingPresenter({ deckId }: { deckId: string }) {
           </span>
         </div>
         <div className="button-row">
-          <Link
-            aria-label="返回课件"
+          <ButtonLink
+            variant="secondary"
             className="button secondary"
-            href={classroomDetail(deck?.classroomId ?? "", "teaching")}
-            title="返回课件"
+            render={
+              <Link
+                aria-label="返回课件"
+                href={classroomDetail(deck?.classroomId ?? "", "teaching")}
+                title="返回课件"
+              />
+            }
           >
             <ArrowLeft aria-hidden="true" className="button-icon" />
             <span>返回课件</span>
-          </Link>
+          </ButtonLink>
           {deck?.canEdit ? (
-            <Link
-              aria-label="编辑课件"
+            <ButtonLink
+              variant="secondary"
               className="button secondary"
-              href={teachingEdit(deckId)}
-              title="编辑课件"
+              render={
+                <Link
+                  aria-label="编辑课件"
+                  href={teachingEdit(deckId)}
+                  title="编辑课件"
+                />
+              }
             >
               <Edit3 aria-hidden="true" className="button-icon" />
               <span>编辑</span>
-            </Link>
+            </ButtonLink>
           ) : null}
-          <button
+          <Button
+            variant="secondary"
             aria-label="打开页面导航"
             className="button secondary"
             onClick={() => setShowNavigator((current) => !current)}
@@ -232,8 +244,9 @@ export function TeachingPresenter({ deckId }: { deckId: string }) {
           >
             <Grid2X2 aria-hidden="true" className="button-icon" />
             <span>页面</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="secondary"
             aria-label="查看键盘帮助"
             className="button secondary"
             onClick={() => setShowHelp(true)}
@@ -242,8 +255,9 @@ export function TeachingPresenter({ deckId }: { deckId: string }) {
           >
             <Keyboard aria-hidden="true" className="button-icon" />
             <span>快捷键</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="secondary"
             aria-label={full ? "退出全屏" : "全屏展示"}
             className="button secondary"
             onClick={() => void toggleFullscreen()}
@@ -256,7 +270,7 @@ export function TeachingPresenter({ deckId }: { deckId: string }) {
               <Maximize2 aria-hidden="true" className="button-icon" />
             )}
             <span>{full ? "退出全屏" : "全屏展示"}</span>
-          </button>
+          </Button>
         </div>
       </header>
       {error ? <p className="error-text">{error}</p> : null}
@@ -537,14 +551,14 @@ function EmbeddedExercise({ exerciseSetId }: { exerciseSetId: string }) {
           {error ? <p className="error-text">{error}</p> : null}
           {message ? <p className="success-text">{message}</p> : null}
         </div>
-        <button
+        <Button
           className="button"
           disabled={!exercise || submitting || Boolean(message)}
           onClick={() => void submit()}
           type="button"
         >
           {submitting ? "提交中" : message ? "已提交" : "提交练习"}
-        </button>
+        </Button>
       </div>
     </div>
   );

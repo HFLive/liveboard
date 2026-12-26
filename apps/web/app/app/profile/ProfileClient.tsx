@@ -33,6 +33,8 @@ import { ImageCropDialog } from "@/components/ImageCropDialog";
 import { AutoTextarea } from "@/components/AutoTextarea";
 import { UserBadges } from "@/components/UserBadges";
 import { RouteContentSkeleton } from "@/components/system/ProgressiveLoading";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 const MAX_AVATAR_UPLOAD_BYTES = 2 * 1024 * 1024;
 const MAX_BANNER_UPLOAD_BYTES = 5 * 1024 * 1024;
@@ -482,7 +484,8 @@ export function ProfileClient() {
                   ref={bannerInputRef}
                   type="file"
                 />
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   disabled={savingCrop}
                   onClick={() => bannerInputRef.current?.click()}
@@ -490,7 +493,7 @@ export function ProfileClient() {
                 >
                   <ImagePlus aria-hidden="true" className="button-icon" />
                   {savingCrop ? "上传中" : "更换背景"}
-                </button>
+                </Button>
               </div>
             </div>
             <div className="profile-avatar-row">
@@ -523,26 +526,31 @@ export function ProfileClient() {
                   type="file"
                 />
                 {account?.authoritative ? (
-                  <a className="button secondary" href={account.profileUrl}>
+                  <ButtonLink
+                    variant="secondary"
+                    className="button secondary"
+                    render={<a href={account.profileUrl} />}
+                  >
                     <ExternalLink aria-hidden="true" className="button-icon" />
                     前往 HFLive Auth 修改
-                  </a>
+                  </ButtonLink>
                 ) : (
-                  <button
+                  <Button
+                    variant="secondary"
                     className="button secondary"
                     onClick={() => avatarInputRef.current?.click()}
                     type="button"
                   >
                     <Camera aria-hidden="true" className="button-icon" />
                     上传头像
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
             {!account.authoritative ? (
               <label className="label" htmlFor="profile-display-name">
                 显示名
-                <input
+                <Input
                   className="input"
                   id="profile-display-name"
                   onChange={(event) => setDisplayName(event.target.value)}
@@ -568,13 +576,13 @@ export function ProfileClient() {
               <p className="success-text">{profileMessage}</p>
             ) : null}
             <div className="button-row left">
-              <button
+              <Button
                 className="button"
                 disabled={savingProfile || !profileDirty}
                 type="submit"
               >
                 {savingProfile ? "保存中" : "保存信息"}
-              </button>
+              </Button>
               <span className="save-state" aria-live="polite">
                 {savingProfile
                   ? "正在保存"
@@ -640,14 +648,15 @@ export function ProfileClient() {
                     统一资料存在命名冲突，身份关联保持有效；请联系管理员处理。
                   </p>
                 ) : null}
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   disabled={syncingIdentity}
                   onClick={() => void syncMyProfile()}
                   type="button"
                 >
                   {syncingIdentity ? "同步中…" : "同步最新资料"}
-                </button>
+                </Button>
                 {identityMessage ? (
                   <p
                     className={
@@ -672,7 +681,7 @@ export function ProfileClient() {
                 </p>
                 <label className="label">
                   当前 LiveBoard 密码
-                  <input
+                  <Input
                     autoComplete="current-password"
                     className="input"
                     minLength={8}
@@ -682,10 +691,15 @@ export function ProfileClient() {
                     value={linkPassword}
                   />
                 </label>
-                <button className="button secondary" disabled={startingLink}>
+                <Button
+                  variant="secondary"
+                  type="submit"
+                  className="button secondary"
+                  disabled={startingLink}
+                >
                   <Link2 aria-hidden="true" className="button-icon" />
                   {startingLink ? "正在跳转…" : "关联 HFLive Auth"}
-                </button>
+                </Button>
               </form>
             ) : (
               <p className="muted">
@@ -717,7 +731,8 @@ export function ProfileClient() {
                     </label>
                   ))}
                 </div>
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   disabled={savingBadges}
                   onClick={() => void saveEquippedBadges()}
@@ -726,7 +741,7 @@ export function ProfileClient() {
                   {savingBadges
                     ? "保存中"
                     : `保存佩戴（${equippedBadgeIds.length}/3）`}
-                </button>
+                </Button>
               </>
             ) : (
               <p className="muted">尚未获得徽章。</p>
@@ -738,22 +753,26 @@ export function ProfileClient() {
               打开文档、帖子、用户主页等站内链接时，默认用新标签页还是当前标签页展示。切换后立即生效。
             </p>
             <div className="segmented-control profile-open-mode">
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
                 className={user?.openContentInCurrentTab ? "" : "active"}
                 disabled={savingPreference || !user}
                 onClick={() => void onChangeOpenMode(false)}
                 type="button"
               >
                 新标签页
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 className={user?.openContentInCurrentTab ? "active" : ""}
                 disabled={savingPreference || !user}
                 onClick={() => void onChangeOpenMode(true)}
                 type="button"
               >
                 当前标签页
-              </button>
+              </Button>
             </div>
             {preferenceMessage ? (
               <p className="success-text">{preferenceMessage}</p>
@@ -778,7 +797,7 @@ export function ProfileClient() {
                 ) : null}
                 <label className="label">
                   {account?.authoritative ? "当前应急登录密码" : "当前密码"}
-                  <input
+                  <Input
                     autoComplete="current-password"
                     className="input"
                     onChange={(event) => setCurrentPassword(event.target.value)}
@@ -788,7 +807,7 @@ export function ProfileClient() {
                 </label>
                 <label className="label">
                   新密码
-                  <input
+                  <Input
                     autoComplete="new-password"
                     className="input"
                     onChange={(event) => setNewPassword(event.target.value)}
@@ -798,7 +817,7 @@ export function ProfileClient() {
                 </label>
                 <label className="label">
                   确认新密码
-                  <input
+                  <Input
                     autoComplete="new-password"
                     className="input"
                     onChange={(event) => setConfirmPassword(event.target.value)}
@@ -809,7 +828,7 @@ export function ProfileClient() {
                 {passwordMessage ? (
                   <p className="success-text">{passwordMessage}</p>
                 ) : null}
-                <button
+                <Button
                   className="button"
                   disabled={savingPassword}
                   type="submit"
@@ -819,7 +838,7 @@ export function ProfileClient() {
                     : account?.authoritative
                       ? "修改应急登录密码"
                       : "修改密码"}
-                </button>
+                </Button>
               </form>
             </details>
           ) : null}

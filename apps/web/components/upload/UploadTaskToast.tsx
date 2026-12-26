@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import type { UploadTask } from "./useUploadTask";
 import styles from "./UploadTaskToast.module.css";
+import { Button } from "@/components/ui/button";
 
 export function UploadTaskToast({
   tasks,
@@ -99,7 +100,9 @@ export function UploadTaskToast({
                 ) : null}
                 {task.message ? <p>{task.message}</p> : null}
               </div>
-              <button
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 aria-label={
                   active
                     ? `取消上传“${task.filename}”`
@@ -112,7 +115,7 @@ export function UploadTaskToast({
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
           );
         })}

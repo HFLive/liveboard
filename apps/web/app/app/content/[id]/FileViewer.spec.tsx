@@ -125,6 +125,7 @@ describe("FileViewer", () => {
     expect(article).toHaveAttribute("data-reader-font", "serif");
     expect(article).toHaveStyle({ "--reader-font-size": "19px" });
 
+    fireEvent.click(screen.getByRole("button", { name: "打开阅读设置" }));
     fireEvent.click(screen.getByRole("button", { name: "楷体" }));
     fireEvent.click(screen.getByRole("button", { name: "增大正文字号" }));
 

@@ -132,16 +132,6 @@
   white-space: nowrap;
 }
 
-.classroom-row-head em {
-  flex-shrink: 0;
-  border-radius: var(--radius-pill);
-  background: var(--fill-active);
-  color: var(--text-soft);
-  font-size: 11px;
-  font-style: normal;
-  padding: 2px 8px;
-}
-
 .classroom-row-desc {
   overflow: hidden;
   color: var(--muted);
@@ -195,8 +185,12 @@
   align-self: start;
   width: fit-content;
   max-width: 100%;
-  margin: 15px 0 12px;
+  margin: 12px 0 4px;
   overflow-x: auto;
+}
+
+.classroom-tabs [data-slot="tabs-trigger"]::after {
+  display: none;
 }
 
 .classroom-tab-count {
@@ -346,7 +340,8 @@
 
 .classroom-resource-row > .classroom-row-actions,
 .classroom-resource-row > details,
-.classroom-resource-row > .icon-button {
+.classroom-resource-row > [data-slot="button"],
+.classroom-resource-row > [data-slot="dropdown-menu-trigger"] {
   position: relative;
   z-index: 1;
 }
@@ -474,7 +469,7 @@
   padding: 4px 0 8px;
 }
 
-.classroom-member-filters .search-field {
+.classroom-member-filters .classroom-search {
   max-width: 320px;
   min-width: 0;
 }
@@ -483,12 +478,12 @@
 
 /* 弹窗宽度需覆盖 redesign.css 的 .workspace .modal-panel { width: min(430px, 100%) }，
    用同等优先级 (0,2,0) + 后置加载取胜。 */
-.workspace .classroom-announcement-modal {
-  width: min(600px, calc(100vw - 32px));
+.classroom-announcement-modal[data-slot="dialog-content"] {
+  max-width: min(600px, calc(100vw - 32px));
 }
 
-.workspace .classroom-editor-modal {
-  width: min(520px, calc(100vw - 32px));
+.classroom-editor-modal[data-slot="dialog-content"] {
+  max-width: min(520px, calc(100vw - 32px));
 }
 
 .classroom-announcement-form {
@@ -510,8 +505,8 @@
   line-height: 1.5;
 }
 
-.workspace .classroom-delete-modal {
-  width: min(520px, calc(100vw - 32px));
+.classroom-delete-modal[data-slot="dialog-content"] {
+  max-width: min(520px, calc(100vw - 32px));
 }
 
 .classroom-delete-warning {
@@ -528,7 +523,7 @@
   line-height: 1.55;
 }
 
-.classroom-delete-modal .modal-body > .muted {
+.classroom-delete-body > .muted {
   margin: 0;
   line-height: 1.55;
 }
@@ -546,8 +541,8 @@
   font-size: 13px;
 }
 
-.workspace .classroom-create-modal {
-  width: min(720px, calc(100vw - 32px));
+.classroom-create-modal[data-slot="dialog-content"] {
+  max-width: min(720px, calc(100vw - 32px));
 }
 
 .classroom-create-body {
@@ -663,9 +658,65 @@
   padding: 0;
 }
 
-.classroom-create-body .classroom-member-filters .search-field {
+.classroom-create-body .classroom-member-filters .classroom-search {
   flex: 1;
   max-width: none;
+}
+
+.classroom-search {
+  position: relative;
+  display: block;
+  width: min(320px, 100%);
+  min-width: 0;
+}
+
+.classroom-search > svg {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  width: 15px;
+  height: 15px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.classrooms-view-switch,
+.classroom-dialog-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.classroom-dialog-head {
+  justify-content: space-between;
+}
+
+.classroom-dialog-form,
+.classroom-delete-body {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+}
+
+.classroom-field {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.classroom-dialog-form [data-slot="dialog-footer"] {
+  margin-top: 4px;
+}
+
+.classroom-danger-action:hover {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.classroom-detail-head h1 {
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 760px) {
@@ -676,7 +727,7 @@
     gap: 8px;
   }
 
-  .classrooms-toolbar .search-field {
+  .classrooms-toolbar .classroom-search {
     grid-column: 1;
     grid-row: 1;
     width: 100%;
@@ -718,7 +769,7 @@
     gap: 8px;
   }
 
-  .classroom-content-toolbar .search-field {
+  .classroom-content-toolbar .classroom-search {
     grid-column: 1;
     grid-row: 1;
     width: 100%;
@@ -737,6 +788,7 @@
 
   .classroom-tabs {
     width: 100%;
+    justify-content: flex-start;
     padding-bottom: 2px;
     scrollbar-width: none;
   }
@@ -753,13 +805,8 @@
     flex-wrap: wrap;
   }
 
-  .classroom-member-row > span {
-    flex-basis: 100%;
-  }
-
-  .classroom-member-row > select,
-  .classroom-member-row > div {
-    width: 100%;
+  .classroom-member-row > [data-slot="select-trigger"] {
+    min-height: 44px;
   }
 
   .classroom-member-filters {
@@ -770,5 +817,22 @@
   .classroom-editor-danger {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .classrooms-workspace [data-slot="button"],
+  .classroom-detail-workspace [data-slot="button"],
+  .classroom-dialog-form [data-slot="button"],
+  .classroom-dialog-form [data-slot="select-trigger"] {
+    min-height: 44px;
+  }
+
+  .classroom-action-label {
+    display: none;
+  }
+
+  .classroom-detail-workspace .mobile-icon-action,
+  .classrooms-workspace .mobile-icon-action {
+    width: 44px;
+    padding: 0;
   }
 }

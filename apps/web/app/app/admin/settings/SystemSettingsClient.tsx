@@ -34,6 +34,10 @@ import { compressImageFile } from "@/components/image-compress";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminSectionSwitch } from "@/components/admin/AdminSectionSwitch";
 import { SkeletonRows } from "@/components/system/ProgressiveLoading";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 const fallbackTimeZones = [
   "UTC",
@@ -571,7 +575,7 @@ export function SystemSettingsClient() {
 
                   <label className="timezone-field-group">
                     <span className="timezone-field-label">全部时区</span>
-                    <select
+                    <NativeSelect
                       className="select timezone-select"
                       onChange={(event) => setTimeZone(event.target.value)}
                       value={timeZone}
@@ -581,7 +585,7 @@ export function SystemSettingsClient() {
                           {formatTimeZoneLabel(option)}
                         </option>
                       ))}
-                    </select>
+                    </NativeSelect>
                   </label>
                 </div>
 
@@ -594,10 +598,10 @@ export function SystemSettingsClient() {
                 </div>
 
                 <div className="system-settings-actions">
-                  <button className="button" type="submit">
+                  <Button className="button" type="submit">
                     <Save aria-hidden="true" className="button-icon" />
                     保存时区
-                  </button>
+                  </Button>
                 </div>
               </form>
 
@@ -697,7 +701,8 @@ export function SystemSettingsClient() {
                                 "尚未配置"}
                             </small>
                           </span>
-                          <button
+                          <Button
+                            variant="destructive"
                             className="button danger"
                             disabled={
                               disablingHttps ||
@@ -713,7 +718,7 @@ export function SystemSettingsClient() {
                           >
                             <Power aria-hidden="true" className="button-icon" />
                             {disablingHttps ? "正在停用" : "停用 HTTPS"}
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     </div>
@@ -725,7 +730,7 @@ export function SystemSettingsClient() {
                   >
                     <label>
                       <span>网站域名或公网 IPv4</span>
-                      <input
+                      <Input
                         autoCapitalize="none"
                         autoComplete="url"
                         disabled={enablingHttps}
@@ -738,7 +743,7 @@ export function SystemSettingsClient() {
                     </label>
                     <label>
                       <span>证书通知邮箱</span>
-                      <input
+                      <Input
                         autoComplete="email"
                         disabled={enablingHttps}
                         onChange={(event) => setHttpsEmail(event.target.value)}
@@ -753,7 +758,7 @@ export function SystemSettingsClient() {
                         域名需指向本服务器。IPv4 证书约 6
                         天有效，建议开启自动续期；失败时保留原入口。
                       </p>
-                      <button
+                      <Button
                         className="button"
                         disabled={enablingHttps}
                         type="submit"
@@ -763,7 +768,7 @@ export function SystemSettingsClient() {
                           className="button-icon"
                         />
                         {enablingHttps ? "正在签发并配置" : "检查并启用 HTTPS"}
-                      </button>
+                      </Button>
                     </div>
                   </form>
                 ) : (
@@ -799,7 +804,7 @@ export function SystemSettingsClient() {
                         <span>首选 HTTP 地址</span>
                         <div className="http-host-input">
                           <span>http://</span>
-                          <input
+                          <Input
                             autoCapitalize="none"
                             disabled={savingHttpAccess || disablingHttps}
                             onChange={(event) =>
@@ -814,7 +819,7 @@ export function SystemSettingsClient() {
                       </label>
                       <label>
                         <span>其他允许地址</span>
-                        <textarea
+                        <Textarea
                           autoCapitalize="none"
                           disabled={savingHttpAccess || disablingHttps}
                           onChange={(event) =>
@@ -833,7 +838,8 @@ export function SystemSettingsClient() {
                       <p className="muted">
                         最多 8 个地址；未知 Host 不会自动放行。
                       </p>
-                      <button
+                      <Button
+                        variant="secondary"
                         className="button secondary"
                         disabled={savingHttpAccess || disablingHttps}
                         type="submit"
@@ -844,7 +850,7 @@ export function SystemSettingsClient() {
                           : httpsStatus.enabled
                             ? "保存降级设置"
                             : "应用 HTTP 设置"}
-                      </button>
+                      </Button>
                     </div>
                   </form>
                 ) : null}
@@ -935,7 +941,8 @@ export function SystemSettingsClient() {
                             />
                           </label>
                           {configuredUrl ? (
-                            <button
+                            <Button
+                              variant="secondary"
                               className="button secondary"
                               disabled={busy}
                               onClick={() => void onFaviconReset(variant.key)}
@@ -948,7 +955,7 @@ export function SystemSettingsClient() {
                               {resettingFavicon === variant.key
                                 ? "移除中"
                                 : "移除"}
-                            </button>
+                            </Button>
                           ) : null}
                         </div>
                       </div>

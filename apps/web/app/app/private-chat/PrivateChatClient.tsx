@@ -30,6 +30,9 @@ import {
   useFeedbackNotice,
 } from "@/components/system/FeedbackNotice";
 import styles from "./private-chat.module.css";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 const POLL_INTERVAL = 8000;
 
@@ -157,7 +160,9 @@ export function PrivateChatClient({ peerId }: { peerId?: string }) {
       <aside className={styles.sidebar} aria-label="私聊会话">
         <header className={styles.sidebarHead}>
           <strong>{searching ? "选择成员" : "私聊"}</strong>
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             type="button"
             className={styles.iconButton}
             onClick={toggleSearch}
@@ -165,12 +170,12 @@ export function PrivateChatClient({ peerId }: { peerId?: string }) {
             title={searching ? "返回会话" : "新建私聊"}
           >
             {searching ? <X /> : <Plus />}
-          </button>
+          </Button>
         </header>
         {searching ? (
           <label className={styles.search}>
             <Search aria-hidden="true" />
-            <input
+            <Input
               autoFocus
               aria-label="搜索成员"
               maxLength={120}
@@ -237,24 +242,28 @@ export function PrivateChatClient({ peerId }: { peerId?: string }) {
           ) : (
             <div className={styles.empty}>
               暂无私聊
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
                 className={styles.textButton}
                 type="button"
                 onClick={toggleSearch}
               >
                 选择成员开始私聊
-              </button>
+              </Button>
             </div>
           )}
           {!searching && cursor ? (
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               className={styles.textButton}
               disabled={more}
               type="button"
               onClick={() => void loadMore()}
             >
               {more ? "加载中…" : "更多会话"}
-            </button>
+            </Button>
           ) : null}
         </div>
       </aside>
@@ -416,13 +425,16 @@ function ConversationPane({
     <div className={styles.chat}>
       <FeedbackNotice notice={notice} tone="error" />
       <header className={styles.chatHead}>
-        <Link
+        <ButtonLink
+          variant="ghost"
+          size="icon"
           className={styles.back}
-          href={APP_ROUTES.privateChat}
-          aria-label="返回私聊列表"
+          render={
+            <Link href={APP_ROUTES.privateChat} aria-label="返回私聊列表" />
+          }
         >
           <ArrowLeft size={18} />
-        </Link>
+        </ButtonLink>
         {peer ? (
           <Link className={styles.peerName} href={userProfile(peer.id)}>
             <Avatar peer={peer} />
@@ -444,14 +456,16 @@ function ConversationPane({
         ) : peer ? (
           <>
             {hasOlder ? (
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
                 className={styles.textButton}
                 type="button"
                 disabled={more}
                 onClick={() => void loadOlder()}
               >
                 {more ? "加载中…" : "查看历史消息"}
-              </button>
+              </Button>
             ) : null}
             {messages.length ? (
               messages.map((message) => (
@@ -488,7 +502,7 @@ function ConversationPane({
               void send();
             }}
           >
-            <textarea
+            <Textarea
               aria-label="输入私聊消息"
               placeholder="输入消息"
               rows={2}
@@ -511,7 +525,7 @@ function ConversationPane({
               <span>
                 {draft.length}/{PRIVATE_MESSAGE_MAX_LENGTH}
               </span>
-              <button
+              <Button
                 aria-label="发送消息"
                 className={styles.send}
                 disabled={sending || !draft.trim()}
@@ -519,7 +533,7 @@ function ConversationPane({
               >
                 <Send size={15} aria-hidden="true" />
                 {sending ? "发送中" : "发送"}
-              </button>
+              </Button>
             </div>
           </form>
         ) : (

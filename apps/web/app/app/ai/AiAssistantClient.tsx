@@ -46,6 +46,14 @@ import { APP_ROUTES, contentDetail } from "@/lib/routes";
 import { AutoTextarea } from "@/components/AutoTextarea";
 import { SkeletonRows } from "@/components/system/ProgressiveLoading";
 import { InlineLoading } from "@/components/system/Loading";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 type ChatMessage = {
   id: string;
@@ -81,11 +89,7 @@ export function AiAssistantClient() {
     string | null
   >(null);
   const [historyQuery, setHistoryQuery] = useState("");
-  const [openHistoryMenu, setOpenHistoryMenu] = useState<{
-    id: string;
-    x: number;
-    y: number;
-  } | null>(null);
+  const [openHistoryMenu, setOpenHistoryMenu] = useState<string | null>(null);
   const [question, setQuestion] = useState("");
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -203,24 +207,6 @@ export function AiAssistantClient() {
     textarea.style.height = "auto";
     textarea.style.height = `${Math.min(textarea.scrollHeight, 160)}px`;
   }, [question]);
-
-  useEffect(() => {
-    function closeHistoryMenu(event: MouseEvent) {
-      const target = event.target;
-
-      if (
-        target instanceof Element &&
-        target.closest("[data-menu-root='true']")
-      ) {
-        return;
-      }
-
-      setOpenHistoryMenu(null);
-    }
-
-    document.addEventListener("mousedown", closeHistoryMenu);
-    return () => document.removeEventListener("mousedown", closeHistoryMenu);
-  }, []);
 
   const aiUnavailableReason =
     aiStatus && !aiStatus.available ? aiStatus.reason : null;
@@ -369,22 +355,6 @@ export function AiAssistantClient() {
 
   function onStopAsking() {
     abortControllerRef.current?.abort();
-  }
-
-  function toggleHistoryMenu(
-    conversationId: string,
-    button: HTMLButtonElement,
-  ) {
-    setOpenHistoryMenu((current) => {
-      if (current?.id === conversationId) {
-        return null;
-      }
-
-      return {
-        id: conversationId,
-        ...getHistoryMenuPosition(button),
-      };
-    });
   }
 
   function onNewConversation() {
@@ -573,7 +543,7 @@ export function AiAssistantClient() {
             </button>
             <label className="ai-history-search">
               <Search aria-hidden="true" />
-              <input
+              <Input
                 onChange={(event) => setHistoryQuery(event.target.value)}
                 placeholder="搜索对话"
                 value={historyQuery}
@@ -606,7 +576,8 @@ export function AiAssistantClient() {
                     data-menu-root="true"
                     key={conversation.id}
                   >
-                    <button
+                    <Button
+                      variant="ghost"
                       className="history-main-button"
                       disabled={
                         asking || loadingConversationId === conversation.id
@@ -632,40 +603,45 @@ export function AiAssistantClient() {
                           conversation.lastMessagePreview || "暂无消息"
                         )}
                       </small>
-                    </button>
-                    <button
-                      aria-expanded={openHistoryMenu?.id === conversation.id}
-                      className="history-more-button row-more-button"
-                      disabled={asking}
-                      onClick={(event) =>
-                        toggleHistoryMenu(conversation.id, event.currentTarget)
+                    </Button>
+                    <DropdownMenu
+                      modal={false}
+                      open={openHistoryMenu === conversation.id}
+                      onOpenChange={(open) =>
+                        setOpenHistoryMenu((current) =>
+                          open
+                            ? conversation.id
+                            : current === conversation.id
+                              ? null
+                              : current,
+                        )
                       }
-                      title="对话操作"
-                      type="button"
                     >
-                      <MoreHorizontal aria-hidden="true" />
-                    </button>
-                    {openHistoryMenu?.id === conversation.id ? (
-                      <div
-                        className="context-menu floating-context-menu history-context-menu"
-                        data-menu-root="true"
-                        style={{
-                          left: openHistoryMenu.x,
-                          top: openHistoryMenu.y,
-                        }}
+                      <DropdownMenuTrigger
+                        render={
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="history-more-button row-more-button"
+                            disabled={asking}
+                            title="对话操作"
+                            aria-label="对话操作"
+                          />
+                        }
                       >
-                        <button
+                        <MoreHorizontal aria-hidden="true" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
                           onClick={() =>
                             void onRenameConversation(conversation)
                           }
-                          type="button"
                         >
                           <Pencil aria-hidden="true" />
                           重命名
-                        </button>
-                        <button
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
                           onClick={() => void onTogglePin(conversation)}
-                          type="button"
                         >
                           {conversation.pinned ? (
                             <PinOff aria-hidden="true" />
@@ -673,19 +649,18 @@ export function AiAssistantClient() {
                             <Pin aria-hidden="true" />
                           )}
                           {conversation.pinned ? "取消置顶" : "置顶"}
-                        </button>
-                        <button
-                          className="danger"
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          variant="destructive"
                           onClick={() =>
                             void onDeleteConversation(conversation.id)
                           }
-                          type="button"
                         >
                           <Trash2 aria-hidden="true" />
                           删除
-                        </button>
-                      </div>
-                    ) : null}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 ))}
               </section>
@@ -806,7 +781,9 @@ export function AiAssistantClient() {
                   ) : null}
                   <div className="chat-message-head">
                     {message.content.trim() ? (
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
                         aria-label={`复制${
                           message.role === "user" ? "问题" : "回答"
                         }`}
@@ -823,14 +800,16 @@ export function AiAssistantClient() {
                         <span>
                           {copiedMessageId === message.id ? "已复制" : "复制"}
                         </span>
-                      </button>
+                      </Button>
                     ) : null}
                     {message.role === "assistant" &&
                     index === messages.length - 1 &&
                     message.content.trim() &&
                     !asking ? (
                       <>
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
                           aria-label="重新生成回答"
                           className="chat-copy-button"
                           onClick={onRegenerateAnswer}
@@ -839,8 +818,10 @@ export function AiAssistantClient() {
                         >
                           <RefreshCcw aria-hidden="true" />
                           <span>重新生成</span>
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
                           aria-label="继续回答"
                           className="chat-copy-button"
                           onClick={() => onQuickAsk("请继续上一条回答。")}
@@ -849,7 +830,7 @@ export function AiAssistantClient() {
                         >
                           <Plus aria-hidden="true" />
                           <span>继续回答</span>
-                        </button>
+                        </Button>
                       </>
                     ) : null}
                   </div>
@@ -884,16 +865,17 @@ export function AiAssistantClient() {
             <div className="composer-foot">
               <div className="composer-actions">
                 {asking ? (
-                  <button
+                  <Button
+                    variant="secondary"
                     className="button secondary"
                     onClick={onStopAsking}
                     type="button"
                   >
                     <Square aria-hidden="true" className="button-icon" />
                     停止生成
-                  </button>
+                  </Button>
                 ) : null}
-                <button
+                <Button
                   aria-label="发送消息"
                   className="button composer-send-button"
                   disabled={asking || !question.trim() || !aiStatus?.available}
@@ -901,7 +883,7 @@ export function AiAssistantClient() {
                 >
                   <Send aria-hidden="true" className="button-icon" />
                   <span>发送</span>
-                </button>
+                </Button>
               </div>
             </div>
           </form>
@@ -923,14 +905,16 @@ function SourceList({ sources }: { sources: AiSourceSummary[] }) {
     <div className="chat-sources">
       {visibleSources.map((source) => renderSource(source))}
       {moreSources.length > 0 ? (
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
           aria-expanded={expanded}
           className="chat-source-more-button"
           onClick={() => setExpanded((current) => !current)}
           type="button"
         >
           {expanded ? "收起其他来源" : `另有 ${moreSources.length} 个来源`}
-        </button>
+        </Button>
       ) : null}
       {expanded ? moreSources.map((source) => renderSource(source)) : null}
     </div>
@@ -987,22 +971,6 @@ function sortConversations(conversations: AiConversationSummary[]) {
     }
     return Date.parse(right.updatedAt) - Date.parse(left.updatedAt);
   });
-}
-
-function getHistoryMenuPosition(button: HTMLButtonElement) {
-  const rect = button.getBoundingClientRect();
-  const menuWidth = 148;
-  const menuHeight = 108;
-  const x = Math.max(
-    8,
-    Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 8),
-  );
-  const y =
-    rect.bottom + 6 + menuHeight > window.innerHeight
-      ? Math.max(8, rect.top - menuHeight - 6)
-      : rect.bottom + 6;
-
-  return { x, y };
 }
 
 function groupConversationsByRecency(conversations: AiConversationSummary[]) {

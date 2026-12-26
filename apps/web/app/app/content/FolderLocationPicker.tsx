@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ChevronRight, Folder, Search, X } from "lucide-react";
 import type { FolderNode } from "@liveboard/shared";
+import { Input } from "@/components/ui/input";
 
 type FolderLocation = {
   folder: FolderNode;
@@ -99,7 +100,7 @@ export function FolderLocationPicker({
       <legend>{label}</legend>
       <div className="folder-destination-search">
         <Search aria-hidden="true" />
-        <input
+        <Input
           aria-label={`搜索${label}`}
           autoFocus={autoFocus}
           onChange={(event) => setQuery(event.target.value)}

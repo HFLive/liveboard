@@ -32,6 +32,8 @@ import {
 import { formatDateTime } from "@/lib/labels";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminSectionSwitch } from "@/components/admin/AdminSectionSwitch";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 const PHASE_LABELS: Record<string, string> = {
   prepare: "准备",
@@ -360,7 +362,7 @@ export function MigrationClient() {
                   <div className="maintenance-toggle-controls">
                     <label className="maintenance-reason-field">
                       <span>原因（可选）</span>
-                      <input
+                      <Input
                         className="input"
                         disabled={
                           maintenanceOn || togglingMaintenance || anyRunning
@@ -370,7 +372,8 @@ export function MigrationClient() {
                         value={reasonInput}
                       />
                     </label>
-                    <button
+                    <Button
+                      variant={maintenanceOn ? "secondary" : "default"}
                       className={`button ${maintenanceOn ? "secondary" : ""}`}
                       disabled={
                         !info || togglingMaintenance || isVercel || anyRunning
@@ -379,7 +382,7 @@ export function MigrationClient() {
                       type="button"
                     >
                       {maintenanceOn ? "关闭维护模式" : "开启维护模式"}
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
@@ -431,7 +434,7 @@ export function MigrationClient() {
                   </span>
                 </label>
               ) : null}
-              <button
+              <Button
                 className="button"
                 disabled={!canOperate}
                 onClick={() => void onStartExport()}
@@ -443,7 +446,7 @@ export function MigrationClient() {
                   <Download aria-hidden="true" className="button-icon" />
                 )}
                 {starting === "export" ? "正在开始导出" : "开始导出迁移包"}
-              </button>
+              </Button>
               <p className="muted export-hint">
                 大包请从服务器目录取走：
                 <code>{info?.dataDir ?? "/data/migration"}/exports/</code>
@@ -545,7 +548,7 @@ export function MigrationClient() {
                   <code>{info?.confirmPhrase ?? "CONFIRM-IMPORT"}</code>{" "}
                   以确认清空并导入
                 </span>
-                <input
+                <Input
                   autoComplete="off"
                   className="input"
                   disabled={!canOperate}
@@ -561,7 +564,8 @@ export function MigrationClient() {
                   <TriangleAlert aria-hidden="true" className="inline-icon" />
                   导入期间本服务器不可用；完成后所有用户需要重新登录（会话不迁移）。
                 </p>
-                <button
+                <Button
+                  variant="destructive"
                   className="button danger"
                   disabled={
                     !canOperate ||
@@ -584,7 +588,7 @@ export function MigrationClient() {
                     />
                   )}
                   {starting === "import" ? "正在开始导入" : "清空并导入"}
-                </button>
+                </Button>
               </div>
             </div>
           </section>
@@ -696,14 +700,16 @@ function JobRow({
       {job.error ? (
         <div className="job-error-row">
           <p className="job-error">{job.error}</p>
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             className="button secondary small"
             disabled={dismissing === job.id}
             onClick={() => onDismissError(job.id)}
             type="button"
           >
             {dismissing === job.id ? "清除中…" : "清除报错"}
-          </button>
+          </Button>
         </div>
       ) : null}
       {job.status === "succeeded" &&
@@ -712,7 +718,9 @@ function JobRow({
         <div className="job-download">
           <span className="muted">迁移包：</span>
           <code>{job.packageName}</code>
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             className="button secondary small"
             disabled={downloading === job.packageName}
             onClick={() => void onDownload(job.packageName!)}
@@ -720,7 +728,7 @@ function JobRow({
           >
             <Download aria-hidden="true" className="button-icon" />
             {downloading === job.packageName ? "下载中…" : "浏览器下载"}
-          </button>
+          </Button>
           <span className="muted">（大包建议从服务器目录取）</span>
         </div>
       ) : null}

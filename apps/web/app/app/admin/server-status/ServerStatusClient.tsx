@@ -7,6 +7,7 @@ import { getServerStatus } from "@/lib/api";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { SkeletonRows } from "@/components/system/ProgressiveLoading";
+import { Button } from "@/components/ui/button";
 
 const ranges = [
   { hours: 1, label: "1 小时" },
@@ -95,7 +96,8 @@ export function ServerStatusClient() {
         description="查看 CPU、内存和磁盘用量。"
         title="运行状态"
         actions={
-          <button
+          <Button
+            variant="secondary"
             aria-label="刷新服务器状态"
             className="button secondary"
             type="button"
@@ -107,7 +109,7 @@ export function ServerStatusClient() {
               className={refreshing ? "button-icon spinner" : "button-icon"}
             />
             刷新
-          </button>
+          </Button>
         }
       />
 

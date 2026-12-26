@@ -4,6 +4,7 @@ import { IdentityName } from "@/components/IdentityName";
 
 import {
   type DragEvent as ReactDragEvent,
+  type ReactNode,
   type FocusEvent as ReactFocusEvent,
   FormEvent,
   Fragment,
@@ -96,6 +97,18 @@ import {
   FeedbackNotice,
   useFeedbackNotice,
 } from "@/components/system/FeedbackNotice";
+import { WorkbenchDialog } from "@/components/ui/workbench-dialog";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { DialogTitle } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
 
 const blockShortcuts: Array<{ command: string; type: ContentBlockType }> = [
   { command: "/h1", type: "heading_1" },
@@ -218,7 +231,7 @@ export function AddBlockForm({
       onSubmit={(event) => void handleSubmit(event)}
       ref={formRef}
     >
-      <select
+      <NativeSelect
         aria-label="内容块类型"
         className="select"
         value={newType}
@@ -238,9 +251,10 @@ export function AddBlockForm({
               {option.label}
             </option>
           ))}
-      </select>
+      </NativeSelect>
       {["divider", "table", "image"].includes(newType) ? null : (
         <AutoTextarea
+          appearance="editor"
           autoFocus={autoFocus}
           className="doc-new-block-input"
           onChange={(event) => onNewTextChange(event.target.value)}
@@ -409,19 +423,6 @@ export function RichTextBlockEditor({
     });
   }
 
-  useEffect(() => {
-    if (!showDocumentPicker) return;
-
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setShowDocumentPicker(false);
-      }
-    }
-
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [showDocumentPicker]);
-
   return (
     <div className="rich-text-editor">
       <div className="inline-format-toolbar" aria-label="富文本格式">
@@ -480,6 +481,7 @@ export function RichTextBlockEditor({
         </button>
       </div>
       <AutoTextarea
+        appearance="editor"
         autoFocus={autoFocus}
         className={`doc-block-input ${block.type}`}
         onBlur={onSave}
@@ -491,43 +493,39 @@ export function RichTextBlockEditor({
       />
       {showDocumentPicker && typeof document !== "undefined"
         ? createPortal(
-            <div
-              className="modal-backdrop internal-document-backdrop"
-              onMouseDown={(event) => {
-                if (event.target === event.currentTarget) {
-                  setShowDocumentPicker(false);
-                }
-              }}
-              role="presentation"
+            <WorkbenchDialog
+              onClose={() => setShowDocumentPicker(false)}
+              dismissOnBackdrop
             >
               <section
                 aria-labelledby={`document-link-title-${block.id}`}
-                aria-modal="true"
                 className="modal-panel internal-document-modal"
-                role="dialog"
+                data-menu-root="true"
               >
                 <div className="modal-head">
                   <div>
-                    <h2 id={`document-link-title-${block.id}`}>
+                    <DialogTitle id={`document-link-title-${block.id}`}>
                       链接到站内文档
-                    </h2>
+                    </DialogTitle>
                     <p className="muted">
                       选择有权访问的文档，链接将在本站当前页面打开
                     </p>
                   </div>
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     aria-label="关闭站内文档选择"
                     className="icon-button subtle"
                     onClick={() => setShowDocumentPicker(false)}
                     type="button"
                   >
                     <X aria-hidden="true" />
-                  </button>
+                  </Button>
                 </div>
                 <div className="modal-body internal-document-body">
                   <label className="internal-document-search">
                     <Search aria-hidden="true" />
-                    <input
+                    <Input
                       aria-label="搜索站内文档"
                       autoFocus
                       className="input"
@@ -574,7 +572,7 @@ export function RichTextBlockEditor({
                   </div>
                 </div>
               </section>
-            </div>,
+            </WorkbenchDialog>,
             document.body,
           )
         : null}
@@ -687,7 +685,7 @@ export function WysiwygBlock({
   onExitEdit,
   onInsertAfter,
   onOpenAssetPicker,
-  onOpenMenu,
+  blockMenu,
   onPatch,
   onRequestEdit,
   onSave,
@@ -707,7 +705,7 @@ export function WysiwygBlock({
   onExitEdit: () => void;
   onInsertAfter: () => void;
   onOpenAssetPicker: () => void;
-  onOpenMenu: (button: HTMLButtonElement) => void;
+  blockMenu: ReactNode;
   onPatch: (patch: Record<string, unknown>) => void;
   onRequestEdit: () => void;
   onSave: () => void;
@@ -734,10 +732,7 @@ export function WysiwygBlock({
     const next = event.relatedTarget;
     // 焦点进入站内文档弹层（portal 到 body，不在块内）时不退出编辑态，
     // 否则弹层宿主组件会随编辑态卸载，选择器瞬间消失。
-    if (
-      next instanceof Element &&
-      next.closest(".internal-document-backdrop")
-    ) {
+    if (next instanceof Element && next.closest(".internal-document-modal")) {
       return;
     }
     if (!event.currentTarget.contains(next)) {
@@ -781,7 +776,7 @@ export function WysiwygBlock({
           <div className="media-block-fields">
             <label className="compact-field">
               <span>说明</span>
-              <input
+              <Input
                 className="input compact-input"
                 onBlur={onSave}
                 onChange={(event) => onPatch({ text: event.target.value })}
@@ -806,13 +801,14 @@ export function WysiwygBlock({
               />
             </label>
             {url ? (
-              <button
+              <Button
+                variant="secondary"
                 className="button secondary media-replace-button"
                 onClick={onOpenAssetPicker}
                 type="button"
               >
                 更换图片或附件
-              </button>
+              </Button>
             ) : null}
           </div>
         </div>
@@ -856,7 +852,7 @@ export function WysiwygBlock({
           <div className="media-block-fields attachment-fields">
             <label className="compact-field">
               <span>标题</span>
-              <input
+              <Input
                 className="input compact-input"
                 onBlur={onSave}
                 onChange={(event) =>
@@ -870,13 +866,14 @@ export function WysiwygBlock({
               />
             </label>
             {url ? (
-              <button
+              <Button
+                variant="secondary"
                 className="button secondary media-replace-button"
                 onClick={onOpenAssetPicker}
                 type="button"
               >
                 更换图片或附件
-              </button>
+              </Button>
             ) : null}
           </div>
         </div>
@@ -887,6 +884,7 @@ export function WysiwygBlock({
       return (
         <div className="bilibili-block-editor">
           <AutoTextarea
+            appearance="editor"
             autoFocus
             className="doc-block-input"
             onBlur={onSave}
@@ -915,6 +913,7 @@ export function WysiwygBlock({
     if (block.type === "math") {
       return (
         <AutoTextarea
+          appearance="editor"
           autoFocus
           className="doc-block-input math"
           onBlur={onSave}
@@ -942,6 +941,7 @@ export function WysiwygBlock({
 
     return (
       <AutoTextarea
+        appearance="editor"
         autoFocus
         className="doc-block-input code"
         onBlur={onSave}
@@ -968,7 +968,9 @@ export function WysiwygBlock({
       onDrop={onDrop}
     >
       <div className="doc-block-controls" data-menu-root="true">
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           aria-label="在下方插入块"
           className="icon-button subtle block-insert-button"
           onClick={onInsertAfter}
@@ -976,7 +978,7 @@ export function WysiwygBlock({
           type="button"
         >
           <Plus aria-hidden="true" />
-        </button>
+        </Button>
         <span
           className="drag-handle"
           draggable
@@ -986,14 +988,7 @@ export function WysiwygBlock({
         >
           <GripVertical aria-hidden="true" />
         </span>
-        <button
-          className="icon-button subtle row-more-button"
-          onClick={(event) => onOpenMenu(event.currentTarget)}
-          title="内容块操作"
-          type="button"
-        >
-          <MoreHorizontal aria-hidden="true" />
-        </button>
+        {blockMenu}
       </div>
       <div
         className="doc-block-body"
@@ -1005,7 +1000,7 @@ export function WysiwygBlock({
           <>
             <div className="doc-block-toolbar">
               <span className="doc-block-source-hint">源码</span>
-              <select
+              <NativeSelect
                 className="block-type-select"
                 title="内容块类型"
                 value={block.type}
@@ -1018,7 +1013,7 @@ export function WysiwygBlock({
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
             {renderEditor()}
           </>
@@ -1067,11 +1062,6 @@ export function FileEditor({ fileId }: { fileId: string }) {
     null,
   );
   const [titleInput, setTitleInput] = useState("");
-  const [openBlockMenu, setOpenBlockMenu] = useState<{
-    id: string;
-    x: number;
-    y: number;
-  } | null>(null);
   const [permissionUsers, setPermissionUsers] = useState<UserSummary[]>([]);
   const [permissionTags, setPermissionTags] = useState<UserTagSummary[]>([]);
   const [grants, setGrants] = useState<PermissionGrantSummary[]>([]);
@@ -1121,17 +1111,6 @@ export function FileEditor({ fileId }: { fileId: string }) {
       ),
     [grants, inheritedGrants],
   );
-  const menuBlock = openBlockMenu
-    ? blocks.find((block) => block.id === openBlockMenu.id)
-    : null;
-  const menuImage =
-    menuBlock?.type === "image"
-      ? libraryAssets.find(
-          (asset) =>
-            asset.id === getBlockDataString(menuBlock, "assetId") &&
-            asset.mimeType.startsWith("image/"),
-        )
-      : null;
   const isPublished = file?.status === "published";
   const isArchived = file?.status === "archived";
   const filteredLibraryAssets = useMemo(
@@ -1240,24 +1219,6 @@ export function FileEditor({ fileId }: { fileId: string }) {
     document.addEventListener("keydown", exitOnEscape);
     return () => document.removeEventListener("keydown", exitOnEscape);
   }, [editingBlockId]);
-
-  useEffect(() => {
-    function closeMenus(event: MouseEvent) {
-      const target = event.target;
-
-      if (
-        target instanceof Element &&
-        target.closest("[data-menu-root='true']")
-      ) {
-        return;
-      }
-
-      setOpenBlockMenu(null);
-    }
-
-    document.addEventListener("mousedown", closeMenus);
-    return () => document.removeEventListener("mousedown", closeMenus);
-  }, []);
 
   useEffect(() => {
     function warnBeforeLeaving(event: BeforeUnloadEvent) {
@@ -1726,7 +1687,7 @@ export function FileEditor({ fileId }: { fileId: string }) {
       const target = event.target;
       if (!(target instanceof Element)) return;
       if (target.closest(`#block-${editingBlockId}`)) return;
-      if (target.closest(".internal-document-backdrop")) return;
+      if (target.closest(".internal-document-modal")) return;
       if (target.closest("[data-menu-root='true']")) return;
       exitEditMode();
     }
@@ -1735,21 +1696,73 @@ export function FileEditor({ fileId }: { fileId: string }) {
     return () => document.removeEventListener("mousedown", clickOutsideBlock);
   });
 
-  function toggleBlockMenu(blockId: string, button: HTMLButtonElement) {
-    setOpenBlockMenu((current) => {
-      if (current?.id === blockId) {
-        return null;
-      }
-
-      const rect = button.getBoundingClientRect();
-      const menuWidth = 176;
-
-      return {
-        id: blockId,
-        x: Math.max(8, Math.min(rect.left, window.innerWidth - menuWidth - 8)),
-        y: rect.bottom + 6,
-      };
-    });
+  function renderBlockMenu(block: ContentBlock) {
+    const image =
+      block.type === "image"
+        ? libraryAssets.find(
+            (asset) =>
+              asset.id === getBlockDataString(block, "assetId") &&
+              asset.mimeType.startsWith("image/"),
+          )
+        : null;
+    const index = blocks.findIndex((item) => item.id === block.id);
+    return (
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              className="icon-button subtle row-more-button"
+              title="内容块操作"
+              aria-label="内容块操作"
+            />
+          }
+        >
+          <MoreHorizontal aria-hidden="true" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" data-menu-root="true">
+          {editingBlockId !== block.id ? (
+            <DropdownMenuItem onClick={() => requestEditBlock(block.id)}>
+              <Pencil aria-hidden="true" /> 编辑此块
+            </DropdownMenuItem>
+          ) : null}
+          {image ? (
+            <DropdownMenuItem
+              onClick={() => {
+                setError(null);
+                setMessage(null);
+                setRenamingImage(image);
+              }}
+            >
+              <Pencil aria-hidden="true" /> 重命名图片
+            </DropdownMenuItem>
+          ) : null}
+          <DropdownMenuItem onClick={() => setInsertAfterBlockId(block.id)}>
+            在下方插入块
+          </DropdownMenuItem>
+          {index > 0 ? (
+            <DropdownMenuItem onClick={() => moveBlockByOffset(block.id, -1)}>
+              上移
+            </DropdownMenuItem>
+          ) : null}
+          {index < blocks.length - 1 ? (
+            <DropdownMenuItem onClick={() => moveBlockByOffset(block.id, 1)}>
+              下移
+            </DropdownMenuItem>
+          ) : null}
+          <DropdownMenuItem onClick={() => void onSaveBlock(block)}>
+            保存
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            variant="destructive"
+            onClick={() => void onDeleteBlock(block)}
+          >
+            删除
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
   }
 
   async function onDeleteBlock(block: ContentBlock) {
@@ -1938,9 +1951,12 @@ export function FileEditor({ fileId }: { fileId: string }) {
           {/* 已发布不再挂标签：这一格没有「发布」按钮本身就说明它已经发过了。
               已归档是异常状态，仍然要明说。 */}
           {isPublished ? null : isArchived ? (
-            <span className="publish-state-badge muted">已归档</span>
+            <Badge variant="outline" className="publish-state-badge muted">
+              已归档
+            </Badge>
           ) : (
-            <button
+            <Button
+              variant="secondary"
               aria-label="发布文档"
               className="button secondary content-editor-publish-button"
               onClick={onPublishFile}
@@ -1949,57 +1965,42 @@ export function FileEditor({ fileId }: { fileId: string }) {
             >
               <Send aria-hidden="true" className="button-icon" />
               <span>发布</span>
-            </button>
+            </Button>
           )}
-          <details className="editor-more-menu">
-            <summary
-              className="icon-button subtle row-more-button"
-              title="更多文件操作"
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="row-more-button"
+                  title="更多文件操作"
+                  aria-label="更多文件操作"
+                />
+              }
             >
               <MoreHorizontal aria-hidden="true" />
-            </summary>
-            <div className="context-menu">
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
               {file?.permission === "owner" ? (
-                <button
-                  onClick={(event) => {
-                    event.currentTarget
-                      .closest("details")
-                      ?.removeAttribute("open");
-                    void openPermissions();
-                  }}
-                  type="button"
-                >
+                <DropdownMenuItem onClick={() => void openPermissions()}>
                   <Users aria-hidden="true" />
                   权限
-                </button>
+                </DropdownMenuItem>
               ) : null}
-              <button
-                onClick={(event) => {
-                  event.currentTarget
-                    .closest("details")
-                    ?.removeAttribute("open");
-                  void onDownloadMarkdown();
-                }}
-                type="button"
-              >
+              <DropdownMenuItem onClick={() => void onDownloadMarkdown()}>
                 <Upload aria-hidden="true" />
                 导出 Markdown
-              </button>
-              <button
-                className="danger"
-                onClick={(event) => {
-                  event.currentTarget
-                    .closest("details")
-                    ?.removeAttribute("open");
-                  void onDeleteFile();
-                }}
-                type="button"
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                variant="destructive"
+                onClick={() => void onDeleteFile()}
               >
                 <Trash2 aria-hidden="true" />
                 删除文件
-              </button>
-            </div>
-          </details>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </section>
 
@@ -2103,7 +2104,7 @@ export function FileEditor({ fileId }: { fileId: string }) {
                     )
                   }
                   onOpenAssetPicker={() => openAssetPicker(block.id)}
-                  onOpenMenu={(button) => toggleBlockMenu(block.id, button)}
+                  blockMenu={renderBlockMenu(block)}
                   onPatch={(patch) => patchBlockData(block, patch)}
                   onRequestEdit={() => requestEditBlock(block.id)}
                   onSave={() => void onSaveBlock(block)}
@@ -2127,115 +2128,28 @@ export function FileEditor({ fileId }: { fileId: string }) {
               className="doc-add-block"
               onSubmit={(type, text) => addBlockAt(type, text)}
             />
-            {openBlockMenu && menuBlock ? (
-              <div
-                className="context-menu floating-block-menu"
-                data-menu-root="true"
-                style={{ left: openBlockMenu.x, top: openBlockMenu.y }}
-              >
-                {editingBlockId !== menuBlock.id ? (
-                  <button
-                    onClick={() => {
-                      setOpenBlockMenu(null);
-                      requestEditBlock(menuBlock.id);
-                    }}
-                    type="button"
-                  >
-                    <Pencil aria-hidden="true" />
-                    编辑此块
-                  </button>
-                ) : null}
-                {menuImage ? (
-                  <button
-                    onClick={() => {
-                      setOpenBlockMenu(null);
-                      setError(null);
-                      setMessage(null);
-                      setRenamingImage(menuImage);
-                    }}
-                    type="button"
-                  >
-                    <Pencil aria-hidden="true" />
-                    重命名图片
-                  </button>
-                ) : null}
-                <button
-                  onClick={() => {
-                    setOpenBlockMenu(null);
-                    setInsertAfterBlockId(menuBlock.id);
-                  }}
-                  type="button"
-                >
-                  在下方插入块
-                </button>
-                {blocks.findIndex((block) => block.id === menuBlock.id) > 0 ? (
-                  <button
-                    onClick={() => {
-                      setOpenBlockMenu(null);
-                      moveBlockByOffset(menuBlock.id, -1);
-                    }}
-                    type="button"
-                  >
-                    上移
-                  </button>
-                ) : null}
-                {blocks.findIndex((block) => block.id === menuBlock.id) <
-                blocks.length - 1 ? (
-                  <button
-                    onClick={() => {
-                      setOpenBlockMenu(null);
-                      moveBlockByOffset(menuBlock.id, 1);
-                    }}
-                    type="button"
-                  >
-                    下移
-                  </button>
-                ) : null}
-                <button
-                  onClick={() => {
-                    setOpenBlockMenu(null);
-                    void onSaveBlock(menuBlock);
-                  }}
-                  type="button"
-                >
-                  保存
-                </button>
-                <button
-                  className="danger"
-                  onClick={() => {
-                    setOpenBlockMenu(null);
-                    void onDeleteBlock(menuBlock);
-                  }}
-                  type="button"
-                >
-                  删除
-                </button>
-              </div>
-            ) : null}
           </div>
         </div>
       </section>
 
       {showAssetModal ? (
-        <div className="modal-backdrop" role="presentation">
-          <section
-            className="modal-panel editor-tool-modal"
-            role="dialog"
-            aria-modal="true"
-          >
+        <WorkbenchDialog onClose={closeAssetPicker}>
+          <section className="modal-panel editor-tool-modal">
             <div className="modal-head">
               <div>
-                <h2>插入插图</h2>
+                <DialogTitle>插入插图</DialogTitle>
                 <p className="muted">上传图片或附件，或从网盘选择已有文件。</p>
               </div>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 className="icon-button subtle"
                 onClick={closeAssetPicker}
                 title="关闭"
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body editor-tool-body">
               <label className="upload-dropzone large">
@@ -2258,9 +2172,11 @@ export function FileEditor({ fileId }: { fileId: string }) {
               <div className="tool-modal-section">
                 <div className="panel-title-row">
                   <h3>网盘文件</h3>
-                  <span className="badge">{libraryAssets.length} 个文件</span>
+                  <Badge variant="outline" className="badge">
+                    {libraryAssets.length} 个文件
+                  </Badge>
                 </div>
-                <input
+                <Input
                   className="input"
                   onChange={(event) => setAssetQuery(event.target.value)}
                   placeholder="搜索网盘"
@@ -2275,13 +2191,15 @@ export function FileEditor({ fileId }: { fileId: string }) {
                           {assetTypeLabel(asset.mimeType, asset.filename)}
                         </small>
                       </span>
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         className="table-action"
                         onClick={() => void onInsertAsset(asset)}
                         type="button"
                       >
                         插入
-                      </button>
+                      </Button>
                     </div>
                   ))}
                   {libraryAssets.length === 0 ? (
@@ -2295,7 +2213,7 @@ export function FileEditor({ fileId }: { fileId: string }) {
               </div>
             </div>
           </section>
-        </div>
+        </WorkbenchDialog>
       ) : null}
 
       {renamingImage ? (
@@ -2316,25 +2234,23 @@ export function FileEditor({ fileId }: { fileId: string }) {
       ) : null}
 
       {showPermissions ? (
-        <div className="modal-backdrop" role="presentation">
-          <section
-            className="modal-panel permission-modal"
-            role="dialog"
-            aria-modal="true"
-          >
+        <WorkbenchDialog onClose={() => setShowPermissions(false)}>
+          <section className="modal-panel permission-modal">
             <div className="modal-head">
               <div>
-                <h2>文件权限</h2>
+                <DialogTitle>文件权限</DialogTitle>
                 <p className="muted">{file?.title ?? "当前文件"}</p>
               </div>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 className="icon-button subtle"
                 onClick={() => setShowPermissions(false)}
                 title="关闭"
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body permission-panel">
               <div
@@ -2354,7 +2270,9 @@ export function FileEditor({ fileId }: { fileId: string }) {
                   <Users aria-hidden="true" className="heading-icon" />
                   当前文件的例外
                 </h2>
-                <span className="badge">{grants.length} 项</span>
+                <Badge variant="outline" className="badge">
+                  {grants.length} 项
+                </Badge>
               </div>
               {canManageGrants ? (
                 <form
@@ -2369,7 +2287,7 @@ export function FileEditor({ fileId }: { fileId: string }) {
                     users={permissionUsers}
                   />
                   <div className="permission-add-actions">
-                    <select
+                    <NativeSelect
                       aria-label="选择权限级别"
                       className="select"
                       value={grantLevel}
@@ -2382,14 +2300,14 @@ export function FileEditor({ fileId }: { fileId: string }) {
                       <option value="editor">可编辑</option>
                       <option value="owner">可管理</option>
                       <option value="no_access">禁止访问</option>
-                    </select>
-                    <button
+                    </NativeSelect>
+                    <Button
                       className="button"
                       disabled={!grantUserId}
                       type="submit"
                     >
                       添加例外
-                    </button>
+                    </Button>
                   </div>
                 </form>
               ) : (
@@ -2413,7 +2331,7 @@ export function FileEditor({ fileId }: { fileId: string }) {
                       </small>
                     </span>
                     {canManageGrants ? (
-                      <select
+                      <NativeSelect
                         className="grant-select"
                         value={grant.level}
                         onChange={(event) =>
@@ -2428,21 +2346,23 @@ export function FileEditor({ fileId }: { fileId: string }) {
                         <option value="editor">可编辑</option>
                         <option value="owner">可管理</option>
                         <option value="no_access">禁止访问</option>
-                      </select>
+                      </NativeSelect>
                     ) : (
                       <span className="grant-level">
                         {permissionLabel(grant.level)}
                       </span>
                     )}
                     {canManageGrants ? (
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         className="inline-icon-button"
                         onClick={() => void onDeleteGrant(grant.id)}
                         title="恢复继承"
                         type="button"
                       >
                         <RotateCcw aria-hidden="true" />
-                      </button>
+                      </Button>
                     ) : null}
                   </div>
                 ))}
@@ -2459,9 +2379,9 @@ export function FileEditor({ fileId }: { fileId: string }) {
                 <section className="permission-inherited-section">
                   <div className="panel-title-row">
                     <h2>从上级继承</h2>
-                    <span className="badge">
+                    <Badge variant="outline" className="badge">
                       {visibleInheritedGrants.length} 项
-                    </span>
+                    </Badge>
                   </div>
                   <div className="grant-list inherited-grant-list">
                     {visibleInheritedGrants.map((grant) => (
@@ -2485,7 +2405,7 @@ export function FileEditor({ fileId }: { fileId: string }) {
               ) : null}
             </div>
           </section>
-        </div>
+        </WorkbenchDialog>
       ) : null}
       <UploadTaskToast
         onCancel={cancelUpload}

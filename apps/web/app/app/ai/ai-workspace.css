@@ -209,9 +209,12 @@
 }
 
 .ai-workspace .history-item:hover,
-.ai-workspace .history-item:focus-within,
+.ai-workspace .history-item:focus-within {
+  background: var(--fill-hover);
+}
+
 .ai-workspace .history-item.active {
-  background: #eae8e4;
+  background: var(--fill-active);
 }
 
 .ai-workspace .history-item.active::before {

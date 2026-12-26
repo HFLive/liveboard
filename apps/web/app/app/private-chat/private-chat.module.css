@@ -219,7 +219,7 @@
   height: 30px;
   flex-basis: 30px;
 }
-.back {
+.chatHead .back {
   display: none;
 }
 .transcript {
@@ -342,7 +342,7 @@
   .placeholder {
     display: none;
   }
-  .back {
+  .chatHead .back {
     display: inline-flex;
   }
   .sidebarHead,

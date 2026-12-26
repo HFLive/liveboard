@@ -19,6 +19,12 @@ import { formatDateTimeWithYear, formatRelativeTime } from "@/lib/labels";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { AdminSectionSwitch } from "@/components/admin/AdminSectionSwitch";
 import { SkeletonRows } from "@/components/system/ProgressiveLoading";
+import { WorkbenchDialog } from "@/components/ui/workbench-dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { DialogTitle } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
 
 interface CreatedToken extends CreateApiTokenResult {
   name: string;
@@ -241,7 +247,7 @@ export function ApiTokensClient() {
     <div className="workspace admin-workspace admin-page admin-page--wide api-tokens-page">
       <AdminPageHeader
         actions={
-          <button
+          <Button
             className="button"
             onClick={() => {
               setCreated(null);
@@ -252,7 +258,7 @@ export function ApiTokensClient() {
             type="button"
           >
             创建令牌
-          </button>
+          </Button>
         }
         description="供 MCP 等外部客户端以用户身份调用 API 的个人访问令牌。"
         title="访问令牌"
@@ -285,7 +291,7 @@ export function ApiTokensClient() {
         <div className="admin-list-toolbar token-filter-toolbar">
           <label className="search-field">
             <Search aria-hidden="true" />
-            <input
+            <Input
               aria-label="搜索令牌"
               placeholder="搜索名称、账号或令牌前缀"
               value={query}
@@ -295,7 +301,7 @@ export function ApiTokensClient() {
           {isSuperAdmin ? (
             <label className="token-list-filter">
               <span>按用户筛选</span>
-              <select
+              <NativeSelect
                 className="select compact-select"
                 onChange={(event) => setFilterUserId(event.target.value)}
                 value={filterUserId}
@@ -306,7 +312,7 @@ export function ApiTokensClient() {
                     {user.displayName}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </label>
           ) : null}
         </div>
@@ -353,14 +359,21 @@ export function ApiTokensClient() {
                   </div>
                   <div className="token-row-actions">
                     {revoked ? (
-                      <span className="token-status">已停用</span>
+                      <Badge variant="outline" className="token-status">
+                        已停用
+                      </Badge>
                     ) : expired ? (
-                      <span className="token-status">已过期</span>
+                      <Badge variant="outline" className="token-status">
+                        已过期
+                      </Badge>
                     ) : (
-                      <span className="token-status active">有效</span>
+                      <Badge variant="outline" className="token-status active">
+                        有效
+                      </Badge>
                     )}
                     {revoked ? (
-                      <button
+                      <Button
+                        variant="secondary"
                         className="button secondary"
                         disabled={busyTokenId === token.id}
                         onClick={() => onRestore(token)}
@@ -369,9 +382,10 @@ export function ApiTokensClient() {
                         {busyTokenId === token.id && busyAction === "restore"
                           ? "恢复中…"
                           : "恢复"}
-                      </button>
+                      </Button>
                     ) : (
-                      <button
+                      <Button
+                        variant="secondary"
                         className="button secondary"
                         disabled={busyTokenId === token.id}
                         onClick={() => onDeactivate(token)}
@@ -380,9 +394,10 @@ export function ApiTokensClient() {
                         {busyTokenId === token.id && busyAction === "deactivate"
                           ? "停用中…"
                           : "停用"}
-                      </button>
+                      </Button>
                     )}
-                    <button
+                    <Button
+                      variant="destructive"
                       className="button secondary danger"
                       disabled={busyTokenId === token.id}
                       onClick={() => onDelete(token)}
@@ -391,7 +406,7 @@ export function ApiTokensClient() {
                       {busyTokenId === token.id && busyAction === "delete"
                         ? "删除中…"
                         : "删除"}
-                    </button>
+                    </Button>
                   </div>
                 </li>
               );
@@ -401,25 +416,25 @@ export function ApiTokensClient() {
       </section>
 
       {createOpen ? (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog onClose={closeCreateDialog} busy={creating}>
           <section
             aria-labelledby="token-dialog-title"
-            aria-modal="true"
             className="modal-panel token-create-dialog"
-            role="dialog"
           >
             <div className="modal-head token-dialog-head">
               <div>
-                <h2 id="token-dialog-title">
+                <DialogTitle id="token-dialog-title">
                   {created ? "保存访问令牌" : "创建访问令牌"}
-                </h2>
+                </DialogTitle>
                 <p>
                   {created
                     ? "请立即复制并安全保存，关闭后无法再次查看完整令牌。"
                     : "为外部客户端创建一份可单独停用的用户凭据。"}
                 </p>
               </div>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 aria-label="关闭"
                 className="icon-button subtle"
                 disabled={creating}
@@ -427,7 +442,7 @@ export function ApiTokensClient() {
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
 
             {created ? (
@@ -450,7 +465,9 @@ export function ApiTokensClient() {
                     <span>访问令牌</span>
                     <div className="token-secret-row">
                       <code>{created.token}</code>
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
                         aria-label={copied ? "令牌已复制" : "复制令牌"}
                         className="token-copy-button"
                         onClick={onCopy}
@@ -462,7 +479,7 @@ export function ApiTokensClient() {
                         ) : (
                           <Copy aria-hidden="true" />
                         )}
-                      </button>
+                      </Button>
                     </div>
                   </div>
                   <div className="token-command-block">
@@ -474,7 +491,9 @@ export function ApiTokensClient() {
                       <code className="token-command-code">
                         {mcpAddCommand(created.token)}
                       </code>
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
                         aria-label={
                           copiedCommand ? "命令已复制" : "复制 MCP 配置命令"
                         }
@@ -488,19 +507,19 @@ export function ApiTokensClient() {
                         ) : (
                           <Copy aria-hidden="true" />
                         )}
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 </div>
                 <div className="modal-foot">
                   <div className="button-row">
-                    <button
+                    <Button
                       className="button"
                       onClick={closeCreateDialog}
                       type="button"
                     >
                       完成
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </>
@@ -510,7 +529,7 @@ export function ApiTokensClient() {
                   {isSuperAdmin ? (
                     <div className="token-create-field">
                       <label htmlFor="token-user">归属用户</label>
-                      <select
+                      <NativeSelect
                         className="select"
                         id="token-user"
                         onChange={(event) => setUserId(event.target.value)}
@@ -521,7 +540,7 @@ export function ApiTokensClient() {
                             {user.displayName}（{user.username}）
                           </option>
                         ))}
-                      </select>
+                      </NativeSelect>
                       <span className="token-create-hint">
                         令牌将以此用户身份访问当前允许的内容。
                       </span>
@@ -529,7 +548,7 @@ export function ApiTokensClient() {
                   ) : null}
                   <div className="token-create-field">
                     <label htmlFor="token-name">名称</label>
-                    <input
+                    <Input
                       autoFocus
                       className="input"
                       id="token-name"
@@ -545,7 +564,7 @@ export function ApiTokensClient() {
                   </div>
                   <div className="token-create-field">
                     <label htmlFor="token-expires">过期时间（可选）</label>
-                    <input
+                    <Input
                       className="input"
                       id="token-expires"
                       onChange={(event) => setExpiresAt(event.target.value)}
@@ -556,27 +575,28 @@ export function ApiTokensClient() {
                 </div>
                 <div className="modal-foot">
                   <div className="button-row">
-                    <button
+                    <Button
+                      variant="secondary"
                       className="button secondary"
                       disabled={creating}
                       onClick={closeCreateDialog}
                       type="button"
                     >
                       取消
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       className="button"
                       disabled={creating || !userId || !name.trim()}
                       type="submit"
                     >
                       {creating ? "创建中…" : "创建令牌"}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </form>
             )}
           </section>
-        </div>
+        </WorkbenchDialog>
       ) : null}
     </div>
   );

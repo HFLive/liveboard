@@ -1,4 +1,5 @@
 import { ArrowUpDown } from "lucide-react";
+import { NativeSelect } from "@/components/ui/native-select";
 
 type SortOption<T extends string> = {
   value: T;
@@ -30,7 +31,7 @@ export function SortIconSelect<T extends string>({
     >
       <ArrowUpDown aria-hidden="true" />
       <span>{currentLabel}</span>
-      <select
+      <NativeSelect
         aria-label={ariaLabel}
         onChange={(event) => onChange(event.target.value as T)}
         value={value}
@@ -40,7 +41,7 @@ export function SortIconSelect<T extends string>({
             {option.label}
           </option>
         ))}
-      </select>
+      </NativeSelect>
     </label>
   );
 }

@@ -38,6 +38,17 @@ import {
   FeedbackNotice,
   useFeedbackNotice,
 } from "@/components/system/FeedbackNotice";
+import { WorkbenchDialog } from "@/components/ui/workbench-dialog";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { DialogTitle } from "@/components/ui/dialog";
 
 type AssetKindFilter = "all" | "image" | "file";
 type AssetSort = "newest" | "oldest" | "name" | "references";
@@ -275,7 +286,7 @@ export function LibraryClient() {
           <div className="list-toolbar">
             <label className="search-field">
               <Search aria-hidden="true" />
-              <input
+              <Input
                 aria-label="搜索文件"
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="搜索文件名或类型"
@@ -283,7 +294,7 @@ export function LibraryClient() {
               />
             </label>
             <div className="toolbar-row">
-              <select
+              <NativeSelect
                 aria-label="筛选文件类型"
                 className="select compact-select"
                 value={kindFilter}
@@ -294,7 +305,7 @@ export function LibraryClient() {
                 <option value="all">全部类型</option>
                 <option value="image">图片</option>
                 <option value="file">附件</option>
-              </select>
+              </NativeSelect>
               <SortIconSelect
                 onChange={setSort}
                 options={SORT_OPTIONS}
@@ -304,7 +315,9 @@ export function LibraryClient() {
                 className="segmented-control library-view-toggle"
                 aria-label="文件展示方式"
               >
-                <button
+                <Button
+                  variant="ghost"
+                  size="sm"
                   aria-label="网格视图"
                   aria-pressed={view === "grid"}
                   className={view === "grid" ? "active" : ""}
@@ -313,8 +326,10 @@ export function LibraryClient() {
                   type="button"
                 >
                   <LayoutGrid aria-hidden="true" strokeWidth={1.8} />
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
                   aria-label="列表视图"
                   aria-pressed={view === "list"}
                   className={view === "list" ? "active" : ""}
@@ -323,7 +338,7 @@ export function LibraryClient() {
                   type="button"
                 >
                   <Rows3 aria-hidden="true" strokeWidth={1.8} />
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -331,21 +346,23 @@ export function LibraryClient() {
           {selectedAssetIds.size > 0 ? (
             <div className="library-batch-bar">
               <span>已选择 {selectedAssetIds.size} 个文件</span>
-              <button
+              <Button
+                variant="secondary"
                 className="button secondary"
                 onClick={downloadSelected}
                 type="button"
               >
                 <Download aria-hidden="true" className="button-icon" />
                 批量下载
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="secondary"
                 className="button secondary"
                 onClick={() => setSelectedAssetIds(new Set())}
                 type="button"
               >
                 取消选择
-              </button>
+              </Button>
             </div>
           ) : null}
 
@@ -541,48 +558,51 @@ export function LibraryClient() {
                     <dd>{selectedAsset.referenceCount ?? 0} 处</dd>
                   </div>
                 </dl>
-                <details className="editor-more-menu asset-detail-menu">
-                  <summary className="button secondary">
+                <DropdownMenu modal={false}>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        variant="secondary"
+                        className="button secondary"
+                      />
+                    }
+                  >
                     <MoreHorizontal
                       aria-hidden="true"
                       className="button-icon"
                     />
                     文件操作
-                  </summary>
-                  <div className="context-menu">
-                    <a href={assetDownloadUrl(selectedAsset.id)}>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" side="top">
+                    <DropdownMenuItem
+                      render={<a href={assetDownloadUrl(selectedAsset.id)} />}
+                    >
                       <Download aria-hidden="true" /> 下载
-                    </a>
+                    </DropdownMenuItem>
                     {selectedAsset.mimeType.startsWith("image/") ? (
-                      <button
-                        onClick={(event) => {
-                          event.currentTarget
-                            .closest("details")
-                            ?.removeAttribute("open");
+                      <DropdownMenuItem
+                        onClick={() => {
                           setError(null);
                           setMessage(null);
                           setRenamingImage(selectedAsset);
                         }}
-                        type="button"
                       >
                         <Pencil aria-hidden="true" /> 重命名图片
-                      </button>
+                      </DropdownMenuItem>
                     ) : null}
-                    <button
+                    <DropdownMenuItem
                       onClick={() => void showReferences(selectedAsset)}
-                      type="button"
                     >
                       查看引用来源
-                    </button>
-                    <button
-                      className="danger"
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      variant="destructive"
                       onClick={() => setDeleteTarget(selectedAsset)}
-                      type="button"
                     >
                       <Trash2 aria-hidden="true" /> 删除
-                    </button>
-                  </div>
-                </details>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             </aside>
           </>
@@ -607,18 +627,20 @@ export function LibraryClient() {
       ) : null}
 
       {deleteTarget ? (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog onClose={() => setDeleteTarget(null)}>
           <div className="modal-panel">
             <div className="modal-head">
-              <h2>删除文件</h2>
-              <button
+              <DialogTitle>删除文件</DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
                 className="icon-button subtle"
                 onClick={() => setDeleteTarget(null)}
                 title="关闭"
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body">
               <p className="muted">
@@ -628,44 +650,48 @@ export function LibraryClient() {
             </div>
             <div className="modal-foot">
               <div className="button-row">
-                <button
+                <Button
+                  variant="secondary"
                   className="button secondary"
                   onClick={() => setDeleteTarget(null)}
                   type="button"
                 >
                   取消
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="destructive"
                   className="button danger"
                   onClick={() => void onDelete(deleteTarget)}
                   type="button"
                 >
                   删除
-                </button>
+                </Button>
               </div>
             </div>
           </div>
-        </div>
+        </WorkbenchDialog>
       ) : null}
 
       {blockedDelete ? (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog onClose={() => setBlockedDelete(null)}>
           <div
             aria-labelledby="asset-delete-blocked-title"
-            aria-modal="true"
             className="modal-panel asset-reference-modal"
-            role="dialog"
           >
             <div className="modal-head">
-              <h2 id="asset-delete-blocked-title">文件无法删除</h2>
-              <button
+              <DialogTitle id="asset-delete-blocked-title">
+                文件无法删除
+              </DialogTitle>
+              <Button
+                variant="ghost"
+                size="icon"
                 className="icon-button subtle"
                 onClick={() => setBlockedDelete(null)}
                 title="关闭"
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body">
               <div className="asset-reference-summary">
@@ -702,39 +728,40 @@ export function LibraryClient() {
               </div>
             </div>
             <div className="modal-foot">
-              <button
+              <Button
+                variant="secondary"
                 className="button secondary"
                 onClick={() => setBlockedDelete(null)}
                 type="button"
               >
                 关闭
-              </button>
+              </Button>
             </div>
           </div>
-        </div>
+        </WorkbenchDialog>
       ) : null}
 
       {referenceDetail ? (
-        <div className="modal-backdrop" role="presentation">
+        <WorkbenchDialog onClose={() => setReferenceDetail(null)}>
           <div
             aria-labelledby="asset-reference-title"
-            aria-modal="true"
             className="modal-panel asset-reference-modal"
-            role="dialog"
           >
             <div className="modal-head">
               <div>
-                <h2 id="asset-reference-title">引用来源</h2>
+                <DialogTitle id="asset-reference-title">引用来源</DialogTitle>
                 <p className="muted">{referenceDetail.filename}</p>
               </div>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 className="icon-button subtle"
                 onClick={() => setReferenceDetail(null)}
                 title="关闭"
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <div className="modal-body">
               {referenceDetail.references.length > 0 ? (
@@ -767,7 +794,7 @@ export function LibraryClient() {
               )}
             </div>
           </div>
-        </div>
+        </WorkbenchDialog>
       ) : null}
     </div>
   );

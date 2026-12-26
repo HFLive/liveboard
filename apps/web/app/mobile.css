@@ -58,7 +58,7 @@
     min-height: 58px;
     overflow: visible;
     border-right: 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--line);
     padding: 7px 10px;
   }
 
@@ -95,7 +95,7 @@
 
   .rail-mobile-menu-toggle:hover,
   .rail-mobile-menu-toggle[aria-expanded="true"] {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--fill-hover);
   }
 
   .rail-mobile-menu-toggle svg {
@@ -1080,14 +1080,6 @@
     background: transparent;
     padding: 7px 0;
     font-size: 11px;
-  }
-
-  .app-main .workspace.library-workspace .asset-detail-menu {
-    margin-top: 0;
-  }
-
-  .app-main .workspace.library-workspace .asset-detail-menu > summary {
-    min-height: 34px;
   }
 
   /* Forum detail toolbar: search stays left of follow and does not add a row. */

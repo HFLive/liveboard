@@ -2,6 +2,8 @@
 
 import { ChangeEvent, useRef, useState } from "react";
 import { Download } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 
 export function MarkdownImportButton({
   disabled = false,
@@ -40,16 +42,27 @@ export function MarkdownImportButton({
         onChange={(event) => void handleFile(event)}
         type="file"
       />
-      <button
-        className={menuItem ? undefined : "button secondary"}
-        disabled={disabled || importing}
-        onClick={() => inputRef.current?.click()}
-        role={menuItem ? "menuitem" : undefined}
-        type="button"
-      >
-        <Download aria-hidden="true" className="button-icon" />
-        {importing ? "导入中" : "导入 Markdown"}
-      </button>
+      {menuItem ? (
+        <DropdownMenuItem
+          closeOnClick={false}
+          disabled={disabled || importing}
+          onClick={() => inputRef.current?.click()}
+        >
+          <Download aria-hidden="true" />
+          {importing ? "导入中" : "导入 Markdown"}
+        </DropdownMenuItem>
+      ) : (
+        <Button
+          variant="secondary"
+          className="button secondary"
+          disabled={disabled || importing}
+          onClick={() => inputRef.current?.click()}
+          type="button"
+        >
+          <Download aria-hidden="true" className="button-icon" />
+          {importing ? "导入中" : "导入 Markdown"}
+        </Button>
+      )}
     </>
   );
 }

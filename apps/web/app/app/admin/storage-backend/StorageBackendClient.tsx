@@ -11,6 +11,8 @@ import {
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { SkeletonRows } from "@/components/system/ProgressiveLoading";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 type BackendChoice = "minio" | "oss";
 type DownloadModeChoice = "proxy" | "direct";
@@ -462,7 +464,7 @@ export function StorageBackendClient() {
                   <div className="storage-backend-form">
                     <label className="label">
                       地域
-                      <input
+                      <Input
                         className="input"
                         onChange={(event) => setRegion(event.target.value)}
                         placeholder="例如 cn-hangzhou"
@@ -471,7 +473,7 @@ export function StorageBackendClient() {
                     </label>
                     <label className="label">
                       Bucket 名称
-                      <input
+                      <Input
                         className="input"
                         onChange={(event) => setBucket(event.target.value)}
                         placeholder="在 OSS 控制台创建的 Bucket"
@@ -480,7 +482,7 @@ export function StorageBackendClient() {
                     </label>
                     <label className="label">
                       自定义 Endpoint（可选）
-                      <input
+                      <Input
                         className="input"
                         onChange={(event) => setEndpoint(event.target.value)}
                         placeholder={`留空使用 s3.oss-${
@@ -504,7 +506,7 @@ export function StorageBackendClient() {
                       {internal ? (
                         <label className="label">
                           自定义内网 Endpoint（可选）
-                          <input
+                          <Input
                             className="input"
                             onChange={(event) =>
                               setInternalEndpoint(event.target.value)
@@ -526,7 +528,7 @@ export function StorageBackendClient() {
                     </div>
                     <label className="label">
                       AccessKey ID
-                      <input
+                      <Input
                         autoComplete="off"
                         className="input"
                         onChange={(event) => setAccessKeyId(event.target.value)}
@@ -536,7 +538,7 @@ export function StorageBackendClient() {
                     </label>
                     <label className="label">
                       AccessKey Secret
-                      <input
+                      <Input
                         autoComplete="new-password"
                         className="input"
                         onChange={(event) =>
@@ -553,7 +555,8 @@ export function StorageBackendClient() {
                     </label>
                   </div>
                   <div className="storage-backend-test-row">
-                    <button
+                    <Button
+                      variant="secondary"
                       className="button secondary"
                       disabled={testing}
                       onClick={() => void onTestConnection()}
@@ -561,7 +564,7 @@ export function StorageBackendClient() {
                     >
                       <PlugZap aria-hidden="true" className="button-icon" />
                       {testing ? "正在测试…" : "测试连接"}
-                    </button>
+                    </Button>
                   </div>
                 </>
               ) : null}
@@ -583,20 +586,24 @@ export function StorageBackendClient() {
                 {backend === "oss" ? (
                   <div>
                     <div className="segmented-control storage-download-mode">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         className={uploadMode === "relay" ? "active" : ""}
                         onClick={() => setUploadMode("relay")}
                         type="button"
                       >
                         服务器中转
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         className={uploadMode === "direct" ? "active" : ""}
                         onClick={() => setUploadMode("direct")}
                         type="button"
                       >
                         签名直入
-                      </button>
+                      </Button>
                     </div>
                     {uploadMode === "direct" ? (
                       <small className="field-hint storage-backend-inline-hint">
@@ -621,28 +628,32 @@ export function StorageBackendClient() {
                   </div>
                 </div>
                 <div className="segmented-control storage-download-mode">
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     className={downloadMode === "proxy" ? "active" : ""}
                     onClick={() => setDownloadMode("proxy")}
                     type="button"
                   >
                     服务器中转
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     className={downloadMode === "direct" ? "active" : ""}
                     onClick={() => setDownloadMode("direct")}
                     type="button"
                   >
                     签名直出
-                  </button>
+                  </Button>
                 </div>
               </section>
             </div>
 
             <div className="storage-backend-actions">
-              <button className="button" disabled={saving}>
+              <Button type="submit" className="button" disabled={saving}>
                 {saving ? "保存中" : "保存设置"}
-              </button>
+              </Button>
             </div>
           </form>
         </div>

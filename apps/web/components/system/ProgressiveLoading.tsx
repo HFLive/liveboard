@@ -1,3 +1,5 @@
+import { Skeleton } from "@/components/ui/skeleton";
+
 type SkeletonRowsProps = {
   count?: number;
   compact?: boolean;
@@ -15,12 +17,12 @@ export function SkeletonRows({
     >
       {Array.from({ length: count }, (_, index) => (
         <div className="progressive-list-skeleton-row" key={index}>
-          <span className="skeleton-block skeleton-avatar" />
+          <Skeleton className="skeleton-block skeleton-avatar" />
           <span className="progressive-list-skeleton-copy">
-            <span className="skeleton-block skeleton-line primary" />
-            <span className="skeleton-block skeleton-line secondary" />
+            <Skeleton className="skeleton-block skeleton-line primary" />
+            <Skeleton className="skeleton-block skeleton-line secondary" />
           </span>
-          <span className="skeleton-block skeleton-action" />
+          <Skeleton className="skeleton-block skeleton-action" />
         </div>
       ))}
     </div>
@@ -43,9 +45,9 @@ export function TableSkeletonRows({
           key={index}
         >
           <td colSpan={colSpan}>
-            <span className="skeleton-block skeleton-line primary" />
-            <span className="skeleton-block skeleton-line secondary" />
-            <span className="skeleton-block skeleton-action" />
+            <Skeleton className="skeleton-block skeleton-line primary" />
+            <Skeleton className="skeleton-block skeleton-line secondary" />
+            <Skeleton className="skeleton-block skeleton-action" />
           </td>
         </tr>
       ))}
@@ -61,12 +63,12 @@ export function RouteContentSkeleton() {
       role="status"
     >
       <div className="route-skeleton-heading">
-        <span className="skeleton-block skeleton-title" />
-        <span className="skeleton-block skeleton-subtitle" />
+        <Skeleton className="skeleton-block skeleton-title" />
+        <Skeleton className="skeleton-block skeleton-subtitle" />
       </div>
       <div className="route-skeleton-toolbar">
-        <span className="skeleton-block skeleton-search" />
-        <span className="skeleton-block skeleton-button" />
+        <Skeleton className="skeleton-block skeleton-search" />
+        <Skeleton className="skeleton-block skeleton-button" />
       </div>
       <SkeletonRows count={6} />
     </div>

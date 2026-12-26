@@ -5,6 +5,7 @@ import { useState } from "react";
 import { LogOut } from "lucide-react";
 import { logout } from "@/lib/api";
 import { Spinner } from "@/components/system/Loading";
+import { Button } from "@/components/ui/button";
 
 export function LogoutButton() {
   const router = useRouter();
@@ -25,7 +26,9 @@ export function LogoutButton() {
   }
 
   return (
-    <button
+    <Button
+      variant="ghost"
+      size="icon"
       aria-busy={loading}
       aria-label={loading ? "正在退出" : "退出登录"}
       className="nav-button rail-logout-button"
@@ -39,6 +42,6 @@ export function LogoutButton() {
         <LogOut aria-hidden="true" className="rail-icon" />
       )}
       <span className="rail-logout-label">退出登录</span>
-    </button>
+    </Button>
   );
 }

@@ -23,6 +23,8 @@ import {
 } from "@/lib/labels";
 import { classroomDetail } from "@/lib/routes";
 import { AutoTextarea } from "@/components/AutoTextarea";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 export function SubmissionsClient({
   exerciseSetId,
@@ -192,27 +194,31 @@ export function SubmissionsClient({
           <div className="review-queue-tools">
             <label className="search-field compact-search-field">
               <Search aria-hidden="true" />
-              <input
+              <Input
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="搜索成员"
                 value={query}
               />
             </label>
             <div className="segmented-control" aria-label="提交状态筛选">
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
                 className={filter === "pending" ? "active" : ""}
                 onClick={() => setFilter("pending")}
                 type="button"
               >
                 待批改
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 className={filter === "graded" ? "active" : ""}
                 onClick={() => setFilter("graded")}
                 type="button"
               >
                 已批改
-              </button>
+              </Button>
             </div>
           </div>
           <div className="submission-list">
@@ -333,10 +339,10 @@ export function SubmissionsClient({
                       {unscoredCount} 题未评分
                     </span>
                   ) : null}
-                  <button className="button" disabled={saving} type="submit">
+                  <Button className="button" disabled={saving} type="submit">
                     <CheckCircle2 aria-hidden="true" className="button-icon" />
                     {saving ? "保存中" : "保存批改"}
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -369,7 +375,7 @@ export function SubmissionsClient({
                       <div className="answer-grade-grid">
                         <label className="label">
                           得分
-                          <input
+                          <Input
                             className="input"
                             max={answer.question?.score}
                             min={0}
@@ -385,7 +391,7 @@ export function SubmissionsClient({
                         </label>
                         <label className="label">
                           反馈
-                          <input
+                          <Input
                             className="input"
                             onChange={(event) =>
                               setFeedback((current) => ({

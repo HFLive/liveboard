@@ -33,6 +33,7 @@ import { NotificationList } from "@/components/notifications/NotificationList";
 import { useContentOpenMode } from "@/components/app-shell/UserPreferencesProvider";
 import { LogoutButton } from "./LogoutButton";
 import { SiteBrandMark } from "./SiteBrandMark";
+import { Button } from "@/components/ui/button";
 
 const navItems = [
   { href: APP_ROUTES.classrooms, label: "课堂", Icon: Presentation },
@@ -303,10 +304,11 @@ export function AppNav() {
         href={APP_ROUTES.classrooms}
         title="LiveBoard 首页"
       >
-        <SiteBrandMark className="rail-mark" tone="dark" />
+        <SiteBrandMark className="rail-mark" tone="light" />
       </Link>
 
-      <button
+      <Button
+        variant="ghost"
         aria-expanded={mobileMenuOpen}
         aria-label={mobileMenuOpen ? "关闭主菜单" : "打开主菜单"}
         className="rail-mobile-menu-toggle"
@@ -323,7 +325,7 @@ export function AppNav() {
         ) : (
           <ChevronDown aria-hidden="true" />
         )}
-      </button>
+      </Button>
 
       {mobileMenuOpen ? (
         <button
@@ -374,7 +376,8 @@ export function AppNav() {
       </nav>
 
       <div className="rail-footer">
-        <button
+        <Button
+          variant="ghost"
           aria-expanded={activityOpen}
           aria-label={
             activityUnreadCount > 0
@@ -395,7 +398,7 @@ export function AppNav() {
           {activityUnreadCount > 0 ? (
             <em>{activityUnreadCount > 99 ? "99+" : activityUnreadCount}</em>
           ) : null}
-        </button>
+        </Button>
         <div className="rail-account-row">
           <Link
             aria-current={
@@ -440,14 +443,16 @@ export function AppNav() {
               >
                 查看全部
               </Link>
-              <button
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 aria-label="关闭消息"
                 onClick={() => setActivityOpen(false)}
                 title="关闭"
                 type="button"
               >
                 <X aria-hidden="true" />
-              </button>
+              </Button>
             </div>
           </div>
           <div className="rail-activity-list">

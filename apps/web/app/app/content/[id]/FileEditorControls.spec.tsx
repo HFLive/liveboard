@@ -46,7 +46,7 @@ function renderWysiwygBlock(
       onExitEdit={onExitEdit}
       onInsertAfter={vi.fn()}
       onOpenAssetPicker={vi.fn()}
-      onOpenMenu={vi.fn()}
+      blockMenu={null}
       onPatch={vi.fn()}
       onRequestEdit={onRequestEdit}
       onSave={vi.fn()}

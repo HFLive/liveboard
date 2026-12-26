@@ -16,6 +16,7 @@ import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { UserBadges } from "@/components/UserBadges";
 import { IdentityName } from "@/components/IdentityName";
 import { UserContributionHeatmap } from "./UserContributionHeatmap";
+import { ButtonLink } from "@/components/ui/button";
 
 export function UserProfileClient({ userId }: { userId: string }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -73,18 +74,23 @@ export function UserProfileClient({ userId }: { userId: string }) {
                 <p>@{profile.username}</p>
               </div>
               {isOwnProfile ? (
-                <Link className="button secondary" href={APP_ROUTES.profile}>
+                <ButtonLink
+                  variant="secondary"
+                  className="button secondary"
+                  render={<Link href={APP_ROUTES.profile} />}
+                >
                   <Settings aria-hidden="true" className="button-icon" />
                   资料设置
-                </Link>
+                </ButtonLink>
               ) : (
-                <Link
+                <ButtonLink
+                  variant="secondary"
                   className="button secondary"
-                  href={privateChat(profile.id)}
+                  render={<Link href={privateChat(profile.id)} />}
                 >
                   <MessageSquare aria-hidden="true" className="button-icon" />
                   发起私聊
-                </Link>
+                </ButtonLink>
               )}
             </div>
             <p

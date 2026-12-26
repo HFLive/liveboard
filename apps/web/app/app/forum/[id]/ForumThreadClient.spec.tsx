@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ForumThreadDetail } from "@liveboard/shared";
 import { getForumThread } from "@/lib/api";
@@ -107,8 +107,8 @@ describe("ForumThreadClient", () => {
       within(byline as HTMLElement).getByText("张老师"),
     ).toBeInTheDocument();
 
-    const moreMenu = container.querySelector(".forum-thread-more-menu");
-    expect(moreMenu).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "更多帖子操作" }));
+    const moreMenu = screen.getByRole("menu");
     expect(
       within(moreMenu as HTMLElement).queryByText("编辑帖子"),
     ).not.toBeInTheDocument();

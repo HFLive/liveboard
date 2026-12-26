@@ -18,6 +18,17 @@ import { UserProfileLink } from "@/components/UserProfileLink";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { AdminSectionSwitch } from "@/components/admin/AdminSectionSwitch";
 import { TableSkeletonRows } from "@/components/system/ProgressiveLoading";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { NativeSelect } from "@/components/ui/native-select";
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from "@/components/ui/table";
 
 export function StorageManagementClient() {
   const [items, setItems] = useState<UserStorageSummary[]>([]);
@@ -338,7 +349,7 @@ export function StorageManagementClient() {
                 <small className="muted">（系统默认）</small>
               ) : null}
             </span>
-            <input
+            <Input
               aria-label="成员文档附件默认容量（MB）"
               className="table-input"
               min={0}
@@ -347,16 +358,20 @@ export function StorageManagementClient() {
               value={memberDefaultDraft}
             />
             <span>MB</span>
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               className="inline-icon-button"
               disabled={savingKey === "default-member"}
               title="保存默认容量"
               type="submit"
             >
               <Save aria-hidden="true" />
-            </button>
+            </Button>
             {defaults?.memberAttachmentQuotaCustom ? (
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 className="inline-icon-button"
                 disabled={savingKey === "default-member"}
                 onClick={() => void onResetDefault("member")}
@@ -364,7 +379,7 @@ export function StorageManagementClient() {
                 type="button"
               >
                 <RotateCcw aria-hidden="true" />
-              </button>
+              </Button>
             ) : null}
           </form>
           <form
@@ -377,7 +392,7 @@ export function StorageManagementClient() {
                 <small className="muted">（系统默认）</small>
               ) : null}
             </span>
-            <input
+            <Input
               aria-label="课堂文件默认容量（MB）"
               className="table-input"
               min={0}
@@ -386,16 +401,20 @@ export function StorageManagementClient() {
               value={classroomDefaultDraft}
             />
             <span>MB</span>
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               className="inline-icon-button"
               disabled={savingKey === "default-classroom"}
               title="保存默认容量"
               type="submit"
             >
               <Save aria-hidden="true" />
-            </button>
+            </Button>
             {defaults?.classroomStorageQuotaCustom ? (
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 className="inline-icon-button"
                 disabled={savingKey === "default-classroom"}
                 onClick={() => void onResetDefault("classroom")}
@@ -403,7 +422,7 @@ export function StorageManagementClient() {
                 type="button"
               >
                 <RotateCcw aria-hidden="true" />
-              </button>
+              </Button>
             ) : null}
           </form>
         </div>
@@ -413,14 +432,14 @@ export function StorageManagementClient() {
         <div className="admin-list-toolbar">
           <label className="search-field">
             <Search aria-hidden="true" />
-            <input
+            <Input
               aria-label="搜索容量记录"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder={scope === "member" ? "搜索成员" : "搜索课堂"}
             />
           </label>
-          <select
+          <NativeSelect
             aria-label="容量列表排序"
             className="select compact-select"
             value={sort}
@@ -429,7 +448,7 @@ export function StorageManagementClient() {
             <option value="usage-desc">使用率从高到低</option>
             <option value="usage-asc">使用率从低到高</option>
             <option value="name">按名称</option>
-          </select>
+          </NativeSelect>
         </div>
       ) : null}
       <section className="workbench-main" hidden={scope !== "member"}>
@@ -445,23 +464,23 @@ export function StorageManagementClient() {
           </span>
         </div>
         <div className="table-wrap">
-          <table className="table responsive-table">
-            <thead>
-              <tr>
-                <th>成员</th>
-                <th>角色</th>
-                <th>附件数</th>
-                <th>已用</th>
-                <th>上限</th>
-                <th>使用率</th>
-                <th>调整上限</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table scroll={false} className="table responsive-table">
+            <TableHeader>
+              <TableRow>
+                <TableHead>成员</TableHead>
+                <TableHead>角色</TableHead>
+                <TableHead>附件数</TableHead>
+                <TableHead>已用</TableHead>
+                <TableHead>上限</TableHead>
+                <TableHead>使用率</TableHead>
+                <TableHead>调整上限</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {loading ? <TableSkeletonRows colSpan={7} count={6} /> : null}
               {sortedItems.map((item) => (
-                <tr key={item.user.id}>
-                  <td data-label="成员">
+                <TableRow key={item.user.id}>
+                  <TableCell data-label="成员">
                     <span className="grant-member">
                       <strong>
                         <UserProfileLink
@@ -471,30 +490,32 @@ export function StorageManagementClient() {
                         />
                       </strong>
                     </span>
-                  </td>
-                  <td data-label="角色">{roleLabel(item.user.systemRole)}</td>
-                  <td data-label="附件数">{item.assetCount}</td>
-                  <td data-label="已用">
+                  </TableCell>
+                  <TableCell data-label="角色">
+                    {roleLabel(item.user.systemRole)}
+                  </TableCell>
+                  <TableCell data-label="附件数">{item.assetCount}</TableCell>
+                  <TableCell data-label="已用">
                     {formatStorageSize(item.storageUsedBytes)}
-                  </td>
-                  <td data-label="上限">
+                  </TableCell>
+                  <TableCell data-label="上限">
                     {formatStorageSize(item.storageQuotaBytes)}
                     {!item.storageQuotaCustom ? (
                       <small className="muted">（默认）</small>
                     ) : null}
-                  </td>
-                  <td data-label="使用率">
+                  </TableCell>
+                  <TableCell data-label="使用率">
                     <UsageMeter
                       quotaBytes={item.storageQuotaBytes}
                       usedBytes={item.storageUsedBytes}
                     />
-                  </td>
-                  <td data-label="调整上限">
+                  </TableCell>
+                  <TableCell data-label="调整上限">
                     <form
                       className="quota-form"
                       onSubmit={(event) => void onSaveUserQuota(event, item)}
                     >
-                      <input
+                      <Input
                         aria-label={`${item.user.displayName}的容量上限（MB）`}
                         className="table-input"
                         min={0}
@@ -508,16 +529,20 @@ export function StorageManagementClient() {
                         value={userDrafts[item.user.id] ?? ""}
                       />
                       <span>MB</span>
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         className="inline-icon-button"
                         disabled={savingKey === `user-${item.user.id}`}
                         title="保存容量"
                         type="submit"
                       >
                         <Save aria-hidden="true" />
-                      </button>
+                      </Button>
                       {item.storageQuotaCustom ? (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           className="inline-icon-button"
                           disabled={savingKey === `user-${item.user.id}`}
                           onClick={() => void onResetUserQuota(item)}
@@ -525,21 +550,21 @@ export function StorageManagementClient() {
                           type="button"
                         >
                           <RotateCcw aria-hidden="true" />
-                        </button>
+                        </Button>
                       ) : null}
                     </form>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
               {!loading && sortedItems.length === 0 ? (
-                <tr>
-                  <td className="empty-cell" colSpan={7}>
+                <TableRow>
+                  <TableCell className="empty-cell" colSpan={7}>
                     {term ? "没有匹配的成员" : "暂无成员"}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </section>
 
@@ -553,48 +578,48 @@ export function StorageManagementClient() {
           </div>
         </div>
         <div className="table-wrap">
-          <table className="table responsive-table">
-            <thead>
-              <tr>
-                <th>课堂</th>
-                <th>文件数</th>
-                <th>已用</th>
-                <th>上限</th>
-                <th>使用率</th>
-                <th>调整上限</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table scroll={false} className="table responsive-table">
+            <TableHeader>
+              <TableRow>
+                <TableHead>课堂</TableHead>
+                <TableHead>文件数</TableHead>
+                <TableHead>已用</TableHead>
+                <TableHead>上限</TableHead>
+                <TableHead>使用率</TableHead>
+                <TableHead>调整上限</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {loading ? <TableSkeletonRows colSpan={6} count={4} /> : null}
               {sortedClassrooms.map((item) => (
-                <tr key={item.id}>
-                  <td data-label="课堂">
+                <TableRow key={item.id}>
+                  <TableCell data-label="课堂">
                     <strong>{item.name}</strong>
-                  </td>
-                  <td data-label="文件数">{item.fileCount}</td>
-                  <td data-label="已用">
+                  </TableCell>
+                  <TableCell data-label="文件数">{item.fileCount}</TableCell>
+                  <TableCell data-label="已用">
                     {formatStorageSize(item.storageUsedBytes)}
-                  </td>
-                  <td data-label="上限">
+                  </TableCell>
+                  <TableCell data-label="上限">
                     {formatStorageSize(item.storageQuotaBytes)}
                     {!item.storageQuotaCustom ? (
                       <small className="muted">（默认）</small>
                     ) : null}
-                  </td>
-                  <td data-label="使用率">
+                  </TableCell>
+                  <TableCell data-label="使用率">
                     <UsageMeter
                       quotaBytes={item.storageQuotaBytes}
                       usedBytes={item.storageUsedBytes}
                     />
-                  </td>
-                  <td data-label="调整上限">
+                  </TableCell>
+                  <TableCell data-label="调整上限">
                     <form
                       className="quota-form"
                       onSubmit={(event) =>
                         void onSaveClassroomQuota(event, item)
                       }
                     >
-                      <input
+                      <Input
                         aria-label={`${item.name}的容量上限（MB）`}
                         className="table-input"
                         min={0}
@@ -608,16 +633,20 @@ export function StorageManagementClient() {
                         value={classroomDrafts[item.id] ?? ""}
                       />
                       <span>MB</span>
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         className="inline-icon-button"
                         disabled={savingKey === `classroom-${item.id}`}
                         title="保存容量"
                         type="submit"
                       >
                         <Save aria-hidden="true" />
-                      </button>
+                      </Button>
                       {item.storageQuotaCustom ? (
-                        <button
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           className="inline-icon-button"
                           disabled={savingKey === `classroom-${item.id}`}
                           onClick={() => void onResetClassroomQuota(item)}
@@ -625,21 +654,21 @@ export function StorageManagementClient() {
                           type="button"
                         >
                           <RotateCcw aria-hidden="true" />
-                        </button>
+                        </Button>
                       ) : null}
                     </form>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
               {!loading && sortedClassrooms.length === 0 ? (
-                <tr>
-                  <td className="empty-cell" colSpan={6}>
+                <TableRow>
+                  <TableCell className="empty-cell" colSpan={6}>
                     {term ? "没有匹配的课堂" : "暂无课堂。"}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : null}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </section>
     </div>

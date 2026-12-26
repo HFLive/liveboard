@@ -17,6 +17,13 @@ import { APP_ROUTES, contentEdit } from "@/lib/routes";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { RenderBlockContent } from "./ContentBlockRenderer";
 import { SkeletonRows } from "@/components/system/ProgressiveLoading";
+import { Button, ButtonLink } from "@/components/ui/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Badge } from "@/components/ui/badge";
 
 function canEditContent(permission: FileDetail["permission"]) {
   return (
@@ -168,12 +175,13 @@ export function FileViewer({ fileId }: { fileId: string }) {
                 {/* 已发布是文档的常态，标出来等于每篇都挂一个同样的标签，没有信息量。
                     只有草稿、已删除这类「读到的不是正式版本」才需要提醒。 */}
                 {file.status === "published" ? null : (
-                  <span
+                  <Badge
+                    variant="outline"
                     className="content-viewer-status"
                     data-status={file.status}
                   >
                     {fileStatusLabel(file.status)}
-                  </span>
+                  </Badge>
                 )}
               </div>
               <div className="content-viewer-title">
@@ -181,17 +189,29 @@ export function FileViewer({ fileId }: { fileId: string }) {
               </div>
             </div>
             <div className="content-viewer-actions">
-              <details className="reader-settings">
-                <summary aria-label="打开阅读设置" className="button secondary">
+              <Popover>
+                <PopoverTrigger
+                  render={
+                    <Button
+                      variant="secondary"
+                      className="button secondary reader-settings-trigger"
+                      aria-label="打开阅读设置"
+                    />
+                  }
+                >
                   <ALargeSmall aria-hidden="true" className="button-icon" />
                   <span>阅读</span>
-                </summary>
-                <div className="reader-settings-popover">
+                </PopoverTrigger>
+                <PopoverContent
+                  className="reader-settings-popover"
+                  aria-label="阅读设置"
+                >
                   <strong>阅读设置</strong>
                   <span className="reader-settings-label">字体</span>
                   <div className="reader-font-options">
                     {readerFontOptions.map((option) => (
-                      <button
+                      <Button
+                        variant="ghost"
                         aria-pressed={readerFont === option.value}
                         key={option.value}
                         onClick={() => setReaderFont(option.value)}
@@ -201,12 +221,14 @@ export function FileViewer({ fileId }: { fileId: string }) {
                         {readerFont === option.value ? (
                           <Check aria-hidden="true" />
                         ) : null}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                   <span className="reader-settings-label">字号</span>
                   <div className="reader-size-control">
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       aria-label="减小正文字号"
                       disabled={readerFontSize <= MIN_READER_FONT_SIZE}
                       onClick={() =>
@@ -217,9 +239,11 @@ export function FileViewer({ fileId }: { fileId: string }) {
                       type="button"
                     >
                       <Minus aria-hidden="true" />
-                    </button>
+                    </Button>
                     <span>{readerFontSize}px</span>
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       aria-label="增大正文字号"
                       disabled={readerFontSize >= MAX_READER_FONT_SIZE}
                       onClick={() =>
@@ -230,20 +254,25 @@ export function FileViewer({ fileId }: { fileId: string }) {
                       type="button"
                     >
                       <Plus aria-hidden="true" />
-                    </button>
+                    </Button>
                   </div>
-                </div>
-              </details>
+                </PopoverContent>
+              </Popover>
               {canEditContent(file.permission) ? (
-                <Link
-                  aria-label="编辑"
+                <ButtonLink
+                  variant="secondary"
                   className="button secondary content-viewer-edit-link"
-                  href={contentEdit(fileId)}
-                  title="编辑文档"
+                  render={
+                    <Link
+                      aria-label="编辑"
+                      href={contentEdit(fileId)}
+                      title="编辑文档"
+                    />
+                  }
                 >
                   <Edit3 aria-hidden="true" className="button-icon" />
                   <span>编辑</span>
-                </Link>
+                </ButtonLink>
               ) : null}
             </div>
           </header>

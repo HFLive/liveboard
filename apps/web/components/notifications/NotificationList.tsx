@@ -17,6 +17,7 @@ import type { NotificationCategory, NotificationItem } from "@liveboard/shared";
 import { apiResourceUrl } from "@/lib/api";
 import { formatRelativeTime } from "@/lib/labels";
 import styles from "./NotificationList.module.css";
+import { Button } from "@/components/ui/button";
 
 const CATEGORY_META: Record<
   NotificationCategory,
@@ -78,7 +79,9 @@ export function NotificationList({
               </span>
             </Link>
             <span className={styles.actions}>
-              <button
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 aria-label={
                   item.unread
                     ? `将“${item.title}”标为已读`
@@ -93,15 +96,17 @@ export function NotificationList({
                 ) : (
                   <RotateCcw aria-hidden="true" />
                 )}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 aria-label={`删除消息“${item.title}”`}
                 onClick={() => onArchive(item)}
                 title="删除"
                 type="button"
               >
                 <Trash2 aria-hidden="true" />
-              </button>
+              </Button>
             </span>
           </article>
         );
