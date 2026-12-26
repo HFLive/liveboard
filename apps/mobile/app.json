@@ -2,6 +2,7 @@
   "expo": {
     "name": "LiveBoard",
     "slug": "liveboard",
+    "icon": "./assets/icon.png",
     "scheme": "liveboard",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -22,6 +23,7 @@
       "package": "org.hflive.liveboard",
       "usesCleartextTraffic": true,
       "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#f7f6f3"
       },
       "permissions": [

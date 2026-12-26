@@ -300,38 +300,14 @@ html:not([data-site-brand-icons-ready]) .site-brand-mark {
   visibility: hidden;
 }
 
-html[data-site-brand-icon-light="true"]
-  .site-brand-mark[data-brand-tone="light"]
-  .site-brand-fallback,
-html[data-site-brand-icon-dark="true"]
-  .site-brand-mark[data-brand-tone="dark"]
-  .site-brand-fallback {
-  visibility: hidden;
-}
-
-html[data-site-brand-icon-light="true"]
-  .site-brand-mark[data-brand-tone="light"],
-html[data-site-brand-icon-dark="true"]
-  .site-brand-mark[data-brand-tone="dark"] {
-  border-color: transparent;
-  border-radius: 0;
-  background-color: transparent;
-}
-
 .rail-brand:hover {
   background: rgba(244, 242, 236, 0.07);
   color: var(--rail-ink);
 }
 
 .rail-mark {
-  display: grid;
-  place-items: center;
   height: 40px;
   width: 40px;
-  border: 1px solid rgba(244, 242, 236, 0.34);
-  border-radius: var(--radius-md);
-  background-color: rgba(244, 242, 236, 0.06);
-  font-weight: 800;
 }
 
 .rail-brand strong,

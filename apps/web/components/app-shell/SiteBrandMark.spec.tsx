@@ -1,24 +1,42 @@
-import { render, screen } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { SiteBrandMark } from "./SiteBrandMark";
 
 describe("SiteBrandMark", () => {
   it.each(["light", "dark"] as const)(
-    "uses the %s surface icon and keeps LB as the no-upload fallback",
+    "prefers the uploaded %s icon and falls back to the matching LiveBoard mark",
     (tone) => {
-      render(<SiteBrandMark className="test-mark" tone={tone} />);
-
-      const fallback = screen.getByText("LB");
-      const mark = fallback.parentElement;
+      const { container } = render(
+        <SiteBrandMark className="test-mark" tone={tone} />,
+      );
+      const mark = container.firstElementChild;
 
       expect(mark).toHaveClass("site-brand-mark", "test-mark");
       expect(mark).toHaveAttribute("data-brand-tone", tone);
       expect(mark).toHaveStyle({
-        backgroundImage: `var(--site-brand-icon-${tone})`,
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-        backgroundSize: "contain",
+        backgroundImage: `var(--site-brand-icon-${tone}, none)`,
       });
+      expect(mark?.querySelector(".board-mascot")).toHaveAttribute(
+        "aria-hidden",
+        "true",
+      );
     },
   );
+
+  it("keeps the gradient references local to each mascot", () => {
+    const { container } = render(
+      <>
+        <SiteBrandMark tone="light" />
+        <SiteBrandMark tone="dark" />
+      </>,
+    );
+    const ids = new Set<string>();
+    for (const svg of container.querySelectorAll("svg")) {
+      for (const gradient of svg.querySelectorAll("linearGradient")) {
+        expect(svg.querySelector(`[fill="url(#${gradient.id})"]`)).toBeTruthy();
+        ids.add(gradient.id);
+      }
+    }
+    expect(ids.size).toBe(4);
+  });
 });

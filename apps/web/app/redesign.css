@@ -181,12 +181,6 @@ textarea {
 .rail-mark {
   width: 38px;
   height: 38px;
-  border-color: transparent;
-  border-radius: 11px;
-  background: var(--text);
-  color: var(--surface);
-  font-size: 12px;
-  letter-spacing: 0.04em;
 }
 
 .rail-brand strong {

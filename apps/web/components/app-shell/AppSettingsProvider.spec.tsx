@@ -36,7 +36,7 @@ describe("AppSettingsProvider", () => {
       .forEach((link) => link.remove());
   });
 
-  it("renders children and applies the workspace timezone", async () => {
+  it("keeps the built-in theme icons and animated mark when no icons are uploaded", async () => {
     vi.mocked(getPublicSettings).mockResolvedValue(settingsResult);
 
     render(
@@ -52,9 +52,21 @@ describe("AppSettingsProvider", () => {
     expect(document.documentElement).toHaveAttribute(
       "data-site-brand-icons-ready",
     );
-    expect(
-      document.head.querySelector("link[data-liveboard-favicon='true']"),
-    ).toBeNull();
+    const links = document.head.querySelectorAll("link[rel~='icon']");
+    expect(links).toHaveLength(2);
+    expect(links[0]).toHaveAttribute("href", "/favicon.ico?v=liveboard-c3");
+    expect(links[0]).toHaveAttribute("media", "(prefers-color-scheme: light)");
+    expect(links[1]).toHaveAttribute("media", "(prefers-color-scheme: dark)");
+    expect(links[1]).toHaveAttribute(
+      "href",
+      "/favicon-dark.png?v=liveboard-c3",
+    );
+    expect(document.documentElement).not.toHaveAttribute(
+      "data-site-brand-icon-light",
+    );
+    expect(document.documentElement).not.toHaveAttribute(
+      "data-site-brand-icon-dark",
+    );
   });
 
   it("keeps the cached timezone when public settings fail", async () => {
@@ -84,7 +96,10 @@ describe("AppSettingsProvider", () => {
     expect(document.documentElement).not.toHaveAttribute(
       "data-site-brand-icons-ready",
     );
-    expect(document.head.querySelector("link[rel~='icon']")).toBeNull();
+    expect(document.head.querySelector("link[rel~='icon']")).toHaveAttribute(
+      "href",
+      "/favicon.ico?v=liveboard-c3",
+    );
 
     resolveSettings?.(settingsResult);
     await waitFor(() =>
@@ -239,10 +254,41 @@ describe("AppSettingsProvider", () => {
       document.head
         .querySelector<HTMLLinkElement>("link[data-liveboard-favicon='true']")
         ?.getAttribute("href"),
-    ).toBe("/favicon.ico?v=liveboard-default-1");
+    ).toBe("/favicon.ico?v=liveboard-c3");
     expect(
       window.localStorage.getItem("liveboard:site-icon-settings:v1"),
     ).toBeNull();
+  });
+
+  it("restores the built-in dark icon only when no default upload overrides it", () => {
+    setAppIconSettings({
+      faviconUrl: null,
+      faviconLightUrl: "/settings/favicon/light?v=3",
+      faviconDarkUrl: null,
+    });
+    const dark = () =>
+      document.head.querySelector(
+        "link[data-liveboard-favicon-variant='dark']",
+      );
+    const light = document.head.querySelectorAll(
+      "link[media='(prefers-color-scheme: light)']",
+    );
+    expect(light).toHaveLength(1);
+    expect(light[0]).toHaveAttribute(
+      "href",
+      "http://api.test/settings/favicon/light?v=3",
+    );
+    expect(dark()).toHaveAttribute("href", "/favicon-dark.png?v=liveboard-c3");
+    setAppFavicon("/settings/favicon?v=4");
+    expect(dark()).toBeNull();
+    setAppFavicon(null);
+    expect(dark()).toHaveAttribute("href", "/favicon-dark.png?v=liveboard-c3");
+    expect(document.documentElement).toHaveAttribute(
+      "data-site-brand-icon-light",
+    );
+    expect(document.documentElement).not.toHaveAttribute(
+      "data-site-brand-icon-dark",
+    );
   });
 
   it("installs optional light and dark variants for favicons and brand marks", () => {
