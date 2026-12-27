@@ -3,7 +3,6 @@ import {
   ClassroomDetailClient,
   type ClassroomTab,
 } from "./ClassroomDetailClient";
-import "../classrooms.css";
 
 export const metadata: Metadata = { title: "课堂" };
 
@@ -27,5 +26,7 @@ export default async function ClassroomDetailPage({
   const initialTab = CLASSROOM_TABS.includes(tab as ClassroomTab)
     ? (tab as ClassroomTab)
     : undefined;
-  return <ClassroomDetailClient classroomId={id} initialTab={initialTab} />;
+  return (
+    <ClassroomDetailClient key={id} classroomId={id} initialTab={initialTab} />
+  );
 }

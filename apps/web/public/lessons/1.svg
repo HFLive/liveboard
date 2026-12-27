@@ -1,0 +1,432 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 166" preserveAspectRatio="xMidYMid slice">
+<defs>
+<pattern id="lb" patternUnits="userSpaceOnUse" width="3" height="3">
+<circle cx="1" cy="1" r=".55" fill="black" opacity=".12">
+</circle>
+</pattern>
+</defs>
+<rect width="480" height="166" fill="#bdcff5">
+</rect>
+<g stroke="#e8f3ff" stroke-width=".7">
+<g>
+<path d="M0 0v170 M0 0h480">
+</path>
+</g>
+<g>
+<path d="M22 0v170 M0 22h480">
+</path>
+</g>
+<g>
+<path d="M44 0v170 M0 44h480">
+</path>
+</g>
+<g>
+<path d="M66 0v170 M0 66h480">
+</path>
+</g>
+<g>
+<path d="M88 0v170 M0 88h480">
+</path>
+</g>
+<g>
+<path d="M110 0v170 M0 110h480">
+</path>
+</g>
+<g>
+<path d="M132 0v170 M0 132h480">
+</path>
+</g>
+<g>
+<path d="M154 0v170 M0 154h480">
+</path>
+</g>
+<g>
+<path d="M176 0v170 M0 176h480">
+</path>
+</g>
+<g>
+<path d="M198 0v170 M0 198h480">
+</path>
+</g>
+<g>
+<path d="M220 0v170 M0 220h480">
+</path>
+</g>
+<g>
+<path d="M242 0v170 M0 242h480">
+</path>
+</g>
+<g>
+<path d="M264 0v170 M0 264h480">
+</path>
+</g>
+<g>
+<path d="M286 0v170 M0 286h480">
+</path>
+</g>
+<g>
+<path d="M308 0v170 M0 308h480">
+</path>
+</g>
+<g>
+<path d="M330 0v170 M0 330h480">
+</path>
+</g>
+<g>
+<path d="M352 0v170 M0 352h480">
+</path>
+</g>
+<g>
+<path d="M374 0v170 M0 374h480">
+</path>
+</g>
+<g>
+<path d="M396 0v170 M0 396h480">
+</path>
+</g>
+<g>
+<path d="M418 0v170 M0 418h480">
+</path>
+</g>
+<g>
+<path d="M440 0v170 M0 440h480">
+</path>
+</g>
+<g>
+<path d="M462 0v170 M0 462h480">
+</path>
+</g>
+<g>
+<path d="M484 0v170 M0 484h480">
+</path>
+</g>
+<g>
+<path d="M506 0v170 M0 506h480">
+</path>
+</g>
+<g>
+<path d="M528 0v170 M0 528h480">
+</path>
+</g>
+</g>
+<g transform="translate(257 81) rotate(-21)" stroke="#284ea2" stroke-width="1.25" fill="none">
+<g>
+<ellipse rx="74" ry="52" transform="translate(-120.9 0) rotate(0)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-117.8 2.68) rotate(2.4)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-114.7 5.35) rotate(4.8)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-111.60 7.98) rotate(7.20)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-108.5 10.57) rotate(9.6)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-105.4 13.08) rotate(12)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-102.3 15.52) rotate(14.40)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-99.2 17.86) rotate(16.8)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-96.10 20.09) rotate(19.2)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-93 22.19) rotate(21.60)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-89.9 24.15) rotate(24)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-86.8 25.97) rotate(26.4)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-83.7 27.62) rotate(28.80)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-80.60 29.10) rotate(31.2)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-77.5 30.39) rotate(33.6)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-74.4 31.50) rotate(36)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-71.3 32.41) rotate(38.4)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-68.2 33.12) rotate(40.8)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-65.10 33.62) rotate(43.20)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-62 33.92) rotate(45.6)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-58.9 34.00) rotate(48)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-55.80 33.87) rotate(50.4)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-52.7 33.53) rotate(52.8)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-49.6 32.97) rotate(55.20)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-46.5 32.22) rotate(57.60)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-43.4 31.26) rotate(60)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-40.30 30.11) rotate(62.4)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-37.2 28.77) rotate(64.8)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-34.1 27.25) rotate(67.2)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-31 25.56) rotate(69.6)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-27.90 23.71) rotate(72)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-24.8 21.71) rotate(74.40)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-21.7 19.58) rotate(76.8)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-18.6 17.32) rotate(79.2)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-15.5 14.96) rotate(81.6)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-12.4 12.50) rotate(84)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-9.3 9.97) rotate(86.40)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-6.2 7.37) rotate(88.8)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(-3.1 4.73) rotate(91.2)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(0 2.06) rotate(93.6)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(3.1 -0.63) rotate(96)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(6.2 -3.31) rotate(98.40)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(9.3 -5.97) rotate(100.8)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(12.4 -8.59) rotate(103.2)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(15.5 -11.16) rotate(105.6)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(18.6 -13.66) rotate(108)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(21.7 -16.07) rotate(110.40)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(24.8 -18.39) rotate(112.8)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(27.90 -20.59) rotate(115.20)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(31 -22.66) rotate(117.6)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(34.1 -24.59) rotate(120)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(37.2 -26.36) rotate(122.40)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(40.30 -27.98) rotate(124.8)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(43.4 -29.41) rotate(127.20)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(46.5 -30.67) rotate(129.6)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(49.6 -31.73) rotate(132)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(52.7 -32.60) rotate(134.4)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(55.80 -33.26) rotate(136.80)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(58.9 -33.71) rotate(139.2)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(62 -33.96) rotate(141.6)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(65.10 -33.99) rotate(144)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(68.2 -33.81) rotate(146.4)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(71.3 -33.42) rotate(148.80)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(74.4 -32.82) rotate(151.2)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(77.5 -32.01) rotate(153.6)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(80.60 -31.01) rotate(156)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(83.7 -29.81) rotate(158.4)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(86.8 -28.43) rotate(160.80)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(89.9 -26.87) rotate(163.2)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(93 -25.14) rotate(165.6)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(96.10 -23.25) rotate(168)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(99.2 -21.22) rotate(170.4)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(102.3 -19.06) rotate(172.80)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(105.4 -16.78) rotate(175.2)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(108.5 -14.40) rotate(177.6)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(111.60 -11.92) rotate(180)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(114.7 -9.37) rotate(182.4)">
+</ellipse>
+</g>
+<g>
+<ellipse rx="74" ry="52" transform="translate(117.8 -6.76) rotate(184.80)">
+</ellipse>
+</g>
+</g>
+<circle cx="76" cy="61" r="10" fill="#244fa9">
+</circle>
+<circle cx="406" cy="108" r="18" fill="#fff1cb">
+</circle>
+<rect width="480" height="166" fill="url(#lb)">
+</rect>
+</svg>

@@ -758,3 +758,13 @@
     max-height: calc(100dvh - 88px);
   }
 }
+
+.content-editor-workspace .inline-format-toolbar {
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--line);
+  border-radius: var(--ui-radius);
+}
+.content-editor-workspace .doc-block:focus-within {
+  box-shadow: inset 2px 0 var(--accent);
+}

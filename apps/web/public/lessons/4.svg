@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 166" preserveAspectRatio="xMidYMid slice">
+<defs>
+<pattern id="lb" patternUnits="userSpaceOnUse" width="3" height="3">
+<circle cx="1" cy="1" r=".55" fill="black" opacity=".12">
+</circle>
+</pattern>
+</defs>
+<rect width="480" height="166" fill="#acdadd">
+</rect>
+<g stroke="#6099a4" stroke-width=".6">
+<g>
+<path d="M-310 0l330 166 M-10 0l-330 166">
+</path>
+</g>
+<g>
+<path d="M-250 0l330 166 M50 0l-330 166">
+</path>
+</g>
+<g>
+<path d="M-190 0l330 166 M110 0l-330 166">
+</path>
+</g>
+<g>
+<path d="M-130 0l330 166 M170 0l-330 166">
+</path>
+</g>
+<g>
+<path d="M-70 0l330 166 M230 0l-330 166">
+</path>
+</g>
+<g>
+<path d="M-10 0l330 166 M290 0l-330 166">
+</path>
+</g>
+<g>
+<path d="M50 0l330 166 M350 0l-330 166">
+</path>
+</g>
+<g>
+<path d="M110 0l330 166 M410 0l-330 166">
+</path>
+</g>
+<g>
+<path d="M170 0l330 166 M470 0l-330 166">
+</path>
+</g>
+<g>
+<path d="M230 0l330 166 M530 0l-330 166">
+</path>
+</g>
+<g>
+<path d="M290 0l330 166 M590 0l-330 166">
+</path>
+</g>
+<g>
+<path d="M350 0l330 166 M650 0l-330 166">
+</path>
+</g>
+<g>
+<path d="M410 0l330 166 M710 0l-330 166">
+</path>
+</g>
+<g>
+<path d="M470 0l330 166 M770 0l-330 166">
+</path>
+</g>
+</g>
+<g transform="translate(-33 65)">
+<path d="M-40 0L0 -20L40 0L0 20Z" fill="#e3f8ee">
+</path>
+<path d="M-40 0L0 20V180H-40" fill="#3b96a3">
+</path>
+<path d="M40 0L0 20V180H40" fill="#135569">
+</path>
+</g>
+<g transform="translate(48 95)">
+<path d="M-40 0L0 -20L40 0L0 20Z" fill="#e3f8ee">
+</path>
+<path d="M-40 0L0 20V180H-40" fill="#3b96a3">
+</path>
+<path d="M40 0L0 20V180H40" fill="#135569">
+</path>
+</g>
+<g transform="translate(129 54)">
+<path d="M-40 0L0 -20L40 0L0 20Z" fill="#e3f8ee">
+</path>
+<path d="M-40 0L0 20V180H-40" fill="#3b96a3">
+</path>
+<path d="M40 0L0 20V180H40" fill="#135569">
+</path>
+</g>
+<g transform="translate(210 30)">
+<path d="M-40 0L0 -20L40 0L0 20Z" fill="#e3f8ee">
+</path>
+<path d="M-40 0L0 20V180H-40" fill="#3b96a3">
+</path>
+<path d="M40 0L0 20V180H40" fill="#135569">
+</path>
+</g>
+<g transform="translate(291 65)">
+<path d="M-40 0L0 -20L40 0L0 20Z" fill="#e3f8ee">
+</path>
+<path d="M-40 0L0 20V180H-40" fill="#3b96a3">
+</path>
+<path d="M40 0L0 20V180H40" fill="#135569">
+</path>
+</g>
+<g transform="translate(372 97)">
+<path d="M-40 0L0 -20L40 0L0 20Z" fill="#e3f8ee">
+</path>
+<path d="M-40 0L0 20V180H-40" fill="#3b96a3">
+</path>
+<path d="M40 0L0 20V180H40" fill="#135569">
+</path>
+</g>
+<g transform="translate(453 68)">
+<path d="M-40 0L0 -20L40 0L0 20Z" fill="#e3f8ee">
+</path>
+<path d="M-40 0L0 20V180H-40" fill="#3b96a3">
+</path>
+<path d="M40 0L0 20V180H40" fill="#135569">
+</path>
+</g>
+<g transform="translate(257 92)">
+<path d="M-40 0L0 -20L40 0L0 20Z" fill="#fdd673">
+</path>
+<path d="M-40 0L0 20V180H-40" fill="#e7a338">
+</path>
+<path d="M40 0L0 20V180H40" fill="#d17528">
+</path>
+</g>
+<rect width="480" height="166" fill="url(#lb)">
+</rect>
+</svg>

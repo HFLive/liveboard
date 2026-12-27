@@ -8,6 +8,8 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   getMe,
+  listClassrooms,
+  listFiles,
   listNotifications,
   markAllNotificationsRead,
   setNotificationRead,
@@ -24,6 +26,8 @@ vi.mock("@/lib/api", () => ({
   apiResourceUrl: (path: string) => path,
   archiveNotification: vi.fn(),
   getMe: vi.fn(),
+  listClassrooms: vi.fn(),
+  listFiles: vi.fn(),
   listNotifications: vi.fn(),
   markAllNotificationsRead: vi.fn(),
   setNotificationRead: vi.fn(),
@@ -70,6 +74,39 @@ describe("AppNav", () => {
     vi.restoreAllMocks();
   });
 
+  it("loads search results on demand and keeps the available results when a source fails", async () => {
+    vi.mocked(listClassrooms).mockRejectedValueOnce(new Error("error"));
+    vi.mocked(listFiles).mockResolvedValueOnce({
+      files: [{ id: "doc-1", title: "高等数学教案" }],
+    } as Awaited<ReturnType<typeof listFiles>>);
+    render(<AppNav />);
+    expect(listClassrooms).not.toHaveBeenCalled();
+    expect(listFiles).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { ctrlKey: true, key: "k" });
+    const input = await screen.findByRole("textbox", {
+      name: "输入课堂或文档名称",
+    });
+    expect(
+      await screen.findByRole("link", { name: "高等数学教案" }),
+    ).toHaveAttribute("href", "/app/content/doc-1");
+    expect(screen.getByRole("alert")).toHaveTextContent("部分内容加载失败");
+    fireEvent.change(input, { target: { value: "物理" } });
+    expect(screen.queryByRole("link", { name: "高等数学教案" })).toBeNull();
+  });
+  it.each(["/app/teaching/lesson/edit", "/app/exercises/quiz/submissions"])(
+    "keeps classroom navigation active on %s",
+    (pathname) => {
+      navigationState.pathname = pathname;
+      render(<AppNav />);
+      expect(screen.getByRole("link", { name: "课堂" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      expect(
+        screen.getByRole("button", { name: "打开主菜单" }),
+      ).toHaveTextContent("课堂");
+    },
+  );
   it.each(["/app/ai", "/app/library"])(
     "keeps document navigation active for its tool route %s",
     (pathname) => {

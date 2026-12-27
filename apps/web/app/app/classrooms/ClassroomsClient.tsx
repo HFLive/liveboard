@@ -1,8 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useEffect, useMemo, useState } from "react";
-import { Plus, X } from "lucide-react";
+import {
+  FormEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  ChevronDown,
+  ChevronRight,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Pin,
+  Plus,
+  X,
+} from "lucide-react";
 import type {
   ClassroomMemberRole,
   ClassroomSummary,
@@ -15,19 +30,27 @@ import {
   listClassrooms,
   listVisibilityUsers,
 } from "@/lib/api";
-import { classroomDetail } from "@/lib/routes";
+import { ClassroomSpace, type Draft } from "./ClassroomSpace";
+import { WorkspaceSearch } from "@/components/app-shell/WorkspaceSearch";
+import { LessonArt } from "./LessonArt";
+import type { useRouter } from "next/navigation";
+import { classroomDetail, type ClassroomDetailTab } from "@/lib/routes";
 import { IdentityName } from "@/components/IdentityName";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import {
   FeedbackNotice,
   useFeedbackNotice,
 } from "@/components/system/FeedbackNotice";
 import {
   ClassroomDialog,
-  ClassroomRoleBadge,
   ClassroomSearch,
   ClassroomSelect,
 } from "./ClassroomControls";
@@ -37,30 +60,53 @@ type DraftRole = ClassroomMemberRole | "none";
 /** 管理员可查看的课堂范围：实际参与（课堂成员）或全部可见课堂。 */
 type ClassroomListView = "joined" | "all";
 
-function ClassroomCardSkeletons() {
-  return (
-    <>
-      {Array.from({ length: 4 }, (_, index) => (
-        <div
-          aria-hidden="true"
-          className="classroom-row classroom-row-skeleton"
-          key={index}
-        >
-          <span className="classroom-skeleton-head">
-            <span className="skeleton-block classroom-skeleton-title" />
-            <span className="skeleton-block classroom-skeleton-role" />
-          </span>
-          <span className="skeleton-block classroom-skeleton-description" />
-          <span className="classroom-skeleton-stats">
-            <span className="skeleton-block classroom-skeleton-stat" />
-          </span>
-        </div>
-      ))}
-    </>
+export function ClassroomsClient({
+  children,
+  currentId,
+  router,
+}: {
+  children?: ReactNode;
+  currentId?: string;
+  router?: ReturnType<typeof useRouter>;
+}) {
+  const [tab, setTab] = useState<ClassroomDetailTab>("announcements");
+  const [picker, setPicker] = useState(false);
+  const [collapsed, collapse] = useState(false);
+  const [pinned, setPinned] = useState<string[]>([]);
+  const [pinsOnly, onlyPins] = useState(false);
+  const [folded, fold] = useState<string[]>([]);
+  const [drafts, updateDrafts] = useState<Record<string, Draft>>({});
+  const saveDraft = (id: string, draft?: Draft) =>
+    updateDrafts((old) => {
+      const next = { ...old };
+      if (draft) next[id] = draft;
+      else delete next[id];
+      return next;
+    });
+  const setSummary = useCallback(
+    ({
+      id,
+      name,
+      description,
+      role,
+      deckCount,
+      exerciseCount,
+    }: ClassroomSummary) =>
+      setClassrooms((old) =>
+        old.map((item) =>
+          item.id === id
+            ? { ...item, name, description, role, deckCount, exerciseCount }
+            : item,
+        ),
+      ),
+    [],
   );
-}
+  const remove = (id: string) => {
+    setClassrooms((list) => list.filter((r) => r.id !== id));
+    if (pinned.includes(id)) pin(id);
+    saveDraft(id);
+  };
 
-export function ClassroomsClient() {
   const [classrooms, setClassrooms] = useState<ClassroomSummary[]>([]);
   const [users, setUsers] = useState<UserSummary[]>([]);
   const [tags, setTags] = useState<UserTagSummary[]>([]);
@@ -87,14 +133,76 @@ export function ClassroomsClient() {
         ? classrooms.filter((classroom) => classroom.role !== "administrator")
         : classrooms;
     const value = query.trim().toLowerCase();
+    const visible = items
+      .filter((r) => !pinsOnly || pinned.includes(r.id))
+      .sort(
+        (x, y) => Number(pinned.includes(y.id)) - Number(pinned.includes(x.id)),
+      );
     return value
-      ? items.filter((classroom) =>
+      ? visible.filter((classroom) =>
           `${classroom.name} ${classroom.description ?? ""}`
             .toLowerCase()
             .includes(value),
         )
-      : items;
-  }, [classrooms, query, view]);
+      : visible;
+  }, [classrooms, query, view, pinned, pinsOnly]);
+  const active = classrooms.find((r) => r.id === currentId);
+  const storageKey = (id: string) => "liveboard:classroom-pins:" + id;
+  function pin(id: string) {
+    const ids = pinned.includes(id)
+      ? pinned.filter((x) => x !== id)
+      : [...pinned, id];
+    setPinned(ids);
+    if (meId)
+      try {
+        localStorage.setItem(storageKey(meId), JSON.stringify(ids));
+      } catch {
+        setError("浏览器未允许保存置顶设置，本次仍然有效。");
+      }
+  }
+  const first =
+    classrooms.find(
+      (r) => r.role !== "administrator" && pinned.includes(r.id),
+    ) ?? classrooms.find((r) => r.role !== "administrator");
+  useEffect(() => {
+    if (!currentId && first && router)
+      router.replace(classroomDetail(first.id));
+  }, [currentId, first, router]);
+  useEffect(() => {
+    setPicker(false);
+    if (active?.role === "administrator") setView("all");
+  }, [currentId, active?.role]);
+  useEffect(() => {
+    const move = (e: KeyboardEvent) => {
+      if (
+        !router ||
+        !e.altKey ||
+        !["ArrowDown", "ArrowUp"].includes(e.key) ||
+        document.querySelector('[role="dialog"]') ||
+        (e.target instanceof Element &&
+          e.target.closest("input,textarea,select,[contenteditable]"))
+      )
+        return;
+      const order = (["teacher", "student", "administrator"] as const).flatMap(
+        (role) => filtered.filter((r) => r.role === role),
+      );
+      const pos = order.findIndex((r) => r.id === currentId),
+        next = order[pos + (e.key === "ArrowDown" ? 1 : -1)];
+      if (pos >= 0 && next) {
+        e.preventDefault();
+        router.push(
+          classroomDetail(
+            next.id,
+            next.role === "student" && tab === "members"
+              ? "announcements"
+              : tab,
+          ),
+        );
+      }
+    };
+    window.addEventListener("keydown", move);
+    return () => window.removeEventListener("keydown", move);
+  }, [filtered, router, tab, currentId]);
 
   const filteredUsers = useMemo(() => {
     const value = memberQuery.trim().toLowerCase();
@@ -122,28 +230,52 @@ export function ClassroomsClient() {
   }, [roles]);
 
   useEffect(() => {
+    let active = true;
     Promise.all([listClassrooms(), getMe()])
       .then(async ([classroomResult, meResult]) => {
+        if (!active) return;
         setClassrooms(classroomResult.classrooms);
         const isAdmin = ["super_admin", "admin"].includes(
           meResult.user.systemRole,
         );
         setMeId(meResult.user.id);
+        try {
+          const saved: unknown = JSON.parse(
+            localStorage.getItem(storageKey(meResult.user.id)) ?? "[]",
+          );
+          if (Array.isArray(saved))
+            setPinned(saved.filter((id) => typeof id === "string"));
+        } catch {
+          /* Storage is optional. */
+        }
+        if (
+          isAdmin &&
+          classroomResult.classrooms.every((r) => r.role === "administrator")
+        )
+          setView("all");
         setCanCreate(isAdmin);
         // 课堂列表已可用时就结束主区域的加载状态。成员目录只供新建弹窗使用，
-        // 不应让列表骨架与真实课堂卡片同时存在。
+        // 不应让目录骨架与真实课堂同时存在。
         setLoading(false);
         if (isAdmin) {
           const userResult = await listVisibilityUsers();
+          if (!active) return;
           setUsers(userResult.users);
           setTags(userResult.tags);
         }
       })
-      .catch((caught) =>
-        setError(caught instanceof Error ? caught.message : "加载课堂失败"),
+      .catch(
+        (caught) =>
+          active &&
+          setError(caught instanceof Error ? caught.message : "加载课堂失败"),
       )
-      .finally(() => setLoading(false));
-  }, []);
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [setError]);
 
   function openCreate() {
     // 默认把创建者设为教师：管理员创建课堂后只有教师能继续管理，
@@ -151,6 +283,7 @@ export function ClassroomsClient() {
     setRoles((current) =>
       meId && !(meId in current) ? { ...current, [meId]: "teacher" } : current,
     );
+    setPicker(false);
     setShowCreate(true);
   }
 
@@ -189,7 +322,13 @@ export function ClassroomsClient() {
       setDescription("");
       setRoles({});
       setShowCreate(false);
+      setMemberQuery("");
+      setMemberTagFilter("all");
       setMessage("课堂已创建");
+      setQuery("");
+      onlyPins(false);
+      fold([]);
+      router?.push(classroomDetail(result.classroom.id));
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "创建课堂失败");
     } finally {
@@ -197,96 +336,240 @@ export function ClassroomsClient() {
     }
   }
 
-  return (
-    <div className="workspace classrooms-workspace">
-      <FeedbackNotice notice={errorNotice} tone="error" />
-      <FeedbackNotice notice={messageNotice} tone="success" />
-      <div className="list-toolbar classrooms-toolbar">
+  const directory = (
+    <>
+      <header className="course-directory-head">
+        <strong>我的课堂</strong>
+        {canCreate && (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="新建课堂"
+            title="新建课堂"
+            onClick={openCreate}
+          >
+            <Plus />
+          </Button>
+        )}
+      </header>
+      <div className="course-find">
         <ClassroomSearch
           aria-label="搜索课堂"
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="搜索课堂"
+          placeholder="查找课堂"
           value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            fold([]);
+          }}
         />
-        {canCreate ? (
-          <div className="classrooms-toolbar-actions">
-            <div
-              aria-label="课堂范围"
-              className="classrooms-view-switch"
-              role="group"
-            >
-              <Button
-                aria-pressed={view === "joined"}
-                variant={view === "joined" ? "secondary" : "ghost"}
-                onClick={() => setView("joined")}
-                type="button"
-              >
-                我参与的
-              </Button>
-              <Button
-                aria-pressed={view === "all"}
-                variant={view === "all" ? "secondary" : "ghost"}
-                onClick={() => setView("all")}
-                type="button"
-              >
-                全部
-              </Button>
-            </div>
-            <Button
-              aria-label="新建课堂"
-              className="mobile-icon-action"
-              onClick={openCreate}
-              title="新建课堂"
-              type="button"
-            >
-              <Plus aria-hidden="true" className="button-icon" />
-              <span className="classroom-action-label">新建课堂</span>
-            </Button>
-          </div>
-        ) : null}
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label="只看置顶课堂"
+          title="只看置顶课堂"
+          aria-pressed={pinsOnly}
+          onClick={() => onlyPins(!pinsOnly)}
+        >
+          <Pin />
+        </Button>
       </div>
-
-      <section className="classroom-list" aria-label="课堂列表">
-        {loading ? (
+      {canCreate && (
+        <div
+          role="group"
+          aria-label="课堂范围"
+          className="classrooms-view-switch"
+        >
+          {(["joined", "all"] as const).map((key) => (
+            <Button
+              variant="ghost"
+              size="sm"
+              key={key}
+              aria-pressed={view === key}
+              onClick={() => setView(key)}
+            >
+              {key === "joined" ? "我参与的" : "全部"}
+            </Button>
+          ))}
+        </div>
+      )}
+      <section aria-label="课堂列表" className="course-list">
+        {loading && (
           <>
             <span className="sr-only" role="status">
               正在加载课堂
             </span>
-            <ClassroomCardSkeletons />
+            {Array.from({ length: 4 }, (_, i) => (
+              <div
+                key={i}
+                className="classroom-row-skeleton skeleton-block"
+                aria-hidden="true"
+              />
+            ))}
           </>
-        ) : null}
-        {filtered.map((classroom) => (
-          <Link
-            className="classroom-row"
-            href={classroomDetail(classroom.id)}
-            key={classroom.id}
-          >
-            <span className="classroom-row-head">
-              <strong>{classroom.name}</strong>
-              <ClassroomRoleBadge role={classroom.role} />
-            </span>
-            {classroom.description ? (
-              <small className="classroom-row-desc">
-                {classroom.description}
-              </small>
-            ) : null}
-            <span className="classroom-row-stats">
-              课件 {classroom.deckCount} · 练习 {classroom.exerciseCount}
-            </span>
-          </Link>
-        ))}
-        {!loading && filtered.length === 0 ? (
-          <div className="empty-panel classroom-empty">
+        )}
+        {(["teacher", "student", "administrator"] as const).map(
+          (role, index) => {
+            const rows = filtered.filter((r) => r.role === role);
+            const expanded = !folded.includes(role);
+            return rows.length ? (
+              <section key={role}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="course-group"
+                  aria-expanded={expanded}
+                  onClick={() =>
+                    fold(
+                      expanded
+                        ? [...folded, role]
+                        : folded.filter((k) => k !== role),
+                    )
+                  }
+                >
+                  <ChevronDown />
+                  {["我教的", "我学的", "其他课堂"][index]}{" "}
+                  <span>{rows.length}</span>
+                </Button>
+                {expanded &&
+                  rows.map((r) => (
+                    <Link
+                      className="course-entry"
+                      aria-current={r.id === currentId ? "page" : undefined}
+                      key={r.id}
+                      onClick={() => setPicker(false)}
+                      href={classroomDetail(
+                        r.id,
+                        role === "student" && tab === "members"
+                          ? "announcements"
+                          : tab,
+                      )}
+                      title={r.name}
+                    >
+                      <LessonArt name={r.name} />
+                      <span>
+                        <strong>{r.name}</strong>
+                        <small>
+                          {r.description ||
+                            `课件 ${r.deckCount} · 练习 ${r.exerciseCount}`}
+                        </small>
+                      </span>
+                      {pinned.includes(r.id) && <Pin aria-label="置顶" />}
+                    </Link>
+                  ))}
+              </section>
+            ) : null;
+          },
+        )}
+        {!loading && !filtered.length && (
+          <div className="empty-panel">
             <strong>{classrooms.length ? "没有匹配的课堂" : "暂无课堂"}</strong>
-            <span>
-              {canCreate
-                ? "新建课堂并指派教师和学生。"
-                : "管理员将你加入课堂后，会显示在这里。"}
-            </span>
+            {classrooms.length > 0 && (
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  setQuery("");
+                  onlyPins(false);
+                  setView("all");
+                }}
+              >
+                显示全部
+              </Button>
+            )}
           </div>
-        ) : null}
+        )}
       </section>
-
+    </>
+  );
+  return (
+    <div className="course-space" data-collapsed={collapsed}>
+      <FeedbackNotice notice={errorNotice} tone="error" />
+      <FeedbackNotice notice={messageNotice} tone="success" />
+      <aside className="course-directory">{directory}</aside>
+      <section className="course-canvas">
+        <header className="course-bar">
+          <Button
+            className="course-collapse"
+            size="icon"
+            variant="ghost"
+            title={collapsed ? "展开侧栏" : "收起侧栏"}
+            aria-label={collapsed ? "展开侧栏" : "收起侧栏"}
+            onClick={() => collapse(!collapsed)}
+          >
+            {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+          </Button>
+          <Button
+            className="course-switch"
+            variant="ghost"
+            aria-label="切换课堂"
+            onClick={() => setPicker(true)}
+          >
+            切换课堂
+            <ChevronDown />
+          </Button>
+          {active && (
+            <>
+              <ChevronRight />
+              <strong>{active.name}</strong>
+              <WorkspaceSearch toolbar />
+              <Button
+                variant="ghost"
+                size="icon"
+                className="course-pin"
+                aria-pressed={pinned.includes(active.id)}
+                aria-label={
+                  pinned.includes(active.id) ? "取消置顶" : "置顶课堂"
+                }
+                title={pinned.includes(active.id) ? "取消置顶" : "置顶课堂"}
+                onClick={() => pin(active.id)}
+              >
+                <Pin />
+              </Button>
+            </>
+          )}
+        </header>
+        {currentId ? (
+          <ClassroomSpace.Provider
+            value={{
+              setTab,
+              setSummary,
+              remove,
+              drafts,
+              saveDraft,
+            }}
+          >
+            {children}
+          </ClassroomSpace.Provider>
+        ) : loading || first ? (
+          <div
+            className="skeleton-block course-placeholder"
+            aria-label="正在打开课堂"
+          />
+        ) : (
+          <div className="empty-panel">
+            <strong>{classrooms.length ? "选择课堂" : "暂无课堂"}</strong>
+            <span>
+              {classrooms.length
+                ? "切换课堂以查看课件和公告。"
+                : canCreate
+                  ? "新建课堂并指派教师和学生。"
+                  : "管理员将你加入课堂后，会显示在这里。"}
+            </span>
+            {canCreate && (
+              <Button onClick={openCreate}>
+                <Plus />
+                创建课堂
+              </Button>
+            )}
+          </div>
+        )}
+      </section>
+      <Dialog open={picker} onOpenChange={setPicker}>
+        <DialogContent className="course-sheet">
+          <DialogTitle>切换课堂</DialogTitle>
+          {directory}
+        </DialogContent>
+      </Dialog>
       {showCreate ? (
         <ClassroomDialog
           className="classroom-create-modal"

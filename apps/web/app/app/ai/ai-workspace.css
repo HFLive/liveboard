@@ -1,11 +1,11 @@
 .ai-workspace {
-  width: min(1540px, 100%);
+  width: 100%;
   min-width: 0;
 }
 
 .ai-workspace .ai-workbench {
   position: relative;
-  grid-template-columns: minmax(218px, 242px) minmax(0, 1fr);
+  grid-template-columns: var(--aside-width) minmax(0, 1fr);
   gap: 0;
   height: calc(100dvh - 48px);
   min-height: 620px;
@@ -33,14 +33,14 @@
   border: 0;
   border-right: 1px solid var(--line);
   border-radius: 0;
-  background: #f7f6f3;
+  background: var(--aside-bg);
   box-shadow: none;
 }
 
 .ai-workspace .ai-sidebar-primary {
   display: grid;
   gap: 6px;
-  padding: 12px 10px 14px;
+  padding: 18px 15px 14px;
 }
 
 .ai-workspace .ai-sidebar-back-link {
@@ -74,12 +74,12 @@
   height: 18px;
   padding: 3px;
   border-radius: 50%;
-  background: #e8e6e1;
+  background: var(--fill-hover);
 }
 
 .ai-workspace .ai-sidebar-new:hover:not(:disabled),
 .ai-workspace .ai-sidebar-new.active {
-  background: #eceae6;
+  background: var(--fill-active);
 }
 
 .ai-workspace .ai-history-search {
@@ -280,13 +280,14 @@
   z-index: 4;
   min-height: 62px;
   border: 0;
-  background: rgba(247, 246, 243, 0.9);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
   padding: 10px 18px 10px 22px;
   backdrop-filter: blur(10px);
 }
 
-.ai-workspace .ai-chat-title {
+.ai-workspace .ai-chat-toolbar > .ai-chat-title {
   display: flex;
+  width: 100%;
   align-items: center;
   gap: 8px;
   min-width: 0;
@@ -378,7 +379,7 @@
 
 .ai-workspace .chat-bubble.user .chat-message-body {
   border-radius: 18px;
-  background: #f1f0ed;
+  background: var(--accent-soft);
   padding: 13px 17px;
 }
 
@@ -464,13 +465,13 @@
 
 .ai-workspace .chat-source-link:hover {
   border-color: var(--line-strong);
-  background: #f5f3ef;
+  background: var(--fill-hover);
   color: var(--text);
 }
 
 .ai-workspace .chat-source-link.unavailable {
   border-style: dashed;
-  background: #f6f4f0;
+  background: var(--fill-subtle);
   color: var(--muted);
   cursor: default;
 }
@@ -489,9 +490,9 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border: 1px solid #dfdad0;
+  border: 1px solid var(--line);
   border-radius: 13px;
-  background: #f5f2ec;
+  background: var(--accent-soft);
   color: var(--accent-dark);
 }
 
@@ -525,9 +526,9 @@
 
 .ai-workspace .ai-suggestion-list button {
   min-height: 48px;
-  border: 1px solid #e2dfd9;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface);
   color: var(--text-soft);
   padding: 10px 13px;
   font-size: 13px;
@@ -536,7 +537,7 @@
 }
 
 .ai-workspace .ai-suggestion-list button:hover:not(:disabled) {
-  border-color: #cbc6bd;
+  border-color: var(--line-strong);
   background: var(--fill-subtle);
   color: var(--text);
 }
@@ -546,12 +547,10 @@
   margin: 0 auto 8px;
   gap: 8px;
   border: 1px solid var(--line-strong);
-  border-radius: 24px;
-  background: #fff;
+  border-radius: 16px;
+  background: var(--surface);
   padding: 13px 13px 10px 18px;
-  box-shadow:
-    0 16px 38px rgba(51, 45, 35, 0.09),
-    0 2px 8px rgba(51, 45, 35, 0.05);
+  box-shadow: var(--shadow-sm);
 }
 
 .ai-workspace .home-ai-composer:focus-within {
@@ -640,6 +639,7 @@
 
   .ai-workspace .ai-chat-back-link {
     display: inline-flex;
+    margin: 0;
   }
 
   .ai-workspace .ai-workbench {
@@ -672,7 +672,7 @@
     inset: 0;
     display: block;
     border: 0;
-    background: rgba(35, 31, 25, 0.28);
+    background: var(--veil);
     opacity: 0;
     pointer-events: none;
     transition: opacity 180ms ease;
@@ -690,6 +690,9 @@
 
   .ai-workspace .ai-sidebar-toggle {
     display: grid;
+    flex: none;
+    width: 40px;
+    height: 40px;
   }
 
   .ai-workspace .home-ai-messages {

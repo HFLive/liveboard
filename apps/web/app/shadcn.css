@@ -13,7 +13,7 @@
 @theme inline {
   --color-background: var(--bg);
   --color-foreground: var(--text);
-  --color-primary: var(--text);
+  --color-primary: var(--accent-dark);
   --color-primary-foreground: var(--surface);
   --color-secondary: var(--fill-subtle);
   --color-secondary-foreground: var(--text);
@@ -107,7 +107,7 @@
  * migration. Shared variants own the appearance of migrated action controls. */
 :is(body, .workspace) [data-slot="button"].button[data-variant="default"] {
   border-color: transparent;
-  background: var(--text);
+  background: var(--accent-dark);
   color: var(--surface);
   box-shadow: none;
 }
@@ -128,7 +128,7 @@
 
 :is(body, .workspace)
   [data-slot="button"].button[data-variant="default"]:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--text) 85%, var(--surface));
+  background: var(--accent);
   color: var(--surface);
 }
 

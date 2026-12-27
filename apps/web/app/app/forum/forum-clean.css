@@ -14,7 +14,7 @@
   align-items: start;
   gap: 28px;
   width: 100%;
-  max-width: 1004px;
+  max-width: none;
   margin-inline: auto;
 }
 
@@ -24,9 +24,9 @@
 }
 
 .forum-category-sidebar h2 {
-  margin: 0 8px 8px;
-  color: var(--muted);
-  font-size: 12px;
+  margin: 0 8px 18px;
+  color: var(--text);
+  font-size: 17px;
   font-weight: 650;
   line-height: 1.4;
 }
@@ -42,12 +42,12 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 34px;
+  min-height: 39px;
   border: 0;
   border-radius: 7px;
   background: transparent;
   color: var(--text-soft);
-  padding: 7px 8px;
+  padding: 9px 12px;
   font: inherit;
   font-size: 13px;
   text-align: left;
@@ -61,7 +61,7 @@
 
 .forum-category-nav button.active {
   background: var(--fill-active);
-  color: var(--text);
+  color: var(--accent-dark);
   font-weight: 650;
 }
 
@@ -80,7 +80,7 @@
 .forum-home .forum-feed {
   position: static;
   width: 100%;
-  max-width: 820px;
+  max-width: 1000px;
   min-width: 0;
   overflow: visible;
   border: 0;
@@ -1329,5 +1329,20 @@
 
   .forum-lightbox-nav.next {
     right: 8px;
+  }
+}
+
+@media (min-width: 821px) {
+  .forum-category-sidebar {
+    position: sticky;
+    top: var(--page-gutter);
+    max-height: calc(100dvh - 2 * var(--page-gutter));
+    overflow: auto;
+  }
+  .forum-home .forum-topic {
+    padding-block: 18px;
+  }
+  .forum-category-nav button {
+    font-size: 14px;
   }
 }

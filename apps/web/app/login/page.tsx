@@ -16,8 +16,9 @@ export default async function LoginPage({
   return (
     <main className="login-wrap">
       <aside className="login-aside">
+        <span className="lesson-art" data-art="0" aria-hidden="true" />
         <Link className="login-brand-link" href="/">
-          <SiteBrandMark tone="dark" />
+          <SiteBrandMark tone="light" />
           <strong>LiveBoard</strong>
         </Link>
         <div className="login-aside-copy">

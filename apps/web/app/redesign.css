@@ -7,37 +7,41 @@
  */
 
 :root {
-  --bg: #f7f6f3;
-  --page-gutter: 20px;
+  --bg: #ffffff;
+  --page-gutter: 22px;
   --panel: #ffffff;
-  --panel-soft: #f2f0eb;
-  /* 统一填充层级：输入框/信息块、列表 hover、选中按下 */
-  --fill-subtle: #f3f2f1;
-  --fill-hover: #efeeeb;
-  --fill-active: #eae8e6;
+  --panel-soft: #f3f7f4;
+  --fill-subtle: #f5f8f6;
+  --fill-hover: #eff4f1;
+  --fill-active: #dfede5;
   --surface: #ffffff;
   --surface-raised: #ffffff;
-  --rail: #24231f;
-  --rail-ink: #f7f4ed;
-  --rail-muted: #b9b3a8;
-  --text: #24231f;
-  --text-soft: #49453f;
-  --muted: #6a645d;
-  --line: #e5e2dc;
-  --line-strong: #d8d5ce;
-  --accent: #b7791f;
-  --accent-dark: #875514;
-  --accent-soft: #f7edd8;
-  --ui-input: #8c8a84;
-  --ui-ring: #77716a;
-  --ui-radius: 10px;
-  --role-tag-teacher-border: #c5ad7b;
-  --role-tag-student-border: #a8a39a;
+  --rail: #124f3c;
+  --rail-ink: #ffffff;
+  --rail-muted: #d2e7df;
+  --nav-bg: #edf3ef;
+  --aside-bg: #f8faf8;
+  --aside-width: clamp(244px, 19.7vw, 295px);
+  --nav-width: 78px;
+  --workspace-inset: clamp(24px, 3.4vw, 62px);
+  --text: #192b26;
+  --text-soft: #41534d;
+  --muted: #61736b;
+  --line: #e5ebe7;
+  --line-strong: #d2dfd7;
+  --accent: #217457;
+  --accent-dark: #124f3c;
+  --accent-soft: #e8f3ed;
+  --ui-input: #d5e0da;
+  --ui-ring: var(--text-soft);
+  --ui-radius: 9px;
+  --role-tag-teacher-border: #e7ca88;
+  --role-tag-student-border: #b3c3bb;
   --danger: #b13a3a;
   --danger-soft: #fff0ef;
-  --code: #f1eee7;
-  --focus: #b7791f;
-  --focus-ring: rgba(183, 121, 31, 0.24);
+  --code: var(--fill-hover);
+  --focus: var(--accent);
+  --focus-ring: rgba(33, 116, 87, 0.2);
   --warning: #a66a16;
   --warning-soft: #fff6df;
   --badge-gold: #865d09;
@@ -83,7 +87,7 @@ body {
 }
 
 ::selection {
-  background: rgba(183, 121, 31, 0.2);
+  background: var(--fill-active);
   color: var(--text);
 }
 
@@ -1852,7 +1856,7 @@ button:disabled {
   aspect-ratio: 40 / 7;
   overflow: hidden;
   border-radius: 12px;
-  background: linear-gradient(135deg, #e8e4da, #d9ddd7);
+  background: var(--hero-bg) url(/lessons/0.svg) center 56% / cover no-repeat;
   color: var(--muted);
 }
 
@@ -1906,7 +1910,7 @@ button:disabled {
 .user-profile-banner {
   width: 100%;
   aspect-ratio: 40 / 7;
-  background: linear-gradient(135deg, #e7e2d8 0%, #d4dcd6 100%);
+  background: var(--hero-bg) url(/lessons/0.svg) center 56% / cover no-repeat;
 }
 
 .user-profile-banner img {
@@ -2597,7 +2601,7 @@ button:disabled {
   }
 }
 
-/* Warm editorial revision: flat surfaces, plain hierarchy, amber accents. */
+/* Flat workspaces and compact headings */
 
 body,
 .app-frame {

@@ -33,12 +33,13 @@ export function SubmissionsClient({
 }) {
   const [submissions, setSubmissions] = useState<SubmissionSummary[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [scores, setScores] = useState<Record<string, number>>({});
+  const [scores, setScores] = useState<Record<string, number | "">>({});
   const [feedback, setFeedback] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"pending" | "graded">("pending");
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [exerciseTitle, setExerciseTitle] = useState("练习");
   const [classroomId, setClassroomId] = useState("");
@@ -73,9 +74,15 @@ export function SubmissionsClient({
         (submission) => submission.id === selectedSubmission.id,
       )
     : -1;
+  const nextPending =
+    filter === "pending" && filteredSubmissions.length > 1
+      ? filteredSubmissions[(selectedIndex + 1) % filteredSubmissions.length]
+      : null;
   const unscoredCount =
     selectedSubmission?.answers.filter(
-      (answer) => scores[answer.id] === undefined && answer.score === null,
+      (answer) =>
+        scores[answer.id] === "" ||
+        (scores[answer.id] === undefined && answer.score === null),
     ).length ?? 0;
 
   async function load() {
@@ -99,9 +106,11 @@ export function SubmissionsClient({
   }
 
   useEffect(() => {
-    load().catch((caught) => {
-      setError(caught instanceof Error ? caught.message : "加载提交失败");
-    });
+    load()
+      .catch((caught) => {
+        setError(caught instanceof Error ? caught.message : "加载提交失败");
+      })
+      .finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exerciseSetId]);
 
@@ -137,12 +146,14 @@ export function SubmissionsClient({
         feedback: feedback[submission.id],
         answers: submission.answers.map((answer) => ({
           answerId: answer.id,
-          score: scores[answer.id] ?? answer.score ?? 0,
+          score: Number(scores[answer.id] ?? answer.score ?? 0),
           feedback: feedback[answer.id],
         })),
       });
       setMessage("批改已保存");
       await load();
+      if (nextPending) setSelectedId(nextPending.id);
+      else if (filter === "pending") setMobilePane("queue");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "批改失败");
     } finally {
@@ -188,9 +199,21 @@ export function SubmissionsClient({
           <div className="panel-head compact">
             <div>
               <h2>提交队列</h2>
-              <span className="muted">{pendingCount} 份待批改</span>
+              {!loading && (
+                <span className="muted">
+                  {pendingCount} 份待批改 · 共 {submissions.length} 份
+                </span>
+              )}
             </div>
           </div>
+          {submissions.length > 0 && (
+            <progress
+              className="review-progress"
+              aria-label="批改进度"
+              value={submissions.length - pendingCount}
+              max={submissions.length}
+            />
+          )}
           <div className="review-queue-tools">
             <label className="search-field compact-search-field">
               <Search aria-hidden="true" />
@@ -256,7 +279,13 @@ export function SubmissionsClient({
                 </b>
               </div>
             ))}
-            {filteredSubmissions.length === 0 ? (
+            {loading ? (
+              <div
+                className="skeleton-block review-loading"
+                role="status"
+                aria-label="正在加载提交"
+              />
+            ) : filteredSubmissions.length === 0 ? (
               <div className="empty-panel">
                 <strong>
                   {submissions.length === 0 ? "暂无提交" : "没有匹配结果"}
@@ -276,7 +305,9 @@ export function SubmissionsClient({
             mobilePane === "detail" ? "mobile-pane-active" : ""
           }`}
         >
-          {selectedSubmission ? (
+          {loading ? (
+            <div className="skeleton-block review-loading" />
+          ) : selectedSubmission ? (
             <form
               className="review-form"
               onSubmit={(event) => void onGrade(event, selectedSubmission)}
@@ -300,7 +331,7 @@ export function SubmissionsClient({
                   <p className="muted">
                     {submissionStatusLabel(selectedSubmission.status)} ·{" "}
                     {selectedSubmission.score === null
-                      ? `待批改/${selectedSubmission.maxScore}`
+                      ? `满分 ${selectedSubmission.maxScore} 分`
                       : `${selectedSubmission.score}/${selectedSubmission.maxScore}`}
                   </p>
                 </div>
@@ -341,7 +372,11 @@ export function SubmissionsClient({
                   ) : null}
                   <Button className="button" disabled={saving} type="submit">
                     <CheckCircle2 aria-hidden="true" className="button-icon" />
-                    {saving ? "保存中" : "保存批改"}
+                    {saving
+                      ? "保存中"
+                      : nextPending
+                        ? "保存并批改下一份"
+                        : "保存批改"}
                   </Button>
                 </div>
               </div>
@@ -366,7 +401,7 @@ export function SubmissionsClient({
                       <div className="answer-body">
                         <span>作答</span>
                         <p>{formatAnswer(answer.answerJson)}</p>
-                        {answer.question?.answerJson !== undefined ? (
+                        {answer.question?.answerJson != null ? (
                           <small>
                             参考答案：{formatAnswer(answer.question.answerJson)}
                           </small>
@@ -382,11 +417,15 @@ export function SubmissionsClient({
                             onChange={(event) =>
                               setScores((current) => ({
                                 ...current,
-                                [answer.id]: Number(event.target.value),
+                                [answer.id]:
+                                  event.target.value === ""
+                                    ? ""
+                                    : Number(event.target.value),
                               }))
                             }
                             type="number"
-                            value={scores[answer.id] ?? answer.score ?? 0}
+                            placeholder="未评分"
+                            value={scores[answer.id] ?? answer.score ?? ""}
                           />
                         </label>
                         <label className="label">
@@ -403,6 +442,39 @@ export function SubmissionsClient({
                           />
                         </label>
                       </div>
+                      {answer.question &&
+                        Number.isInteger(answer.question.score) &&
+                        answer.question.score > 0 && (
+                          <div
+                            role="group"
+                            aria-label={`第 ${index + 1} 题快捷评分`}
+                            className="quick-scores"
+                          >
+                            {scoreOptions(answer.question.score).map(
+                              (value) => (
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="secondary"
+                                  key={value}
+                                  aria-pressed={
+                                    (scores[answer.id] ?? answer.score) ===
+                                    value
+                                  }
+                                  disabled={saving}
+                                  onClick={() =>
+                                    setScores((current) => ({
+                                      ...current,
+                                      [answer.id]: value,
+                                    }))
+                                  }
+                                >
+                                  {value} 分
+                                </Button>
+                              ),
+                            )}
+                          </div>
+                        )}
                     </section>
                   ))}
                 </div>
@@ -426,6 +498,18 @@ export function SubmissionsClient({
                   />
                 </label>
               </div>
+              <Button
+                type="submit"
+                className="review-bottom-save"
+                disabled={saving}
+              >
+                <CheckCircle2 aria-hidden="true" />
+                {saving
+                  ? "保存中"
+                  : nextPending
+                    ? "保存并批改下一份"
+                    : "保存批改"}
+              </Button>
             </form>
           ) : (
             <div className="empty-panel">
@@ -466,4 +550,11 @@ function formatAnswer(answer: unknown): string {
   }
 
   return JSON.stringify(answer);
+}
+
+function scoreOptions(max: number) {
+  return [
+    0,
+    ...Array.from({ length: Math.min(5, max) }, (_, i) => max - i).reverse(),
+  ];
 }

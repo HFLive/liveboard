@@ -238,24 +238,15 @@ describe("responsive workspace contracts", () => {
     );
   });
 
-  it("keeps classroom search on the first mobile row and actions below it", () => {
-    expect(classroomsCss).toMatch(/\.classrooms-workspace\s*{[\s\S]*?gap: 0/);
-    expect(classroomsCss).toMatch(
-      /\.workspace \.classrooms-toolbar\s*{[\s\S]*?padding-bottom: 8px/,
+  it("keeps the classroom directory off the mobile canvas and actions together", () => {
+    const studio = readFileSync("app/app/classrooms/studio.css", "utf8");
+    expect(studio).toMatch(
+      /@media \(max-width: 760px\)[\s\S]*?\.course-directory,[\s\S]*?\.course-collapse\s*{\s*display: none/,
     );
-    expect(classroomsCss).toMatch(
-      /\.classrooms-toolbar \.classroom-search\s*{[\s\S]*?grid-column: 1;[\s\S]*?grid-row: 1/,
+    expect(studio).toMatch(
+      /\.classroom-content-toolbar\s*{\s*flex-flow: row wrap/,
     );
-    expect(classroomsCss).toMatch(
-      /\.classrooms-toolbar-actions\s*{[\s\S]*?grid-column: 1 \/ -1;[\s\S]*?grid-row: 2/,
-    );
-    expect(classroomsCss).toMatch(
-      /\.classroom-content-toolbar > \.mobile-icon-action\s*{[\s\S]*?grid-column: 2;[\s\S]*?grid-row: 1/,
-    );
-    expect(classroomsCss).toMatch(/\.classroom-list\s*{[\s\S]*?padding-top: 0/);
-    expect(classroomsCss).toMatch(
-      /@media \(max-width: 760px\)[\s\S]*?\.classroom-detail-head\s*{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) auto;[\s\S]*?align-items: center/,
-    );
+    expect(studio).toContain(".course-sheet");
     expect(classroomsCss).toMatch(
       /\.classroom-resource-link\s*{[\s\S]*?padding: 1px 2px;[\s\S]*?max-width: calc\(100% \+ 4px\);[\s\S]*?line-height: 1\.4/,
     );

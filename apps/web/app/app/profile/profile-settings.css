@@ -55,12 +55,15 @@
 }
 
 .profile-settings .profile-banner-preview {
-  border-radius: 8px;
-  background: var(--fill-subtle);
+  border-radius: 13px;
+}
+.profile-settings .profile-banner-preview > svg {
+  display: none;
 }
 
 .profile-settings .workbench-side {
   gap: 0;
+  background: var(--aside-bg);
   border-left: 1px solid var(--line);
 }
 
