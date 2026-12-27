@@ -1,4 +1,4 @@
-/* 登录页：左侧深色品牌面版 + 右侧表单栏；窄屏时面版收成品牌条，表单整宽铺开。 */
+/* 登录页：左侧品牌面版 + 右侧表单栏；窄屏时面版收成品牌条，表单整宽铺开。 */
 
 .login-wrap {
   display: grid;
@@ -9,14 +9,17 @@
   padding: 0;
 }
 
-/* —— 品牌面版（深色，取自应用侧边栏的墨色） —— */
+/* 与课堂共用风景插画。 */
 
 .login-aside {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 32px;
-  background: var(--rail);
-  color: var(--rail-ink);
+  background: var(--hero-bg);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--hero-ink);
   padding: 28px 44px 30px;
 }
 
@@ -25,7 +28,7 @@
   align-items: center;
   gap: 9px;
   justify-self: start;
-  color: var(--rail-ink);
+  color: var(--hero-ink);
   text-decoration: none;
 }
 
@@ -57,7 +60,7 @@
 
 .login-aside-sub {
   margin: 14px 0 0;
-  color: var(--rail-muted);
+  color: var(--text-soft);
   font-size: 14px;
   line-height: 1.8;
 }
@@ -67,7 +70,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  color: var(--rail-muted);
+  color: var(--text-soft);
   font-size: 13px;
 }
 
@@ -75,12 +78,12 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--rail-muted);
+  color: var(--text-soft);
   text-decoration: none;
 }
 
 .login-aside-foot a:hover {
-  color: var(--rail-ink);
+  color: var(--hero-ink);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -336,5 +339,59 @@
 @media (max-width: 460px) {
   .login-main {
     padding: 32px 20px 40px;
+  }
+}
+
+.login-aside .lesson-art {
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  width: 100%;
+  height: 51%;
+  border-radius: 0;
+  background-position: 83% bottom;
+  mask-image: linear-gradient(transparent, black 54%);
+}
+.login-aside .login-aside-foot,
+.login-aside .login-aside-foot a {
+  color: var(--surface);
+  text-shadow: 0 1px 4px var(--hero-ink);
+}
+.login-aside-copy {
+  padding-bottom: 20vh;
+}
+.login-aside .login-aside-statement {
+  font-size: clamp(28px, 3vw, 44px);
+  max-width: 10em;
+  line-height: 1.4;
+}
+.login-column .login-form .input {
+  background: var(--fill-subtle);
+  border-radius: var(--ui-radius);
+  border-color: var(--line);
+}
+.login-column .login-form .input:focus {
+  border-color: var(--text-soft);
+}
+.login-column .login-form .login-submit {
+  background: var(--accent-dark);
+  color: var(--surface);
+}
+@media (max-width: 900px) {
+  .login-aside {
+    min-height: 135px;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0;
+  }
+  .login-aside .lesson-art {
+    inset: 0 0 0 auto;
+    width: 80%;
+    height: 100%;
+    mask-image: linear-gradient(90deg, transparent 12%, black 75%);
+  }
+  .login-aside .login-brand-link {
+    position: relative;
+    z-index: 1;
   }
 }

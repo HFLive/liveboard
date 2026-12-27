@@ -1,27 +1,34 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  FileText,
+  BookOpen,
+  NotebookPen,
+  MessagesSquare,
+} from "lucide-react";
 import "./home.css";
 import { SiteBrandMark } from "@/components/app-shell/SiteBrandMark";
 import { ButtonLink } from "@/components/ui/button";
 
 const FEATURES = [
   {
-    index: "01",
+    Icon: FileText,
     title: "资料",
     description: "课程文档与附件资料。",
   },
   {
-    index: "02",
+    Icon: BookOpen,
     title: "课件",
     description: "跟随课堂进度翻页展示。",
   },
   {
-    index: "03",
+    Icon: NotebookPen,
     title: "练习",
     description: "在线作答，客观题自动评分。",
   },
   {
-    index: "04",
+    Icon: MessagesSquare,
     title: "论坛",
     description: "课程相关的提问与讨论。",
   },
@@ -41,29 +48,35 @@ export default function HomePage() {
       </nav>
 
       <section className="marketing-hero">
-        <h1>
-          这里是 HFLive 的
-          <span className="marketing-keep">
-            教学平台<span className="marketing-period">。</span>
-          </span>
-        </h1>
-        <p className="marketing-lede">
-          课程资料、课堂课件与在线练习，使用课程团队提供的账号登录。
-        </p>
-        <div className="marketing-actions">
-          <ButtonLink
-            className="home-primary-button"
-            render={<Link href="/login" />}
-          >
-            登录
-            <ArrowRight aria-hidden="true" className="button-icon right" />
-          </ButtonLink>
+        <div className="welcome">
+          <span className="lesson-art" data-art="0" aria-hidden="true" />
+          <div>
+            <h1>
+              这里是 HFLive 的
+              <span className="marketing-keep">
+                教学平台<span className="marketing-period">。</span>
+              </span>
+            </h1>
+            <p className="marketing-lede">
+              课程资料、课堂课件与在线练习，使用课程团队提供的账号登录。
+            </p>
+            <div className="marketing-actions">
+              <ButtonLink
+                className="home-primary-button"
+                render={<Link href="/login" />}
+              >
+                登录
+                <ArrowRight aria-hidden="true" className="button-icon right" />
+              </ButtonLink>
+            </div>
+          </div>
         </div>
-
         <div className="marketing-index">
           {FEATURES.map((feature) => (
-            <article key={feature.index}>
-              <span aria-hidden="true">{feature.index}</span>
+            <article key={feature.title}>
+              <span aria-hidden="true">
+                <feature.Icon />
+              </span>
               <h3>{feature.title}</h3>
               <p>{feature.description}</p>
             </article>

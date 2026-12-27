@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 166" preserveAspectRatio="xMidYMid slice">
+<defs>
+<pattern id="lb" patternUnits="userSpaceOnUse" width="3" height="3">
+<circle cx="1" cy="1" r=".55" fill="black" opacity=".12">
+</circle>
+</pattern>
+</defs>
+<rect width="480" height="166" fill="#f7dca6">
+</rect>
+<g>
+<g transform="translate(-9 0)">
+<circle cx="41.5" cy="41.5" r="41.5" fill="#f7b43c">
+</circle>
+<path transform="translate(0 83) rotate(0 41.5 41.5)" d="M0 0H83A83 83 0 0 1 0 83Z" fill="#363732">
+</path>
+</g>
+</g>
+<g>
+<g transform="translate(74 0)">
+<circle cx="41.5" cy="124.5" r="41.5" fill="#363732">
+</circle>
+<path transform="translate(0 0) rotate(90 41.5 41.5)" d="M0 0H83A83 83 0 0 1 0 83Z" fill="#ec852e">
+</path>
+</g>
+</g>
+<g>
+<g transform="translate(157 0)">
+<circle cx="41.5" cy="41.5" r="41.5" fill="#fff4d1">
+</circle>
+<path transform="translate(0 83) rotate(180 41.5 41.5)" d="M0 0H83A83 83 0 0 1 0 83Z" fill="#d26626">
+</path>
+</g>
+</g>
+<g>
+<g transform="translate(240 0)">
+<circle cx="41.5" cy="124.5" r="41.5" fill="#cf5d26">
+</circle>
+<path transform="translate(0 0) rotate(0 41.5 41.5)" d="M0 0H83A83 83 0 0 1 0 83Z" fill="#fff4d1">
+</path>
+</g>
+</g>
+<g>
+<g transform="translate(323 0)">
+<circle cx="41.5" cy="41.5" r="41.5" fill="#363732">
+</circle>
+<path transform="translate(0 83) rotate(90 41.5 41.5)" d="M0 0H83A83 83 0 0 1 0 83Z" fill="#ed8627">
+</path>
+</g>
+</g>
+<g>
+<g transform="translate(406 0)">
+<circle cx="41.5" cy="124.5" r="41.5" fill="#fff4d1">
+</circle>
+<path transform="translate(0 0) rotate(180 41.5 41.5)" d="M0 0H83A83 83 0 0 1 0 83Z" fill="#f7b43c">
+</path>
+</g>
+</g>
+<path d="M159 166L240 83H159" fill="#40382a">
+</path>
+<rect width="480" height="166" fill="url(#lb)">
+</rect>
+</svg>

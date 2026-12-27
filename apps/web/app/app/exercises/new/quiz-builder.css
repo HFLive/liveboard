@@ -790,3 +790,14 @@
     max-height: calc(100dvh - 88px);
   }
 }
+
+@media (min-width: 1041px) {
+  .workspace.quiz-builder .quiz-setting-pane {
+    padding: 16px 20px;
+    border-left: 1px solid var(--line);
+    background: var(--aside-bg);
+  }
+  .quiz-builder .quiz-rule-row:has(input:checked) {
+    color: var(--accent-dark);
+  }
+}

@@ -24,12 +24,12 @@
 }
 
 .toolbar strong {
-  font-size: 14px;
+  font-size: 17px;
 }
 
 .toolbar span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .tools {
@@ -45,18 +45,18 @@
 
 .segments button,
 .markAll {
-  min-height: 30px;
+  min-height: 36px;
   border: 0;
   border-radius: 8px;
   background: transparent;
   color: var(--text-soft);
   padding: 5px 9px;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .segments button[aria-pressed="true"] {
   background: var(--fill-active);
-  color: var(--text);
+  color: var(--accent-dark);
 }
 
 .segments button:hover,
@@ -70,13 +70,13 @@
 }
 
 .category select {
-  min-height: 30px;
+  min-height: 36px;
   border: 0;
   border-radius: 8px;
   background: var(--fill-subtle);
   color: var(--text-soft);
   padding: 5px 28px 5px 9px;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .feed {
@@ -98,7 +98,7 @@
 }
 
 .empty span {
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .skeleton {
@@ -122,7 +122,7 @@
   background: var(--fill-subtle);
   color: var(--text-soft);
   padding: 7px 12px;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 @keyframes message-pulse {

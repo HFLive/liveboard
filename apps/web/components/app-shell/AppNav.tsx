@@ -7,10 +7,10 @@ import {
   Bot,
   Bell,
   ChevronDown,
-  Files,
+  FileText,
   MessageSquare,
   MessagesSquare,
-  Presentation,
+  BookOpen,
   UserCircle,
   Users,
   X,
@@ -31,13 +31,14 @@ import {
 } from "@/lib/notifications";
 import { NotificationList } from "@/components/notifications/NotificationList";
 import { useContentOpenMode } from "@/components/app-shell/UserPreferencesProvider";
+import { WorkspaceSearch } from "./WorkspaceSearch";
 import { LogoutButton } from "./LogoutButton";
 import { SiteBrandMark } from "./SiteBrandMark";
 import { Button } from "@/components/ui/button";
 
 const navItems = [
-  { href: APP_ROUTES.classrooms, label: "课堂", Icon: Presentation },
-  { href: APP_ROUTES.content, label: "文档", Icon: Files },
+  { href: APP_ROUTES.classrooms, label: "课堂", Icon: BookOpen },
+  { href: APP_ROUTES.content, label: "文档", Icon: FileText },
   { href: APP_ROUTES.forum, label: "论坛", Icon: MessageSquare },
   { href: APP_ROUTES.privateChat, label: "私聊", Icon: MessagesSquare },
   { href: APP_ROUTES.admin, label: "管理", Icon: Users },
@@ -55,6 +56,12 @@ function isPrimaryNavActive(pathname: string, href: string) {
     return true;
   }
 
+  if (
+    href === APP_ROUTES.classrooms &&
+    (isActive(pathname, APP_ROUTES.teaching) ||
+      isActive(pathname, APP_ROUTES.exercises))
+  )
+    return true;
   return isActive(pathname, href);
 }
 
@@ -376,6 +383,7 @@ export function AppNav() {
       </nav>
 
       <div className="rail-footer">
+        <WorkspaceSearch />
         <Button
           variant="ghost"
           aria-expanded={activityOpen}

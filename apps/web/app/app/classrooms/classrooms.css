@@ -1,37 +1,3 @@
-.classrooms-workspace,
-.classroom-detail-workspace {
-  width: 100%;
-  min-width: 0;
-}
-
-.classrooms-workspace {
-  gap: 0;
-}
-
-.classroom-detail-workspace {
-  width: min(960px, 100%);
-}
-
-/* 工具栏贴齐工作区边缘（需覆盖 .workspace .list-toolbar 的 10px 横向内边距，
-   该全局选择器优先级为 (0,2,0)，这里用同等优先级 + 后置加载取胜）。
-   不画底线：页头下的强线是页面唯一的主分隔线，工具栏与列表之间用留白分层。 */
-.workspace .classrooms-toolbar,
-.workspace .classroom-content-toolbar {
-  padding: 4px 0 12px;
-}
-
-.workspace .classrooms-toolbar {
-  padding-bottom: 8px;
-}
-
-/* 管理员工具栏右侧：课堂范围切换 + 新建课堂。 */
-.classrooms-toolbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
 .classroom-resource-list,
 .classroom-member-list {
   display: flex;
@@ -44,143 +10,6 @@
   margin-top: 8px;
 }
 
-/* —— 课堂卡片 —— */
-
-.classroom-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 12px;
-  min-width: 0;
-  padding-top: 0;
-}
-
-.classroom-row {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-  padding: 15px 18px 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--fill-subtle) 34%, transparent);
-  color: var(--text);
-  text-decoration: none;
-  transition:
-    border-color 160ms ease,
-    background 160ms ease;
-}
-
-.classroom-row:hover {
-  border-color: var(--line-strong);
-  background: var(--fill-hover);
-}
-
-.classroom-row-skeleton {
-  min-height: 126px;
-  pointer-events: none;
-}
-
-.classroom-skeleton-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.classroom-skeleton-title {
-  width: 44%;
-  height: 16px;
-}
-
-.classroom-skeleton-role {
-  width: 46px;
-  height: 22px;
-  border-radius: var(--radius-pill);
-}
-
-.classroom-skeleton-description {
-  width: 68%;
-  height: 12px;
-}
-
-.classroom-skeleton-stats {
-  display: block;
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-
-.classroom-skeleton-stat {
-  display: block;
-  width: 34%;
-  height: 12px;
-}
-
-.classroom-row-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  min-width: 0;
-}
-
-.classroom-row-head strong {
-  overflow: hidden;
-  font-size: 15px;
-  font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.classroom-row-desc {
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 12.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.classroom-row-stats {
-  display: grid;
-  gap: 3px;
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 12px;
-}
-
-/* —— 课堂详情头 —— */
-
-.classroom-detail-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 4px 0 18px;
-  border-bottom: 1px solid var(--line-strong);
-}
-
-.classroom-detail-head h1 {
-  margin: 0;
-  font-size: 26px;
-  font-weight: 700;
-}
-
-.classroom-detail-head p {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 13.5px;
-}
-
-.classroom-detail-meta {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-/* —— 详情标签页：收缩为内容宽度，不再拉满 —— */
-
 .classroom-tabs {
   align-self: start;
   width: fit-content;
@@ -191,12 +20,6 @@
 
 .classroom-tabs [data-slot="tabs-trigger"]::after {
   display: none;
-}
-
-.classroom-tab-count {
-  margin-left: 5px;
-  color: var(--muted);
-  font-size: 11.5px;
 }
 
 .classroom-section-caption {
@@ -715,77 +538,7 @@
   background: var(--danger-soft);
 }
 
-.classroom-detail-head h1 {
-  overflow-wrap: anywhere;
-}
-
 @media (max-width: 760px) {
-  .workspace .classrooms-toolbar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .classrooms-toolbar .classroom-search {
-    grid-column: 1;
-    grid-row: 1;
-    width: 100%;
-  }
-
-  /* 手机端把课堂范围切换与新建课堂放在搜索框下一行。 */
-  .classrooms-toolbar-actions {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-content: flex-start;
-  }
-
-  .classroom-list {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-    padding-top: 0;
-  }
-
-  .classroom-detail-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .classroom-detail-head > div:first-child {
-    min-width: 0;
-  }
-
-  .classroom-detail-meta {
-    align-items: center;
-    width: auto;
-  }
-
-  .classroom-content-toolbar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .classroom-content-toolbar .classroom-search {
-    grid-column: 1;
-    grid-row: 1;
-    width: 100%;
-  }
-
-  .classroom-content-toolbar .classroom-section-caption {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    min-width: 0;
-  }
-
-  .classroom-content-toolbar > .mobile-icon-action {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
   .classroom-tabs {
     width: 100%;
     justify-content: flex-start;
@@ -819,7 +572,6 @@
     flex-direction: column;
   }
 
-  .classrooms-workspace [data-slot="button"],
   .classroom-detail-workspace [data-slot="button"],
   .classroom-dialog-form [data-slot="button"],
   .classroom-dialog-form [data-slot="select-trigger"] {
@@ -830,8 +582,7 @@
     display: none;
   }
 
-  .classroom-detail-workspace .mobile-icon-action,
-  .classrooms-workspace .mobile-icon-action {
+  .classroom-detail-workspace .mobile-icon-action {
     width: 44px;
     padding: 0;
   }

@@ -13,7 +13,7 @@
 
 .exercise-runner .runner-question {
   display: grid;
-  gap: 12px;
+  gap: 15px;
   border-bottom: 1px solid var(--line);
   padding: 16px;
   scroll-margin-top: 84px;
@@ -34,8 +34,8 @@
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   margin-top: 1px;
   border-radius: 7px;
   background: var(--fill-hover);
@@ -45,7 +45,7 @@
 }
 
 .exercise-runner .runner-question.answered .runner-question-index {
-  background: var(--accent-soft);
+  background: var(--fill-active);
   color: var(--accent-dark);
 }
 
@@ -57,7 +57,7 @@
 
 .exercise-runner .runner-question-title h3 {
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 650;
   line-height: 1.55;
 }
@@ -78,11 +78,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 0;
-  border: 1px solid var(--line-strong);
+  min-height: 42px;
+  border: 1px solid var(--line);
   border-radius: 10px;
   background: transparent;
-  padding: 9px 11px;
+  padding: 10px 14px;
   font-size: 13px;
   cursor: pointer;
 }
@@ -308,5 +308,14 @@
   .exercise-runner .mobile-submit-bar .button {
     width: auto;
     min-width: 120px;
+  }
+}
+
+@media (min-width: 1121px) {
+  .exercise-runner .workbench-side {
+    background: var(--aside-bg);
+  }
+  .exercise-runner .runner-question {
+    padding: 22px var(--workspace-inset);
   }
 }

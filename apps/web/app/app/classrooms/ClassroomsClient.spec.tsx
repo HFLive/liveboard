@@ -90,6 +90,30 @@ describe("ClassroomsClient loading", () => {
     expect(screen.getByRole("link", { name: /高等数学/ })).toBeTruthy();
   });
 
+  it("keeps pins scoped to the signed-in user and filters the directory", async () => {
+    const key = "liveboard:classroom-pins:admin-1";
+    vi.mocked(getMe).mockResolvedValue({
+      user: { id: "admin-1", systemRole: "member" },
+    } as Awaited<ReturnType<typeof getMe>>);
+    vi.mocked(listClassrooms).mockResolvedValue({
+      classrooms: [
+        classroom,
+        { ...classroom, id: "other", name: "语文", role: "student" },
+      ],
+    });
+    render(<ClassroomsClient currentId={classroom.id} />);
+    fireEvent.click(await screen.findByRole("button", { name: "置顶课堂" }));
+    expect(localStorage.getItem(key)).toBe(JSON.stringify([classroom.id]));
+    fireEvent.click(screen.getByRole("button", { name: "只看置顶课堂" }));
+    expect(screen.queryByRole("link", { name: /语文/ })).toBeNull();
+    expect(screen.getByRole("link", { name: /高等数学/ })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "取消置顶" }));
+    expect(screen.queryByRole("link", { name: /高等数学/ })).toBeNull();
+    localStorage.removeItem(key);
+  });
   it("defaults the creating admin to teacher and warns when not a teacher", async () => {
     vi.mocked(getMe).mockResolvedValue({
       user: { id: "admin-1", systemRole: "admin" },

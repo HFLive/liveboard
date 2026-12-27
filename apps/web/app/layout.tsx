@@ -6,6 +6,7 @@ import "./redesign.css";
 import "katex/dist/katex.min.css";
 import "./mobile.css";
 import "./shadcn.css";
+import "./studio.css";
 
 export const metadata: Metadata = {
   title: {
