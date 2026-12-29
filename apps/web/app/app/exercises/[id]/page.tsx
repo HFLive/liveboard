@@ -11,5 +11,5 @@ export default async function ExerciseDetailPage({
 }) {
   const { id } = await params;
 
-  return <ExerciseRunner exerciseSetId={id} />;
+  return <ExerciseRunner key={id} exerciseSetId={id} />;
 }

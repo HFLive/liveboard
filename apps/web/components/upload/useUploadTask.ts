@@ -29,6 +29,7 @@ export interface UploadJob {
 
 export interface UploadOutcome<T> {
   job: UploadJob;
+  taskId: string;
   result?: T;
   error?: unknown;
   cancelled: boolean;
@@ -139,7 +140,8 @@ export function useUploadTask() {
       });
       setTasks((current) => [...current, ...queued.map(({ task }) => task)]);
 
-      const outcomes: UploadOutcome<T>[] = jobs.map((job) => ({
+      const outcomes: UploadOutcome<T>[] = queued.map(({ job, task }) => ({
+        taskId: task.id,
         job,
         cancelled: false,
       }));
@@ -202,7 +204,9 @@ export function useUploadTask() {
               message: cancelled
                 ? "已取消并清理上传"
                 : caught instanceof Error
-                  ? caught.message
+                  ? caught.message === "Internal server error"
+                    ? "服务器暂时无法保存文件，请重试"
+                    : caught.message
                   : "上传失败",
             }));
             if (cancelled) scheduleDismiss(task.id);

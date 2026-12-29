@@ -1646,6 +1646,7 @@ export function ContentClient() {
     const canManageItemPermissions =
       canManagePins || (isFolder && item.folder.permission === "owner");
 
+    if (!canEditItem && !canManageItemPermissions && !canPinItem) return null;
     return renderResourceMenu(
       { id, targetType, surface },
       label,

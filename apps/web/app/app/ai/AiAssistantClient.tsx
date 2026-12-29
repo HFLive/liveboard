@@ -65,8 +65,7 @@ type ChatMessage = {
 const welcomeMessage: ChatMessage = {
   id: "welcome",
   role: "assistant",
-  content:
-    "你可以问我关于图书馆中资料的问题。我会优先基于你有权限访问的文件回答，并在回答后列出参考来源。",
+  content: "我会优先根据你有权查看的文档和资料回答，并列出参考来源。",
 };
 
 const promptSuggestions = [
@@ -93,6 +92,7 @@ export function AiAssistantClient() {
   const [question, setQuestion] = useState("");
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
   const [aiError, setAiError] = useState<string | null>(null);
+  const [statusFailed, setStatusFailed] = useState(false);
   const [aiStatus, setAiStatus] = useState<AiStatus | null>(null);
   const [usage, setUsage] = useState<AiUsageSummary | null>(null);
   const [usageFailed, setUsageFailed] = useState(false);
@@ -114,6 +114,7 @@ export function AiAssistantClient() {
       })
       .catch((caught) => {
         if (active) {
+          setStatusFailed(true);
           setError(
             caught instanceof Error ? caught.message : "加载 AI 状态失败",
           );
@@ -208,8 +209,11 @@ export function AiAssistantClient() {
     textarea.style.height = `${Math.min(textarea.scrollHeight, 160)}px`;
   }, [question]);
 
-  const aiUnavailableReason =
-    aiStatus && !aiStatus.available ? aiStatus.reason : null;
+  const aiUnavailableReason = statusFailed
+    ? "无法读取 AI 状态，请刷新页面重试。"
+    : aiStatus && !aiStatus.available
+      ? aiStatus.reason || "请联系管理员启用 AI 服务。"
+      : null;
   const activeConversation =
     conversations.find(
       (conversation) => conversation.id === activeConversationId,
@@ -733,7 +737,16 @@ export function AiAssistantClient() {
             </div>
           </header>
           <div className="home-ai-messages" ref={messagesContainerRef}>
-            {hasOnlyWelcome ? (
+            {hasOnlyWelcome && aiUnavailableReason ? (
+              <div className="ai-welcome" role="status">
+                <div>
+                  <h2>AI 暂不可用</h2>
+                  <p>{aiUnavailableReason}</p>
+                </div>
+              </div>
+            ) : hasOnlyWelcome && !aiStatus ? (
+              <InlineLoading label="正在读取 AI 状态" />
+            ) : hasOnlyWelcome ? (
               <div className="ai-welcome">
                 <span className="ai-welcome-mark" aria-hidden="true">
                   <Sparkles />
@@ -839,57 +852,63 @@ export function AiAssistantClient() {
             )}
           </div>
 
-          {aiUnavailableReason ? (
+          {!hasOnlyWelcome && aiUnavailableReason ? (
             <p className="ai-inline-notice">{aiUnavailableReason}</p>
           ) : null}
           {aiError ? <p className="ai-inline-error">{aiError}</p> : null}
 
-          <form className="home-ai-composer" onSubmit={onAsk}>
-            <AutoTextarea
-              ref={questionInputRef}
-              onChange={(event) => setQuestion(event.target.value)}
-              onKeyDown={(event) => {
-                if (
-                  event.key === "Enter" &&
-                  !event.shiftKey &&
-                  !event.nativeEvent.isComposing
-                ) {
-                  event.preventDefault();
-                  event.currentTarget.form?.requestSubmit();
-                }
-              }}
-              placeholder="询问资料中的专业问题..."
-              rows={1}
-              value={question}
-            />
-            <div className="composer-foot">
-              <div className="composer-actions">
-                {asking ? (
-                  <Button
-                    variant="secondary"
-                    className="button secondary"
-                    onClick={onStopAsking}
-                    type="button"
-                  >
-                    <Square aria-hidden="true" className="button-icon" />
-                    停止生成
-                  </Button>
-                ) : null}
-                <Button
-                  aria-label="发送消息"
-                  className="button composer-send-button"
-                  disabled={asking || !question.trim() || !aiStatus?.available}
-                  type="submit"
-                >
-                  <Send aria-hidden="true" className="button-icon" />
-                  <span>发送</span>
-                </Button>
-              </div>
-            </div>
-          </form>
-          <p className="ai-disclaimer">
-            AI 生成内容可能有误，请核对引用的资料。
-          </p>
+          {aiStatus?.available ? (
+            <>
+              <form className="home-ai-composer" onSubmit={onAsk}>
+                <AutoTextarea
+                  ref={questionInputRef}
+                  onChange={(event) => setQuestion(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (
+                      event.key === "Enter" &&
+                      !event.shiftKey &&
+                      !event.nativeEvent.isComposing
+                    ) {
+                      event.preventDefault();
+                      event.currentTarget.form?.requestSubmit();
+                    }
+                  }}
+                  placeholder="询问资料中的专业问题..."
+                  rows={1}
+                  value={question}
+                />
+                <div className="composer-foot">
+                  <div className="composer-actions">
+                    {asking ? (
+                      <Button
+                        variant="secondary"
+                        className="button secondary"
+                        onClick={onStopAsking}
+                        type="button"
+                      >
+                        <Square aria-hidden="true" className="button-icon" />
+                        停止生成
+                      </Button>
+                    ) : null}
+                    <Button
+                      aria-label="发送消息"
+                      className="button composer-send-button"
+                      disabled={
+                        asking || !question.trim() || !aiStatus?.available
+                      }
+                      type="submit"
+                    >
+                      <Send aria-hidden="true" className="button-icon" />
+                      <span>发送</span>
+                    </Button>
+                  </div>
+                </div>
+              </form>
+              <p className="ai-disclaimer">
+                AI 生成内容可能有误，请核对引用的资料。
+              </p>
+            </>
+          ) : null}
         </section>
       </section>
     </div>

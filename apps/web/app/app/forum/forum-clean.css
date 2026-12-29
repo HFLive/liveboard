@@ -291,7 +291,7 @@
   flex: 0 0 auto;
   border-radius: 5px;
   padding: 2px 5px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.2;
 }
@@ -465,7 +465,7 @@
 
 .forum-related-resources small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .forum-thread-detail .forum-thread-actions .button {
@@ -553,7 +553,7 @@
   background: var(--fill-active);
   color: var(--muted);
   padding: 2px 6px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
   line-height: 1.3;
 }
@@ -1344,5 +1344,14 @@
   }
   .forum-category-nav button {
     font-size: 14px;
+  }
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+  .workspace
+    .forum-publish-dropdown
+    > :is(.forum-publish-caret, .forum-submit-button) {
+    min-height: 44px;
+    min-width: 44px;
   }
 }

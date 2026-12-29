@@ -71,6 +71,9 @@ export function MigrationClient() {
     enabled: boolean;
     reason: string | null;
   } | null>(null);
+  const [incomingState, setIncomingState] = useState<
+    "loading" | "ready" | "failed"
+  >("loading");
   const [incoming, setIncoming] = useState<IncomingPackage[]>([]);
   const [jobs, setJobs] = useState<MigrationJobSummary[]>([]);
   const [selectedPackage, setSelectedPackage] = useState("");
@@ -92,12 +95,33 @@ export function MigrationClient() {
     (job) => job.status === "running" || job.status === "pending",
   );
 
+  const incomingRequest = useRef(0);
+  const refreshIncoming = useCallback(async () => {
+    const request = ++incomingRequest.current;
+    try {
+      const { packages } = await listMigrationIncoming();
+      if (request !== incomingRequest.current) return;
+      setIncoming(packages);
+      setIncomingState("ready");
+      // 选中的迁移包若已被移除（导入完成/服务器清理），清空选择，避免残留的
+      // 旧值让导入按钮保持可用、触发对已不存在来源的导入。
+      setSelectedPackage((current) =>
+        current && !packages.some((p) => p.name === current) ? "" : current,
+      );
+    } catch {
+      if (request !== incomingRequest.current) return;
+      setIncoming([]);
+      setSelectedPackage("");
+      setIncomingState("failed");
+    }
+  }, []);
   const refresh = useCallback(async () => {
-    const [infoResult, maintenanceResult, incomingResult, jobsResult] =
+    const packages = refreshIncoming();
+    const [infoResult, maintenanceResult, jobsResult] =
       await Promise.allSettled([
         getMigrationInfo(),
         getAdminMaintenance(),
-        listMigrationIncoming(),
+
         listMigrationJobs(),
       ]);
     if (infoResult.status === "fulfilled") {
@@ -113,17 +137,9 @@ export function MigrationClient() {
     }
     if (maintenanceResult.status === "fulfilled")
       setMaintenance(maintenanceResult.value.maintenance);
-    if (incomingResult.status === "fulfilled") {
-      const packages = incomingResult.value.packages;
-      setIncoming(packages);
-      // 选中的迁移包若已被移除（导入完成/服务器清理），清空选择，避免残留的
-      // 旧值让导入按钮保持可用、触发对已不存在来源的导入。
-      setSelectedPackage((current) =>
-        current && !packages.some((p) => p.name === current) ? "" : current,
-      );
-    }
     if (jobsResult.status === "fulfilled") setJobs(jobsResult.value.jobs);
-  }, []);
+    await packages;
+  }, [refreshIncoming]);
 
   useEffect(() => {
     void refresh();
@@ -517,7 +533,23 @@ export function MigrationClient() {
 
               <div className="import-package-list">
                 <span className="import-package-label">选择迁移包</span>
-                {incoming.length === 0 ? (
+                {incomingState === "loading" ? (
+                  <p role="status">正在读取迁移包…</p>
+                ) : incomingState === "failed" ? (
+                  <div role="alert">
+                    无法读取迁移包，请检查迁移目录配置和读取权限。
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => {
+                        setIncomingState("loading");
+                        void refreshIncoming();
+                      }}
+                    >
+                      重新读取
+                    </Button>
+                  </div>
+                ) : incoming.length === 0 ? (
                   <p className="muted">
                     incoming 目录为空，先上传或放入一个迁移包。
                   </p>

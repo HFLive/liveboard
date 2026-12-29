@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocalDraft } from "@/lib/use-local-draft";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useRef, useState } from "react";
@@ -28,7 +29,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export function NewForumThreadClient() {
+export function NewForumThreadClient({
+  initialCategory,
+}: {
+  initialCategory?: string;
+}) {
   const router = useRouter();
   const { tasks, uploadFiles, cancelUpload, dismissUpload } = useUploadTask();
   const [categories, setCategories] = useState<ForumCategorySummary[]>([]);
@@ -45,6 +50,18 @@ export function NewForumThreadClient() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // 菜单里的「匿名发布」点击时置位，随后触发的 submit 读取并复位。
+  const draft = useLocalDraft(
+    !loading && !createdTarget ? "post:" + (initialCategory ?? "all") : null,
+    title || body ? { title, body, categoryId } : null,
+    (saved) => {
+      if (typeof saved.title !== "string" || typeof saved.body !== "string")
+        return;
+      setTitle(saved.title);
+      setBody(saved.body);
+      if (categories.some((c) => c.id === saved.categoryId))
+        setCategoryId(saved.categoryId);
+    },
+  );
   const pendingAnonymousRef = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -58,7 +75,11 @@ export function NewForumThreadClient() {
         }
 
         setCategories(result.categories);
-        setCategoryId(result.categories[0]?.id ?? "");
+        setCategoryId(
+          result.categories.find((c) => c.id === initialCategory)?.id ??
+            result.categories[0]?.id ??
+            "",
+        );
       })
       .catch((caught) => {
         if (mounted) {
@@ -74,7 +95,7 @@ export function NewForumThreadClient() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [initialCategory]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -102,6 +123,7 @@ export function NewForumThreadClient() {
         const postId = result.thread.posts[0]?.id;
         if (!postId) throw new Error("帖子创建成功，但未找到正文");
         target = { threadId: result.thread.id, postId };
+        draft.clear();
         setCreatedTarget(target);
       }
 
@@ -164,6 +186,7 @@ export function NewForumThreadClient() {
             <fieldset className="forum-category-picker">
               <legend>选择版块</legend>
               <NativeSelect
+                aria-label="选择版块"
                 className="select"
                 disabled={loading || categories.length === 0}
                 onChange={(event) => setCategoryId(event.target.value)}
@@ -219,6 +242,11 @@ export function NewForumThreadClient() {
             value={images}
           />
 
+          {draft.available && (title || body) && (
+            <small className="muted">
+              文字草稿已保存在本机，图片需重新添加。
+            </small>
+          )}
           <div className="forum-new-actions">
             <ButtonLink
               variant="secondary"

@@ -31,15 +31,17 @@ describe("LogoutButton", () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
   });
 
-  it("returns to the home page even if the logout request fails", async () => {
+  it("keeps the page and offers a retry when logout fails", async () => {
     vi.mocked(logout).mockRejectedValue(new Error("network unavailable"));
     render(<LogoutButton />);
 
     fireEvent.click(screen.getByRole("button", { name: "退出登录" }));
 
-    await waitFor(() => {
-      expect(replace).toHaveBeenCalledWith("/");
-      expect(refresh).toHaveBeenCalledTimes(1);
-    });
+    expect(await screen.findByText("尚未退出登录")).toBeInTheDocument();
+    expect(replace).not.toHaveBeenCalled();
+    expect(refresh).not.toHaveBeenCalled();
+    vi.mocked(logout).mockResolvedValue({ ok: true });
+    fireEvent.click(screen.getByText("重新退出"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
   });
 });

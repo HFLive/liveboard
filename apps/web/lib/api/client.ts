@@ -41,7 +41,15 @@ export function shouldRedirectToLogin(status: number, path: string) {
 
 export function redirectToLoginOnUnauthorized(status: number, path: string) {
   if (shouldRedirectToLogin(status, path) && typeof window !== "undefined") {
-    window.location.replace("/login?reason=session-expired");
+    const params = new URLSearchParams({ reason: "session-expired" });
+    if (window.location.pathname.startsWith("/app/"))
+      params.set(
+        "returnTo",
+        window.location.pathname +
+          window.location.search +
+          window.location.hash,
+      );
+    window.location.replace("/login?" + params.toString());
   }
 }
 

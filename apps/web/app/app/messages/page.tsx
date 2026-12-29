@@ -4,6 +4,7 @@ import {
   NotificationsSkeleton,
 } from "./NotificationsClient";
 
+export const metadata = { title: "消息" };
 export default function MessagesPage() {
   return (
     <Suspense fallback={<NotificationsSkeleton />}>

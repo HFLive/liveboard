@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { ArrowLeft, X } from "lucide-react";
 import {
@@ -10,15 +10,22 @@ import {
   listMySubmissions,
   SubmissionSummary,
   submitExerciseSet,
+  newAttemptId,
 } from "@/lib/api";
 import {
   formatDateTime,
   questionTypeLabel,
   submissionStatusLabel,
 } from "@/lib/labels";
-import { classroomDetail } from "@/lib/routes";
+import { APP_ROUTES, classroomDetail } from "@/lib/routes";
 import { AutoTextarea } from "@/components/AutoTextarea";
-import { InlineLoading, Spinner } from "@/components/system/Loading";
+import { useLocalDraft } from "@/lib/use-local-draft";
+import {
+  ResourceUnavailable,
+  resourceError,
+} from "@/components/system/ResourceUnavailable";
+import { SkeletonRows } from "@/components/system/ProgressiveLoading";
+import { Spinner } from "@/components/system/Loading";
 import { WorkbenchDialog } from "@/components/ui/workbench-dialog";
 import { Button } from "@/components/ui/button";
 import { DialogTitle } from "@/components/ui/dialog";
@@ -103,23 +110,54 @@ export function ExerciseRunner({ exerciseSetId }: { exerciseSetId: string }) {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [draftReady, setDraftReady] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [reload, setReload] = useState(0);
+  const [history, setHistory] = useState<"loading" | "ready" | "failed">(
+    "loading",
+  );
+  const [submittedAnswers, setSubmittedAnswers] = useState<AnswerState | null>(
+    null,
+  );
+  const [receipt, setReceipt] = useState<string | null>(null);
+  const [retrying, setRetrying] = useState(false);
+  const [attemptId, setAttemptId] = useState<string | null>(null);
+  const sending = useRef(false);
   const [showSubmitConfirmation, setShowSubmitConfirmation] = useState(false);
   const now = Date.now();
   const hasNotStarted =
     !!exerciseSet?.openAt && new Date(exerciseSet.openAt).getTime() > now;
   const hasEnded =
     !!exerciseSet?.dueAt && new Date(exerciseSet.dueAt).getTime() < now;
-  const alreadySubmitted =
-    !!exerciseSet &&
-    !exerciseSet.allowMultipleSubmissions &&
-    submissions.length > 0;
-  const canSubmit =
-    !!exerciseSet && !hasNotStarted && !hasEnded && !alreadySubmitted;
   const latestSubmission = submissions[0] ?? null;
+  const reviewing =
+    !!latestSubmission &&
+    (!exerciseSet?.allowMultipleSubmissions ||
+      hasEnded ||
+      (!retrying && !Object.keys(answers).length));
+  const canSubmit =
+    !!exerciseSet?.canSubmit &&
+    !hasNotStarted &&
+    !hasEnded &&
+    !reviewing &&
+    history === "ready" &&
+    (!receipt || retrying);
+  const shownAnswers: AnswerState =
+    submittedAnswers ??
+    (reviewing && latestSubmission
+      ? Object.fromEntries(
+          latestSubmission.answers.map((a) => [
+            a.questionId,
+            typeof a.answerJson === "boolean" ||
+            typeof a.answerJson === "string" ||
+            Array.isArray(a.answerJson)
+              ? a.answerJson
+              : "",
+          ]),
+        )
+      : answers);
   const answeredCount =
     exerciseSet?.questions.filter((question) =>
-      isAnswered(question, answers[question.id]),
+      isAnswered(question, shownAnswers[question.id]),
     ).length ?? 0;
   const unansweredCount = (exerciseSet?.questions.length ?? 0) - answeredCount;
   const unansweredRequired =
@@ -131,45 +169,55 @@ export function ExerciseRunner({ exerciseSetId }: { exerciseSetId: string }) {
   const progress = exerciseSet?.questions.length
     ? Math.round((answeredCount / exerciseSet.questions.length) * 100)
     : 0;
-  const draftKey = `liveboard:exercise-draft:${exerciseSetId}`;
-
+  const draft = useLocalDraft(
+    "answer:" + exerciseSetId,
+    Object.keys(answers).length ? { answers, attemptId } : null,
+    (saved) => {
+      if (saved.answers && typeof saved.answers === "object") {
+        setAnswers(saved.answers);
+        setAttemptId(saved.attemptId);
+      }
+    },
+  );
   useEffect(() => {
-    Promise.all([
-      getExerciseSet(exerciseSetId),
-      listMySubmissions(exerciseSetId),
-    ])
-      .then(([exerciseResult, submissionResult]) => {
-        setExerciseSet(exerciseResult.exerciseSet);
-        setSubmissions(submissionResult.submissions);
-        try {
-          const storedDraft = window.localStorage.getItem(draftKey);
-          if (storedDraft) {
-            setAnswers(JSON.parse(storedDraft) as AnswerState);
-          }
-        } catch {
-          window.localStorage.removeItem(draftKey);
+    let active = true;
+    if (!exerciseSet) {
+      getExerciseSet(exerciseSetId)
+        .then((r) => {
+          if (active) setExerciseSet(r.exerciseSet);
+        })
+        .catch((err) => {
+          if (active) setLoadError(resourceError("练习", err));
+        });
+    }
+    return () => {
+      active = false;
+    };
+  }, [exerciseSetId, reload, exerciseSet]);
+  useEffect(() => {
+    let active = true;
+    setHistory("loading");
+    listMySubmissions(exerciseSetId)
+      .then(({ submissions: rows }) => {
+        if (!active) return;
+        if (receipt && !rows.some((s) => s.id === receipt)) {
+          setHistory("failed");
+          return;
         }
-        setDraftReady(true);
+        setSubmittedAnswers(null);
+        setSubmissions(rows);
+        setHistory("ready");
       })
-      .catch((caught) => {
-        setError(caught instanceof Error ? caught.message : "加载练习失败");
+      .catch(() => {
+        if (active) setHistory("failed");
       });
-  }, [draftKey, exerciseSetId]);
-
-  useEffect(() => {
-    if (!draftReady) {
-      return;
-    }
-
-    if (Object.keys(answers).length === 0) {
-      window.localStorage.removeItem(draftKey);
-      return;
-    }
-
-    window.localStorage.setItem(draftKey, JSON.stringify(answers));
-  }, [answers, draftKey, draftReady]);
+    return () => {
+      active = false;
+    };
+  }, [exerciseSetId, reload, receipt]);
 
   function setAnswer(questionId: string, value: string | string[] | boolean) {
+    setAttemptId(null);
     setAnswers((current) => ({
       ...current,
       [questionId]: value,
@@ -210,6 +258,8 @@ export function ExerciseRunner({ exerciseSetId }: { exerciseSetId: string }) {
       return;
     }
 
+    if (sending.current) return;
+    sending.current = true;
     setLoading(true);
     setError(null);
     setMessage(null);
@@ -222,29 +272,60 @@ export function ExerciseRunner({ exerciseSetId }: { exerciseSetId: string }) {
           getAnswerValue(question, answers),
         ),
       }));
-      const result = await submitExerciseSet(exerciseSet.id, payload);
-      const submission = result.submission;
-      const [submissionResult, refreshedExercise] = await Promise.all([
-        listMySubmissions(exerciseSet.id),
-        getExerciseSet(exerciseSet.id),
-      ]);
-      setSubmissions(submissionResult.submissions);
-      setExerciseSet(refreshedExercise.exerciseSet);
-      setAnswers({});
+      const id = attemptId ?? newAttemptId();
+      setAttemptId(id);
+      const { submission } = await submitExerciseSet(
+        exerciseSet.id,
+        payload,
+        id,
+      );
       setShowSubmitConfirmation(false);
-      window.localStorage.removeItem(draftKey);
+      setHistory("loading");
+      setSubmittedAnswers(answers);
+      setReceipt(submission.id);
+      setRetrying(false);
+      setAnswers({});
+      setAttemptId(null);
+      draft.clear();
       setMessage(
         submission.score === null
           ? `已提交，状态：${submissionStatusLabel(submission.status)}`
           : `已提交，得分：${submission.score}/${submission.maxScore}`,
       );
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "提交失败");
+      setError(
+        caught instanceof Error && /[\u4e00-\u9fff]/.test(caught.message)
+          ? caught.message
+          : "未能确认提交结果，请检查网络后重试",
+      );
     } finally {
+      sending.current = false;
       setLoading(false);
     }
   }
 
+  function refresh() {
+    setLoadError("");
+    setHistory("loading");
+    setReload((v) => v + 1);
+  }
+  if (!exerciseSet)
+    return (
+      <div className="workspace exercise-runner">
+        <Link className="page-back-link" href={APP_ROUTES.classrooms}>
+          <ArrowLeft />
+          返回课堂
+        </Link>
+        {loadError ? (
+          <ResourceUnavailable message={loadError} retry={refresh} />
+        ) : (
+          <div className="workbench">
+            <SkeletonRows />
+            <SkeletonRows count={3} />
+          </div>
+        )}
+      </div>
+    );
   return (
     <div className="workspace exercise-runner">
       <Link
@@ -254,19 +335,37 @@ export function ExerciseRunner({ exerciseSetId }: { exerciseSetId: string }) {
         <ArrowLeft aria-hidden="true" />
         返回练习列表
       </Link>
-      <section className="page-head">
-        <div>
-          <p className="page-eyebrow">练习详情</p>
-          <h1>{exerciseSet?.title ?? "练习详情"}</h1>
-          <p className="muted">
-            {exerciseSet ? (
-              `共 ${exerciseSet.questions.length} 道题 · ${exerciseSet.dueAt ? `截止 ${formatDateTime(exerciseSet.dueAt)}` : "无截止时间"}`
-            ) : (
-              <InlineLoading label="正在加载练习内容与提交状态。" />
-            )}
-          </p>
+      {history === "failed" && (
+        <div className="empty-panel" role="alert">
+          <strong>
+            {receipt
+              ? "答卷已提交，成绩暂时无法加载，无需再次交卷。"
+              : "暂时无法读取提交记录。"}
+          </strong>
+          <Button type="button" variant="secondary" onClick={refresh}>
+            重新获取结果
+          </Button>
         </div>
-      </section>
+      )}
+      {reviewing && history === "ready" && (
+        <div className="runner-review-bar">
+          <strong>最近一次作答</strong>
+          {exerciseSet.allowMultipleSubmissions &&
+            !hasEnded &&
+            exerciseSet.canSubmit && (
+              <Button
+                type="button"
+                onClick={() => {
+                  setRetrying(true);
+                  setAnswers({});
+                  setMessage(null);
+                }}
+              >
+                再答一次
+              </Button>
+            )}
+        </div>
+      )}
 
       {error ? <p className="error-text">{error}</p> : null}
       {message ? <p className="success-text">{message}</p> : null}
@@ -278,27 +377,18 @@ export function ExerciseRunner({ exerciseSetId }: { exerciseSetId: string }) {
               <h2>{exerciseSet?.title ?? "练习"}</h2>
             </div>
             <span className="runner-head-meta">
-              题目 · 已答 {answeredCount}/{exerciseSet?.questions.length ?? 0}
+              {history === "ready" || submittedAnswers
+                ? `题目 · 已答 ${answeredCount}/${exerciseSet.questions.length}`
+                : null}
             </span>
-          </div>
-          <div className="mobile-submit-bar">
-            <span>
-              已答 {answeredCount}/{exerciseSet?.questions.length ?? 0}
-            </span>
-            <Button
-              className="button"
-              disabled={loading || !canSubmit}
-              type="submit"
-            >
-              {loading ? <Spinner size={16} className="button-icon" /> : null}
-              {loading ? "提交中" : "提交"}
-            </Button>
           </div>
           <div className="runner-question-list">
             {exerciseSet?.questions.map((question, index) => (
               <article
                 className={`runner-question${
-                  isAnswered(question, answers[question.id]) ? " answered" : ""
+                  isAnswered(question, shownAnswers[question.id])
+                    ? " answered"
+                    : ""
                 }`}
                 id={`question-${question.id}`}
                 key={question.id}
@@ -316,20 +406,37 @@ export function ExerciseRunner({ exerciseSetId }: { exerciseSetId: string }) {
                   </div>
                 </div>
                 <QuestionInput
-                  answer={answers[question.id]}
+                  answer={shownAnswers[question.id]}
                   onChange={(value) => setAnswer(question.id, value)}
                   onToggle={(option) => toggleMultiple(question.id, option)}
                   question={question}
-                  disabled={!canSubmit}
+                  disabled={!canSubmit || loading}
                 />
+                {reviewing && history === "ready" && (
+                  <AnswerFeedback
+                    answer={latestSubmission?.answers.find(
+                      (a) => a.questionId === question.id,
+                    )}
+                  />
+                )}
               </article>
             ))}
           </div>
+          {canSubmit && (
+            <div className="mobile-submit-bar">
+              <span>
+                已答 {answeredCount}/{exerciseSet.questions.length}
+              </span>
+              <Button className="button" disabled={loading} type="submit">
+                {loading ? "提交中" : "提交练习"}
+              </Button>
+            </div>
+          )}
         </div>
 
         <aside className="workbench-side">
           <section className="action-panel runner-submit-panel">
-            <h2>提交</h2>
+            <h2>练习信息</h2>
             <dl className="runner-meta-list">
               <div>
                 <dt>题数</dt>
@@ -360,107 +467,119 @@ export function ExerciseRunner({ exerciseSetId }: { exerciseSetId: string }) {
                 </dd>
               </div>
             </dl>
-            <div
-              className="exercise-progress"
-              aria-label={`已完成 ${progress}%`}
-            >
-              <span style={{ width: `${progress}%` }} />
-            </div>
-            <p className="exercise-progress-label">
-              已答 {answeredCount} 题 · 剩余 {unansweredCount} 题
-            </p>
-            <nav className="question-jump-list" aria-label="题目导航">
-              {exerciseSet?.questions.map((question, index) => (
-                <a
-                  className={
-                    isAnswered(question, answers[question.id]) ? "answered" : ""
-                  }
-                  href={`#question-${question.id}`}
-                  key={question.id}
+            {history === "ready" || submittedAnswers ? (
+              <>
+                <div
+                  role="progressbar"
+                  aria-valuenow={progress}
+                  className="exercise-progress"
+                  aria-label={`已完成 ${progress}%`}
                 >
-                  {index + 1}
-                </a>
-              ))}
-            </nav>
+                  <span style={{ width: `${progress}%` }} />
+                </div>
+                <p className="exercise-progress-label">
+                  已答 {answeredCount} 题 · 剩余 {unansweredCount} 题
+                </p>
+                <nav className="question-jump-list" aria-label="题目导航">
+                  {exerciseSet?.questions.map((question, index) => (
+                    <a
+                      className={
+                        isAnswered(question, shownAnswers[question.id])
+                          ? "answered"
+                          : ""
+                      }
+                      href={`#question-${question.id}`}
+                      key={question.id}
+                    >
+                      {index + 1}
+                    </a>
+                  ))}
+                </nav>
+              </>
+            ) : null}
             {hasNotStarted ? (
               <p className="notice-box">练习还未开始。</p>
             ) : null}
             {hasEnded ? <p className="notice-box">练习已截止。</p> : null}
-            {alreadySubmitted ? (
+            {reviewing && !exerciseSet.allowMultipleSubmissions ? (
               <p className="notice-box">这个练习仅允许提交一次。</p>
             ) : null}
-            <Button
-              className="button runner-submit-button"
-              disabled={loading || !canSubmit}
-              type="submit"
-            >
-              {loading ? "提交中" : "提交"}
-            </Button>
+            {canSubmit && (
+              <Button
+                className="button runner-submit-button"
+                disabled={loading || !canSubmit}
+                type="submit"
+              >
+                {loading ? "提交中" : "提交"}
+              </Button>
+            )}
           </section>
 
-          <section className="action-panel runner-history-panel">
-            <h2>最近一次结果</h2>
-            {latestSubmission ? (
-              <div className="runner-latest-result">
-                <strong>
-                  {latestSubmission.score === null
-                    ? submissionStatusLabel(latestSubmission.status)
-                    : `${latestSubmission.score}/${latestSubmission.maxScore}`}
-                </strong>
-                <span>{submissionStatusLabel(latestSubmission.status)}</span>
-                {latestSubmission.feedback ? (
-                  <p>{latestSubmission.feedback}</p>
-                ) : null}
-              </div>
-            ) : (
-              <p className="muted">还没有提交记录。</p>
-            )}
-            {submissions.length > 1 ? (
-              <>
-                <h3 className="runner-history-title">历史提交</h3>
-                <div className="runner-submission-list">
-                  {submissions.slice(1).map((submission, index) => (
-                    <details className="runner-submission" key={submission.id}>
-                      <summary>
-                        <span>第 {submissions.length - index - 1} 次提交</span>
-                        <b>
-                          {submission.score === null
-                            ? submissionStatusLabel(submission.status)
-                            : `${submission.score}/${submission.maxScore}`}
-                        </b>
-                      </summary>
-                      <div className="runner-answer-list">
-                        {submission.answers.map((answer, answerIndex) => (
-                          <div className="runner-answer" key={answer.id}>
-                            <strong>
-                              {answerIndex + 1}.{" "}
-                              {getQuestionText(answer.question?.promptJson)}
-                            </strong>
-                            <p>作答：{formatAnswer(answer.answerJson)}</p>
-                            {answer.question?.answerJson !== undefined ? (
-                              <p className="correct-answer">
-                                参考答案：
-                                {formatAnswer(answer.question.answerJson)}
-                              </p>
-                            ) : null}
-                            <small>
-                              得分：
-                              {answer.score === null
-                                ? "待批改"
-                                : `${answer.score}/${answer.question?.score ?? "-"}`}
-                            </small>
-                            {answer.feedback ? (
-                              <em>{answer.feedback}</em>
-                            ) : null}
+          {history === "loading" ? (
+            <SkeletonRows count={2} />
+          ) : (
+            history === "ready" &&
+            exerciseSet.canSubmit && (
+              <section className="action-panel runner-history-panel">
+                <h2>最近一次结果</h2>
+                {latestSubmission ? (
+                  <div className="runner-latest-result">
+                    <strong>
+                      {latestSubmission.score === null
+                        ? submissionStatusLabel(latestSubmission.status)
+                        : `${latestSubmission.score}/${latestSubmission.maxScore}`}
+                    </strong>
+                    {latestSubmission.score !== null && (
+                      <span>
+                        {submissionStatusLabel(latestSubmission.status)}
+                      </span>
+                    )}
+                    {latestSubmission.feedback ? (
+                      <p>{latestSubmission.feedback}</p>
+                    ) : null}
+                  </div>
+                ) : (
+                  <p className="muted">还没有提交记录。</p>
+                )}
+                {submissions.length > 1 ? (
+                  <>
+                    <h3 className="runner-history-title">历史提交</h3>
+                    <div className="runner-submission-list">
+                      {submissions.slice(1).map((submission, index) => (
+                        <details
+                          className="runner-submission"
+                          key={submission.id}
+                        >
+                          <summary>
+                            <span>
+                              第 {submissions.length - index - 1} 次提交
+                            </span>
+                            <b>
+                              {submission.score === null
+                                ? submissionStatusLabel(submission.status)
+                                : `${submission.score}/${submission.maxScore}`}
+                            </b>
+                          </summary>
+                          <div className="runner-answer-list">
+                            {submission.answers.map((answer, answerIndex) => (
+                              <div className="runner-answer" key={answer.id}>
+                                <strong>
+                                  {answerIndex + 1}.{" "}
+                                  {getQuestionText(answer.question?.promptJson)}
+                                </strong>
+                                <p>作答：{formatAnswer(answer.answerJson)}</p>
+                                <AnswerFeedback answer={answer} />
+                              </div>
+                            ))}
                           </div>
-                        ))}
-                      </div>
-                    </details>
-                  ))}
-                </div>
-              </>
-            ) : null}
-          </section>
+                        </details>
+                      ))}
+                    </div>
+                  </>
+                ) : null}
+              </section>
+            )
+          )}
         </aside>
       </form>
       {showSubmitConfirmation && exerciseSet ? (
@@ -525,6 +644,29 @@ export function ExerciseRunner({ exerciseSetId }: { exerciseSetId: string }) {
   );
 }
 
+function AnswerFeedback({
+  answer,
+}: {
+  answer: SubmissionSummary["answers"][number] | undefined;
+}) {
+  if (!answer) return null;
+  return (
+    <div className="runner-answer">
+      <small>
+        得分{" "}
+        {answer.score === null
+          ? "待批改"
+          : answer.score + "/" + answer.question?.score}
+      </small>
+      {answer.question?.answerJson != null && (
+        <p className="correct-answer">
+          参考答案：{formatAnswer(answer.question.answerJson)}
+        </p>
+      )}
+      {answer.feedback && <p>教师反馈：{answer.feedback}</p>}
+    </div>
+  );
+}
 function getQuestionText(prompt: unknown): string {
   if (
     prompt &&
@@ -669,6 +811,7 @@ function QuestionInput({
   if (question.type === "short_answer") {
     return (
       <AutoTextarea
+        aria-label={getPromptText(question)}
         className="textarea"
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
@@ -680,6 +823,7 @@ function QuestionInput({
 
   return (
     <Input
+      aria-label={getPromptText(question)}
       className="input"
       disabled={disabled}
       onChange={(event) => onChange(event.target.value)}

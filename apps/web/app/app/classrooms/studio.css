@@ -335,7 +335,21 @@
   padding-inline: 9px;
   border-left: 1px solid color-mix(in srgb, var(--bg) 35%, transparent);
 }
+.lesson-current-title {
+  position: relative;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-soft);
+  max-width: min(70%, 510px);
+  overflow-wrap: anywhere;
+}
+.lesson-options [role="menuitem"] {
+  white-space: normal;
+  line-height: 1.5;
+  min-height: 44px;
+}
 .lesson-options {
+  width: min(340px, 90vw);
   max-width: min(360px, 90vw);
   overflow-wrap: anywhere;
 }

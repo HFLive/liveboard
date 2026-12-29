@@ -38,6 +38,7 @@ import {
   exerciseDetail,
   teachingPresent,
 } from "@/lib/routes";
+import { useLocalDraft } from "@/lib/use-local-draft";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { useContentOpenMode } from "@/components/app-shell/UserPreferencesProvider";
 import { UserProfileLink } from "@/components/UserProfileLink";
@@ -86,7 +87,20 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
   const [pendingAction, setPendingAction] = useState<string | null>(null);
   const [votingPostIds, setVotingPostIds] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
-  const draftKey = `liveboard:forum-reply-draft:${threadId}`;
+  const replySave = useLocalDraft(
+    "replies:" + threadId,
+    reply || Object.values(replyDrafts).some(Boolean)
+      ? { reply, replyDrafts, anonymousReplies, activeReplyPostId }
+      : null,
+    (d) => {
+      if (!d.anonymousReplies || typeof d.reply !== "string" || !d.replyDrafts)
+        return;
+      setReply(d.reply);
+      setReplyDrafts(d.replyDrafts);
+      setAnonymousReplies(d.anonymousReplies);
+      setActiveReplyPostId(d.activeReplyPostId);
+    },
+  );
 
   useEffect(() => {
     let mounted = true;
@@ -112,36 +126,6 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
       mounted = false;
     };
   }, [threadId]);
-
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(draftKey);
-      if (saved) {
-        const draft = JSON.parse(saved) as {
-          reply?: string;
-          replyDrafts?: Record<string, string>;
-        };
-        setReply(draft.reply ?? "");
-        setReplyDrafts(draft.replyDrafts ?? {});
-      }
-    } catch {
-      window.localStorage.removeItem(draftKey);
-    }
-  }, [draftKey]);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if (!reply && Object.values(replyDrafts).every((value) => !value)) {
-        window.localStorage.removeItem(draftKey);
-      } else {
-        window.localStorage.setItem(
-          draftKey,
-          JSON.stringify({ reply, replyDrafts }),
-        );
-      }
-    }, 250);
-    return () => window.clearTimeout(timer);
-  }, [draftKey, reply, replyDrafts]);
 
   async function handleReply(
     event: FormEvent<HTMLFormElement>,
@@ -630,7 +614,11 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
                       type="submit"
                     >
                       <Send aria-hidden="true" className="button-icon" />
-                      {submitting ? "发送中" : "回复"}
+                      {submitting
+                        ? "发送中"
+                        : anonymousReplies[replyPost.id]
+                          ? "匿名回复"
+                          : "实名回复"}
                     </Button>
                   </div>
                 </form>
@@ -959,7 +947,11 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
                                   aria-hidden="true"
                                   className="button-icon"
                                 />
-                                {submitting ? "发送中" : "回复"}
+                                {submitting
+                                  ? "发送中"
+                                  : anonymousReplies[post.id]
+                                    ? "匿名回复"
+                                    : "实名回复"}
                               </Button>
                             </div>
                           </form>
@@ -990,7 +982,11 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
                   value={reply}
                   onChange={(event) => setReply(event.target.value)}
                 />
-                <small className="muted">草稿会自动保存在当前浏览器。</small>
+                <small className="muted">
+                  {replySave.available
+                    ? "回复文字和匿名选择保存在本机。"
+                    : "当前未保存草稿。"}
+                </small>
               </label>
               {renderImagePicker("root")}
               <div className="button-row forum-reply-actions">
@@ -1003,7 +999,11 @@ export function ForumThreadClient({ threadId }: ForumThreadClientProps) {
                   type="submit"
                 >
                   <Send aria-hidden="true" className="button-icon" />
-                  {submitting ? "发送中" : "回复"}
+                  {submitting
+                    ? "发送中"
+                    : anonymousReplies["root"]
+                      ? "匿名回复"
+                      : "实名回复"}
                 </Button>
               </div>
             </form>

@@ -16,7 +16,9 @@ export function UploadTaskToast({
   tasks,
   onCancel,
   onDismiss,
+  onRetry,
 }: {
+  onRetry?: (id: string) => void;
   tasks: UploadTask[];
   onCancel: (taskId: string) => void;
   onDismiss: (taskId: string) => void;
@@ -99,6 +101,16 @@ export function UploadTaskToast({
                   </div>
                 ) : null}
                 {task.message ? <p>{task.message}</p> : null}
+                {task.status === "error" && onRetry && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    type="button"
+                    onClick={() => onRetry(task.id)}
+                  >
+                    重试
+                  </Button>
+                )}
               </div>
               <Button
                 variant="ghost"

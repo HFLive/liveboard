@@ -194,6 +194,7 @@ function clearCurrentUserCache() {
 }
 
 export function login(username: string, password: string) {
+  clearChatDrafts();
   clearCurrentUserCache();
   return request<{ user: UserSummary }>("/auth/login", {
     method: "POST",
@@ -202,6 +203,7 @@ export function login(username: string, password: string) {
 }
 
 export function breakglassLogin(username: string, password: string) {
+  clearChatDrafts();
   clearCurrentUserCache();
   return request<{ user: UserSummary }>("/auth/breakglass/login", {
     method: "POST",
@@ -254,11 +256,24 @@ export function startHfliveAccountLink(password: string) {
   });
 }
 
-export function logout() {
-  clearCurrentUserCache();
-  return request<{ ok: boolean }>("/auth/logout", {
+function clearChatDrafts() {
+  try {
+    for (const key of Object.keys(sessionStorage))
+      if (key.startsWith("liveboard:chat:")) sessionStorage.removeItem(key);
+  } catch {
+    /* unavailable in SSR or restricted browsers */
+  }
+}
+
+export async function logout() {
+  const result = await request<{ ok: boolean }>("/auth/logout", {
     method: "POST",
   });
+  if (result.ok) {
+    clearChatDrafts();
+    clearCurrentUserCache();
+  }
+  return result;
 }
 
 export function getMe() {
@@ -2254,6 +2269,7 @@ export interface ExerciseSetSummary {
   title: string;
   createdBy: UserSummary;
   questionCount: number;
+  allowMultipleSubmissions?: boolean;
   canManage: boolean;
   /** 仅最高管理员可见：当前用户既非创建者也不在可见范围内。 */
   viaSuperAdmin?: boolean;
@@ -2359,6 +2375,8 @@ export interface ExerciseSetDetail {
   allowMultipleSubmissions: boolean;
   showAnswerAfterSubmit: boolean;
   questions: ExerciseQuestion[];
+  locked: boolean;
+  canSubmit: boolean;
   canManage: boolean;
 }
 
@@ -2366,9 +2384,15 @@ export function getExerciseSet(id: string) {
   return request<{ exerciseSet: ExerciseSetDetail }>(`/exercise-sets/${id}`);
 }
 
+export function newAttemptId() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (v) =>
+    v.toString(16).padStart(2, "0"),
+  ).join("");
+}
 export function submitExerciseSet(
   id: string,
   answers: Array<{ questionId: string; answerJson: unknown }>,
+  requestId?: string,
 ) {
   return request<{
     submission: {
@@ -2380,7 +2404,7 @@ export function submitExerciseSet(
     };
   }>(`/exercise-sets/${id}/submit`, {
     method: "POST",
-    body: JSON.stringify({ answers }),
+    body: JSON.stringify({ answers, requestId }),
   });
 }
 

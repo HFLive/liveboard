@@ -9,5 +9,5 @@ export default async function EditTeachingDeckPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <TeachingEditor deckId={id} />;
+  return <TeachingEditor key={id} deckId={id} />;
 }

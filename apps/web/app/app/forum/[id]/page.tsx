@@ -10,5 +10,5 @@ export default async function ForumThreadPage({
 }) {
   const { id } = await params;
 
-  return <ForumThreadClient threadId={id} />;
+  return <ForumThreadClient key={id} threadId={id} />;
 }

@@ -10,7 +10,7 @@ import type {
 } from "@liveboard/shared";
 import { listForumOverview } from "@/lib/api";
 import { formatRelativeTime } from "@/lib/labels";
-import { APP_ROUTES, forumThread } from "@/lib/routes";
+import { forumCompose, forumThread } from "@/lib/routes";
 import { useContentOpenMode } from "@/components/app-shell/UserPreferencesProvider";
 import { SortIconSelect } from "@/components/SortIconSelect";
 import { UserProfileLink } from "@/components/UserProfileLink";
@@ -94,7 +94,7 @@ export function ForumClient() {
       });
   }, [activeCategoryId, query, sortMode, threads]);
 
-  const hasFilters = activeCategoryId !== "all" || Boolean(query.trim());
+  const hasFilters = Boolean(query.trim());
 
   function resetFilters() {
     setActiveCategoryId("all");
@@ -170,14 +170,14 @@ export function ForumClient() {
                 className="button forum-create-action mobile-icon-action"
                 render={
                   <Link
-                    aria-label="发布内容"
-                    href={APP_ROUTES.forumNew}
-                    title="发布内容"
+                    aria-label="发帖"
+                    href={forumCompose(activeCategoryId)}
+                    title="发帖"
                   />
                 }
               >
                 <Plus aria-hidden="true" className="button-icon" />
-                <span className="forum-create-label">发内容</span>
+                <span className="forum-create-label">发帖</span>
               </ButtonLink>
             </div>
           </div>
@@ -275,10 +275,14 @@ export function ForumClient() {
             {!loading && filteredThreads.length === 0 ? (
               <div className="empty-panel">
                 <strong>
-                  {threads.length === 0 ? "论坛还没有帖子" : "没有匹配的帖子"}
+                  {hasFilters
+                    ? "没有匹配的帖子"
+                    : activeCategoryId === "all"
+                      ? "论坛还没有帖子"
+                      : "这个版块还没有帖子"}
                 </strong>
                 <span>
-                  {threads.length === 0
+                  {!hasFilters
                     ? "发布第一个帖子，开始交流。"
                     : "调整搜索词或筛选条件。"}
                 </span>
@@ -295,9 +299,9 @@ export function ForumClient() {
                   <ButtonLink
                     variant="secondary"
                     className="button secondary"
-                    render={<Link href={APP_ROUTES.forumNew} />}
+                    render={<Link href={forumCompose(activeCategoryId)} />}
                   >
-                    发内容
+                    发帖
                   </ButtonLink>
                 )}
               </div>

@@ -1,6 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import {
+  ResourceUnavailable,
+  resourceError,
+} from "@/components/system/ResourceUnavailable";
 import { type CSSProperties, useEffect, useState } from "react";
 import {
   ALargeSmall,
@@ -54,6 +58,7 @@ export function FileViewer({ fileId }: { fileId: string }) {
   const [file, setFile] = useState<FileDetail | null>(null);
   useDocumentTitle(file?.title ?? null);
   const [blocks, setBlocks] = useState<ContentBlock[]>([]);
+  const [attempt, retry] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [dismissingReport, setDismissingReport] = useState(false);
@@ -73,6 +78,9 @@ export function FileViewer({ fileId }: { fileId: string }) {
   useEffect(() => {
     let active = true;
 
+    setLoading(true);
+    setError(null);
+    setFile(null);
     Promise.all([getFile(fileId), listBlocks(fileId)])
       .then(([fileResult, blockResult]) => {
         if (!active) return;
@@ -81,7 +89,7 @@ export function FileViewer({ fileId }: { fileId: string }) {
       })
       .catch((caught) => {
         if (!active) return;
-        setError(caught instanceof Error ? caught.message : "加载文档失败");
+        setError(resourceError("文档", caught));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -90,7 +98,7 @@ export function FileViewer({ fileId }: { fileId: string }) {
     return () => {
       active = false;
     };
-  }, [fileId]);
+  }, [fileId, attempt]);
 
   useEffect(() => {
     try {
@@ -161,6 +169,12 @@ export function FileViewer({ fileId }: { fileId: string }) {
 
       {error ? <p className="error-text">{error}</p> : null}
 
+      {!loading && !file && error ? (
+        <ResourceUnavailable
+          message={error}
+          retry={() => retry((n) => n + 1)}
+        />
+      ) : null}
       {loading ? (
         <div className="content-viewer-progressive-loading" role="status">
           <span className="skeleton-block content-viewer-title-skeleton" />

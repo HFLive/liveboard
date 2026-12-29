@@ -75,6 +75,8 @@ export function AppNav() {
   const [activityItems, setActivityItems] = useState<NotificationItem[]>([]);
   const [activityUnreadCount, setActivityUnreadCount] = useState(0);
   const [activityOpen, setActivityOpen] = useState(false);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
+  const messageTrigger = useRef<HTMLButtonElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const activeNavLinkRef = useRef<HTMLAnchorElement | null>(null);
   const displayName = userLoaded ? (user?.displayName ?? "未登录") : "账户信息";
@@ -141,7 +143,29 @@ export function AppNav() {
 
   useEffect(() => {
     setMobileMenuOpen(false);
+    setActivityOpen(false);
   }, [pathname]);
+  useEffect(() => {
+    if (!mobileMenuOpen && !activityOpen) return;
+    function close() {
+      setActivityOpen(false);
+      setMobileMenuOpen(false);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        (mobileMenuOpen ? menuTrigger : messageTrigger).current?.focus();
+        close();
+      }
+    }
+    document.addEventListener("keydown", escape);
+    window.addEventListener("popstate", close);
+    window.addEventListener("liveboard:open-search", close);
+    return () => {
+      document.removeEventListener("keydown", escape);
+      window.removeEventListener("popstate", close);
+      window.removeEventListener("liveboard:open-search", close);
+    };
+  }, [mobileMenuOpen, activityOpen]);
 
   useEffect(() => {
     if (!user) return;
@@ -316,6 +340,7 @@ export function AppNav() {
 
       <Button
         variant="ghost"
+        ref={menuTrigger}
         aria-expanded={mobileMenuOpen}
         aria-label={mobileMenuOpen ? "关闭主菜单" : "打开主菜单"}
         className="rail-mobile-menu-toggle"
@@ -338,7 +363,10 @@ export function AppNav() {
         <button
           aria-label="关闭主菜单"
           className="rail-mobile-backdrop"
-          onClick={() => setMobileMenuOpen(false)}
+          onClick={() => {
+            setMobileMenuOpen(false);
+            menuTrigger.current?.focus();
+          }}
           type="button"
         />
       ) : null}
@@ -386,6 +414,7 @@ export function AppNav() {
         <WorkspaceSearch />
         <Button
           variant="ghost"
+          ref={messageTrigger}
           aria-expanded={activityOpen}
           aria-label={
             activityUnreadCount > 0

@@ -251,16 +251,14 @@ export function SubmissionsClient({
                   selectedSubmission?.id === submission.id ? "active" : ""
                 }`}
                 key={submission.id}
-                onClick={() => selectSubmission(submission.id)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    selectSubmission(submission.id);
-                  }
-                }}
-                role="button"
-                tabIndex={0}
               >
+                <button
+                  className="open-submission"
+                  type="button"
+                  aria-label={"批改 " + submission.user.displayName + " 的答卷"}
+                  aria-pressed={selectedSubmission?.id === submission.id}
+                  onClick={() => selectSubmission(submission.id)}
+                />
                 <span>
                   <strong>
                     <UserProfileLink

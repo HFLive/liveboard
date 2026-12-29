@@ -768,3 +768,15 @@
 .content-editor-workspace .doc-block:focus-within {
   box-shadow: inset 2px 0 var(--accent);
 }
+
+@media (max-width: 760px), (pointer: coarse) {
+  .content-editor-workspace .inline-format-toolbar {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .content-editor-workspace .inline-format-toolbar button {
+    min-width: 44px;
+    min-height: 44px;
+    flex-shrink: 0;
+  }
+}

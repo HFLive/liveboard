@@ -106,7 +106,7 @@
   cursor: default;
 }
 
-/* 移动端吸底提交条。 */
+/* 手机提交操作紧跟最后一题，避免遮住长答案和输入光标。 */
 .exercise-runner .mobile-submit-bar {
   display: none;
 }
@@ -280,23 +280,18 @@
 }
 
 @media (max-width: 720px) {
+  .exercise-runner .runner-head-meta,
   .exercise-runner .runner-submit-button {
     display: none;
   }
 
   .exercise-runner .mobile-submit-bar {
-    position: sticky;
-    z-index: 80;
-    bottom: 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    border: 1px solid var(--line-strong);
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--surface-raised) 88%, transparent);
-    padding: 8px 10px;
-    backdrop-filter: blur(8px);
+    padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
   }
 
   .exercise-runner .mobile-submit-bar span {
@@ -308,6 +303,7 @@
   .exercise-runner .mobile-submit-bar .button {
     width: auto;
     min-width: 120px;
+    min-height: 44px;
   }
 }
 
@@ -318,4 +314,17 @@
   .exercise-runner .runner-question {
     padding: 22px var(--workspace-inset);
   }
+}
+
+.exercise-runner .runner-review-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  color: var(--accent-dark);
+}
+.exercise-runner .runner-question .runner-answer {
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }

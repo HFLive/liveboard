@@ -12,8 +12,40 @@ describe("authentication middleware", () => {
 
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe(
-      "https://liveboard.test/login",
+      "https://liveboard.test/login?returnTo=%2Fapp%2Fcontent",
     );
+  });
+
+  it.each([
+    "//example.org",
+    "/app/../login",
+    "/app/%5Cexample.org",
+    "https://example.org/app",
+    "/app/%",
+  ])("ignores non-workspace return path %s", (value) => {
+    const response = middleware(
+      new NextRequest(
+        "https://liveboard.test/login?returnTo=" + encodeURIComponent(value),
+        { headers: { cookie: "liveboard_session=signed-value" } },
+      ),
+    );
+    expect(response.headers.get("location")).toBe(
+      "https://liveboard.test/app/classrooms",
+    );
+  });
+  it("preserves the classroom and tab during login", () => {
+    const target = "/app/classrooms/123?tab=exercises";
+    const login = middleware(
+      new NextRequest("https://liveboard.test" + target),
+    ).headers.get("location")!;
+    expect(new URL(login).searchParams.get("returnTo")).toBe(target);
+    expect(
+      middleware(
+        new NextRequest(login, {
+          headers: { cookie: "liveboard_session=signed-value" },
+        }),
+      ).headers.get("location"),
+    ).toBe("https://liveboard.test" + target);
   });
 
   it("allows app requests carrying a session cookie", () => {

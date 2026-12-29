@@ -20,7 +20,13 @@ const showDemoDefaults =
   process.env.NODE_ENV !== "production" ||
   process.env.NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS === "true";
 
-export function LoginForm({ reason }: { reason?: string }) {
+export function LoginForm({
+  reason,
+  returnTo = APP_ROUTES.classrooms,
+}: {
+  reason?: string;
+  returnTo?: import("next").Route;
+}) {
   const router = useRouter();
   const [capabilities, setCapabilities] = useState<AuthCapabilities | null>(
     null,
@@ -67,7 +73,7 @@ export function LoginForm({ reason }: { reason?: string }) {
       await (emergency
         ? breakglassLogin(username, password)
         : login(username, password));
-      router.replace(APP_ROUTES.classrooms);
+      router.replace(returnTo);
       router.refresh();
     } catch (caught) {
       setError(
@@ -216,7 +222,7 @@ export function LoginForm({ reason }: { reason?: string }) {
       {capabilities.hfliveOidc ? (
         <ButtonLink
           className="button login-hflive"
-          render={<a href={hfliveLoginUrl()} />}
+          render={<a href={hfliveLoginUrl(returnTo)} />}
         >
           <LogIn aria-hidden="true" />
           使用 HFLive Auth 登录

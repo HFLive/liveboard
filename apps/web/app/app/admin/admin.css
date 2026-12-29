@@ -643,3 +643,22 @@
     padding: 11px;
   }
 }
+
+.admin-shell .admin-storage-page .table :is(th, td):first-child:not([colspan]) {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--bg);
+  box-shadow: 1px 0 var(--line);
+  max-width: 150px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.admin-shell
+  .admin-storage-page
+  .table
+  tbody
+  tr:hover
+  td:first-child:not([colspan]) {
+  background: var(--fill-hover);
+}

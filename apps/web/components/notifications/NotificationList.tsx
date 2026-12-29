@@ -11,12 +11,19 @@ import {
   Megaphone,
   MessageCircle,
   RotateCcw,
+  Ellipsis,
   Trash2,
 } from "lucide-react";
 import type { NotificationCategory, NotificationItem } from "@liveboard/shared";
 import { apiResourceUrl } from "@/lib/api";
 import { formatRelativeTime } from "@/lib/labels";
 import styles from "./NotificationList.module.css";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 
 const CATEGORY_META: Record<
@@ -97,16 +104,31 @@ export function NotificationList({
                   <RotateCcw aria-hidden="true" />
                 )}
               </Button>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={`删除消息“${item.title}”`}
-                onClick={() => onArchive(item)}
-                title="删除"
-                type="button"
-              >
-                <Trash2 aria-hidden="true" />
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`更多消息操作“${item.title}”`}
+                      title="更多消息操作"
+                      type="button"
+                    />
+                  }
+                >
+                  <Ellipsis aria-hidden="true" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    variant="destructive"
+                    className="tw:min-h-11"
+                    onClick={() => onArchive(item)}
+                  >
+                    <Trash2 aria-hidden="true" />
+                    删除消息
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </span>
           </article>
         );
