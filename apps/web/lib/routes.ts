@@ -41,6 +41,28 @@ function routeSegment(value: string) {
   return encodeURIComponent(value);
 }
 
+export function appReturnTo(value: unknown): Route {
+  if (typeof value === "string" && /^\/app(?:\/|[?#]|$)/.test(value)) {
+    try {
+      const decoded = decodeURIComponent(value);
+      const url = new URL(value, "https://liveboard.invalid");
+      if (
+        !/[\\\u0000\r\n]/.test(decoded) &&
+        (url.pathname === "/app" || url.pathname.startsWith("/app/"))
+      )
+        return staticRoute(url.pathname + url.search + url.hash);
+    } catch {
+      /* malformed link */
+    }
+  }
+  return APP_ROUTES.classrooms;
+}
+export function forumCompose(category: string): Route {
+  return category === "all"
+    ? APP_ROUTES.forumNew
+    : staticRoute(APP_ROUTES.forumNew + "?category=" + routeSegment(category));
+}
+
 export function contentDetail(fileId: string): Route {
   return `/app/content/${routeSegment(fileId)}` as Route;
 }
@@ -114,7 +136,7 @@ export function appRouteTitle(pathname: string) {
     [APP_ROUTES.teaching, "课件"],
     [APP_ROUTES.teachingNew, "新建课件"],
     [APP_ROUTES.forum, "论坛"],
-    [APP_ROUTES.forumNew, "发内容"],
+    [APP_ROUTES.forumNew, "发帖"],
     [APP_ROUTES.notifications, "消息"],
     [APP_ROUTES.privateChat, "私聊"],
     [APP_ROUTES.admin, "管理中心"],

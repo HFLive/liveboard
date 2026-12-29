@@ -173,3 +173,18 @@
     animation: none;
   }
 }
+
+.taskBody > button {
+  justify-self: start;
+  color: var(--accent-dark);
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .task {
+    grid-template-columns: 18px minmax(0, 1fr) 44px;
+  }
+  .taskBody > button,
+  .task > button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

@@ -32,6 +32,7 @@ import {
 import styles from "./private-chat.module.css";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { Textarea } from "@/components/ui/textarea";
 
 const POLL_INTERVAL = 8000;
@@ -308,7 +309,27 @@ function ConversationPane({
   const hasOlder = (messages[0]?.sequence ?? 1) > 1;
   const [loading, setLoading] = useState(true);
   const [more, setMore] = useState(false);
+  useDocumentTitle(peer ? peer.displayName + " · 私聊" : null);
   const [draft, setDraft] = useState("");
+  const draftKey = me ? "liveboard:chat:" + JSON.stringify([me, peerId]) : null;
+  useEffect(() => {
+    if (!draftKey) return;
+    try {
+      setDraft(sessionStorage.getItem(draftKey) ?? "");
+    } catch {
+      /* session storage may be disabled */
+    }
+  }, [draftKey]);
+  function updateDraft(value: string) {
+    setDraft(value);
+    if (!draftKey) return;
+    try {
+      if (value) sessionStorage.setItem(draftKey, value);
+      else sessionStorage.removeItem(draftKey);
+    } catch {
+      /* keep in memory */
+    }
+  }
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useFeedbackNotice();
   const scroll = useRef<HTMLDivElement>(null);
@@ -411,7 +432,7 @@ function ConversationPane({
       pending.current = null;
       shouldScroll.current = true;
       setMessages((current) => mergePrivateMessages(current, [result.message]));
-      setDraft("");
+      updateDraft("");
       void onChanged();
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "发送失败，请重试");
@@ -509,7 +530,7 @@ function ConversationPane({
               maxLength={PRIVATE_MESSAGE_MAX_LENGTH}
               value={draft}
               disabled={sending}
-              onChange={(event) => setDraft(event.target.value)}
+              onChange={(event) => updateDraft(event.target.value)}
               onKeyDown={(event) => {
                 if (
                   event.key === "Enter" &&

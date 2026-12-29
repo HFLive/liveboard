@@ -9,5 +9,5 @@ export default async function NewTeachingDeckPage({
   searchParams: Promise<{ classroomId?: string }>;
 }) {
   const { classroomId } = await searchParams;
-  return <TeachingEditor classroomId={classroomId} />;
+  return <TeachingEditor key={classroomId} classroomId={classroomId} />;
 }

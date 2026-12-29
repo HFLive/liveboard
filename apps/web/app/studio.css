@@ -385,3 +385,7 @@ input:is([type="checkbox"], [type="radio"]) {
     padding-right: max(0px, calc(var(--workspace-inset) - var(--page-gutter)));
   }
 }
+
+[data-slot="dialog-overlay"]:has(~ .logout-failed-dialog) {
+  background: var(--aside-bg);
+}

@@ -10,5 +10,5 @@ export default async function NewExercisePage({
   searchParams: Promise<{ classroomId?: string }>;
 }) {
   const { classroomId } = await searchParams;
-  return <NewExerciseClient classroomId={classroomId} />;
+  return <NewExerciseClient key={classroomId} classroomId={classroomId} />;
 }

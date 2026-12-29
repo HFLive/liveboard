@@ -801,3 +801,31 @@
     color: var(--accent-dark);
   }
 }
+
+.quiz-builder .locked-quiz {
+  max-width: 800px;
+  overflow-wrap: anywhere;
+}
+.quiz-builder .locked-quiz article {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.quiz-builder .locked-quiz h2 {
+  font-size: 20px;
+}
+.quiz-builder .locked-quiz h3 {
+  font-size: 15px;
+  white-space: pre-wrap;
+  margin: 0 0 5px;
+}
+.quiz-builder .locked-quiz :is(p, small) {
+  color: var(--muted);
+}
+.quiz-builder .locked-quiz article p {
+  margin-bottom: 0;
+  color: var(--accent-dark);
+}
+.quiz-builder .locked-quiz ol {
+  line-height: 1.8;
+  padding-left: 24px;
+}

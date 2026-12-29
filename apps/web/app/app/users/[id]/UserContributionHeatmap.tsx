@@ -31,6 +31,7 @@ export function UserContributionHeatmap({ userId }: { userId: string }) {
   const [summary, setSummary] = useState<UserContributionSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [activeDate, setActiveDate] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -38,7 +39,10 @@ export function UserContributionHeatmap({ userId }: { userId: string }) {
     setError(null);
     getUserContributions(userId, selection)
       .then((result) => {
-        if (!cancelled) setSummary(result);
+        if (!cancelled) {
+          setActiveDate(null);
+          setSummary(result);
+        }
       })
       .catch((caught) => {
         if (!cancelled) {
@@ -153,14 +157,44 @@ export function UserContributionHeatmap({ userId }: { userId: string }) {
             </div>
             <div className="contribution-weeks" role="grid" aria-label={title}>
               {calendar.weeks.map((week, weekIndex) => (
-                <div className="contribution-week" key={weekIndex}>
+                <div className="contribution-week" role="row" key={weekIndex}>
                   {week.map((day) => (
                     <span
                       aria-label={day.label}
                       className={`contribution-day level-${day.level}${day.inRange ? "" : " outside"}`}
                       key={day.date}
                       role="gridcell"
-                      tabIndex={day.inRange && day.count > 0 ? 0 : -1}
+                      tabIndex={
+                        day.date === (activeDate ?? summary.range.to) ? 0 : -1
+                      }
+                      aria-hidden={!day.inRange}
+                      onClick={() => day.inRange && setActiveDate(day.date)}
+                      onFocus={() => day.inRange && setActiveDate(day.date)}
+                      onKeyDown={(event) => {
+                        const delta: Record<string, number> = {
+                          ArrowLeft: -7,
+                          ArrowRight: 7,
+                          ArrowUp: -1,
+                          ArrowDown: 1,
+                        };
+                        const cells =
+                          scrollRef.current?.querySelectorAll<HTMLElement>(
+                            '[role="gridcell"][aria-hidden="false"]',
+                          );
+                        if (!cells) return;
+                        const index = Array.from(cells).indexOf(
+                          event.currentTarget,
+                        );
+                        const target =
+                          event.key === "Home"
+                            ? 0
+                            : event.key === "End"
+                              ? cells.length - 1
+                              : index + (delta[event.key] ?? NaN);
+                        if (Number.isNaN(target)) return;
+                        event.preventDefault();
+                        cells[target]?.focus();
+                      }}
                       title={day.label}
                     />
                   ))}
@@ -171,6 +205,10 @@ export function UserContributionHeatmap({ userId }: { userId: string }) {
         </div>
       </div>
 
+      <div className="muted" aria-live="polite">
+        {calendar.weeks.flat().find((day) => day.date === activeDate)?.label ??
+          "点按日期或使用方向键查看每天的贡献次数"}
+      </div>
       <div className="contribution-footer">
         <div className="contribution-categories" aria-label="贡献构成">
           {summary.categories

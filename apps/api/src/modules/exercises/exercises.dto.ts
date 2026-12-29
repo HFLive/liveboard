@@ -7,6 +7,7 @@ import {
   IsDefined,
   IsIn,
   IsInt,
+  Matches,
   IsObject,
   IsOptional,
   IsString,
@@ -116,6 +117,10 @@ export class SubmitAnswerDto {
 }
 
 export class SubmitExerciseDto {
+  @IsOptional()
+  @Matches(/^[a-f0-9]{32}$/)
+  requestId?: string;
+
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => SubmitAnswerDto)

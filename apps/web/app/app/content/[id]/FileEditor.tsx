@@ -1179,13 +1179,13 @@ export function FileEditor({ fileId }: { fileId: string }) {
       setShowPermissions(true);
     } catch (caught) {
       setCanManageGrants(false);
-      setError(caught instanceof Error ? caught.message : "加载文件权限失败");
+      setError(caught instanceof Error ? caught.message : "加载文档权限失败");
     }
   }
 
   useEffect(() => {
     load().catch((caught) => {
-      setError(caught instanceof Error ? caught.message : "加载文件失败");
+      setError(caught instanceof Error ? caught.message : "加载文档失败");
     });
     loadInternalDocuments().catch(() => {
       // 文档本身仍可编辑；站内链接选择器会显示紧凑空状态。
@@ -1511,11 +1511,11 @@ export function FileEditor({ fileId }: { fileId: string }) {
 
     try {
       await insertAssetIntoTarget(asset);
-      setMessage("网盘文件已插入");
+      setMessage("文档附件已插入");
       closeAssetPicker();
       await load();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "插入网盘文件失败");
+      setError(caught instanceof Error ? caught.message : "插入文档附件失败");
     }
   }
 
@@ -1788,10 +1788,10 @@ export function FileEditor({ fileId }: { fileId: string }) {
 
     try {
       await publishFile(fileId);
-      setMessage("文件已发布");
+      setMessage("文档已发布");
       await load();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "发布文件失败");
+      setError(caught instanceof Error ? caught.message : "发布文档失败");
     }
   }
 
@@ -1799,7 +1799,7 @@ export function FileEditor({ fileId }: { fileId: string }) {
     setError(null);
     setMessage(null);
 
-    if (!file || !window.confirm(`确定删除“${file.title}”吗？`)) {
+    if (!file || !window.confirm(`确定永久删除文档“${file.title}”吗？`)) {
       return;
     }
 
@@ -1807,7 +1807,7 @@ export function FileEditor({ fileId }: { fileId: string }) {
       await deleteFile(fileId);
       router.push(APP_ROUTES.content);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "删除文件失败");
+      setError(caught instanceof Error ? caught.message : "删除文档失败");
     }
   }
 
@@ -1865,9 +1865,9 @@ export function FileEditor({ fileId }: { fileId: string }) {
       setGrants(grantResult.grants);
       setInheritedGrants(grantResult.inheritedGrants);
       setGrantUserId("");
-      setMessage("文件权限已保存");
+      setMessage("文档权限已保存");
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "保存文件权限失败");
+      setError(caught instanceof Error ? caught.message : "保存文档权限失败");
     }
   }
 
@@ -1880,9 +1880,9 @@ export function FileEditor({ fileId }: { fileId: string }) {
       const grantResult = await listPermissionGrants("file", fileId);
       setGrants(grantResult.grants);
       setInheritedGrants(grantResult.inheritedGrants);
-      setMessage("文件已恢复继承上级权限");
+      setMessage("文档已恢复继承上级权限");
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "移除文件授权失败");
+      setError(caught instanceof Error ? caught.message : "移除文档授权失败");
     }
   }
 
@@ -1903,9 +1903,9 @@ export function FileEditor({ fileId }: { fileId: string }) {
       const grantResult = await listPermissionGrants("file", fileId);
       setGrants(grantResult.grants);
       setInheritedGrants(grantResult.inheritedGrants);
-      setMessage("文件权限已更新");
+      setMessage("文档权限已更新");
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "更新文件权限失败");
+      setError(caught instanceof Error ? caught.message : "更新文档权限失败");
     }
   }
 
@@ -1927,9 +1927,9 @@ export function FileEditor({ fileId }: { fileId: string }) {
               setTitleInput(event.target.value);
               setSaveState("dirty");
             }}
-            aria-label="文件名"
+            aria-label="文档标题"
           />
-          <div className="editor-meta-strip" aria-label="文件信息">
+          <div className="editor-meta-strip" aria-label="文档信息">
             <span>
               <strong>保存</strong>
               {saveState === "saving"
@@ -1974,8 +1974,8 @@ export function FileEditor({ fileId }: { fileId: string }) {
                   variant="ghost"
                   size="icon"
                   className="row-more-button"
-                  title="更多文件操作"
-                  aria-label="更多文件操作"
+                  title="更多文档操作"
+                  aria-label="更多文档操作"
                 />
               }
             >
@@ -1997,7 +1997,7 @@ export function FileEditor({ fileId }: { fileId: string }) {
                 onClick={() => void onDeleteFile()}
               >
                 <Trash2 aria-hidden="true" />
-                删除文件
+                删除文档
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -2122,7 +2122,7 @@ export function FileEditor({ fileId }: { fileId: string }) {
               </Fragment>
             ))}
             {blocks.length === 0 ? (
-              <div className="empty-state">这个文件还没有内容块。</div>
+              <div className="empty-state">这个文档还没有内容块。</div>
             ) : null}
             <AddBlockForm
               className="doc-add-block"
@@ -2138,7 +2138,7 @@ export function FileEditor({ fileId }: { fileId: string }) {
             <div className="modal-head">
               <div>
                 <DialogTitle>插入插图</DialogTitle>
-                <p className="muted">上传图片或附件，或从网盘选择已有文件。</p>
+                <p className="muted">上传图片或附件，或选择已有的文档附件。</p>
               </div>
               <Button
                 variant="ghost"
@@ -2171,7 +2171,7 @@ export function FileEditor({ fileId }: { fileId: string }) {
 
               <div className="tool-modal-section">
                 <div className="panel-title-row">
-                  <h3>网盘文件</h3>
+                  <h3>文档附件</h3>
                   <Badge variant="outline" className="badge">
                     {libraryAssets.length} 个文件
                   </Badge>
@@ -2179,7 +2179,7 @@ export function FileEditor({ fileId }: { fileId: string }) {
                 <Input
                   className="input"
                   onChange={(event) => setAssetQuery(event.target.value)}
-                  placeholder="搜索网盘"
+                  placeholder="搜索附件"
                   value={assetQuery}
                 />
                 <div className="library-picker modal-library-picker">
@@ -2203,7 +2203,7 @@ export function FileEditor({ fileId }: { fileId: string }) {
                     </div>
                   ))}
                   {libraryAssets.length === 0 ? (
-                    <p className="muted">网盘还没有文件。</p>
+                    <p className="muted">暂无文档附件。</p>
                   ) : null}
                   {libraryAssets.length > 0 &&
                   filteredLibraryAssets.length === 0 ? (
@@ -2238,8 +2238,8 @@ export function FileEditor({ fileId }: { fileId: string }) {
           <section className="modal-panel permission-modal">
             <div className="modal-head">
               <div>
-                <DialogTitle>文件权限</DialogTitle>
-                <p className="muted">{file?.title ?? "当前文件"}</p>
+                <DialogTitle>文档权限</DialogTitle>
+                <p className="muted">{file?.title ?? "当前文档"}</p>
               </div>
               <Button
                 variant="ghost"
@@ -2262,13 +2262,13 @@ export function FileEditor({ fileId }: { fileId: string }) {
                 <span>
                   {grants.length > 0
                     ? `当前文档为 ${grants.length} 位成员单独设置；其他成员继续从所在文件夹继承。`
-                    : "当前文件没有单独设置，权限会随所在文件夹自动变化。"}
+                    : "当前文档没有单独设置，权限会随所在文件夹自动变化。"}
                 </span>
               </div>
               <div className="panel-title-row">
                 <h2>
                   <Users aria-hidden="true" className="heading-icon" />
-                  当前文件的例外
+                  当前文档的例外
                 </h2>
                 <Badge variant="outline" className="badge">
                   {grants.length} 项
@@ -2311,7 +2311,7 @@ export function FileEditor({ fileId }: { fileId: string }) {
                   </div>
                 </form>
               ) : (
-                <p className="muted">你没有调整这个文件权限的权限。</p>
+                <p className="muted">你没有调整这个文档权限的权限。</p>
               )}
               <div className="grant-list">
                 {grants.map((grant) => (

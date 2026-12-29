@@ -1,5 +1,6 @@
 "use client";
 
+import { DraftOwner } from "@/lib/use-local-draft";
 import Link from "next/link";
 import { LessonArt } from "../LessonArt";
 import { useClassroomSpace } from "../ClassroomSpace";
@@ -7,6 +8,7 @@ import { IdentityName } from "@/components/IdentityName";
 import { useRouter } from "next/navigation";
 import {
   ChangeEvent,
+  useContext,
   FormEvent,
   useEffect,
   useMemo,
@@ -70,7 +72,11 @@ import {
   teachingEdit,
   teachingPresent,
 } from "@/lib/routes";
-import { formatDateTime, formatRelativeTime } from "@/lib/labels";
+import {
+  formatDateTime,
+  formatRelativeTime,
+  submissionStatusLabel,
+} from "@/lib/labels";
 import { UserProfileLink } from "@/components/UserProfileLink";
 import { SkeletonRows } from "@/components/system/ProgressiveLoading";
 import { UploadTaskToast } from "@/components/upload/UploadTaskToast";
@@ -150,6 +156,29 @@ export function ClassroomDetailClient({
   const [savingAnnouncement, setSavingAnnouncement] = useState(false);
   const [savingClassroom, setSavingClassroom] = useState(false);
   const [deletingClassroom, setDeletingClassroom] = useState(false);
+  const retryFiles = useRef(new Map<string, File>());
+  const owner = useContext(DraftOwner);
+  const deckKey = owner
+    ? "liveboard:deck-choice:" + JSON.stringify([owner, classroomId])
+    : null;
+  const [preferred, setPreferred] = useState<string | null>(null);
+  useEffect(() => {
+    if (deckKey)
+      try {
+        setPreferred(localStorage.getItem(deckKey));
+      } catch {
+        /* keep default */
+      }
+  }, [deckKey]);
+  function rememberDeck(id: string) {
+    setPreferred(id);
+    if (deckKey)
+      try {
+        localStorage.setItem(deckKey, id);
+      } catch {
+        /* current page only */
+      }
+  }
   const [uploading, setUploading] = useState(false);
   const {
     tasks: uploadTasks,
@@ -295,7 +324,11 @@ export function ClassroomDetailClient({
   async function onUpload(event: ChangeEvent<HTMLInputElement>) {
     const selectedFiles = Array.from(event.target.files ?? []);
     event.target.value = "";
-    if (selectedFiles.length === 0) return;
+    await uploadBatch(selectedFiles);
+  }
+
+  async function uploadBatch(selectedFiles: File[]) {
+    if (!selectedFiles.length || uploading) return;
     const jobs = prepareUploadJobs(
       selectedFiles,
       files.map((file) => file.filename),
@@ -307,6 +340,9 @@ export function ClassroomDetailClient({
       const outcomes = await uploadFiles(jobs, (job, options) =>
         uploadClassroomFileDirect(classroomId, job.file, options),
       );
+      const failures = outcomes.filter((o) => o.error && !o.cancelled);
+      for (const item of failures)
+        retryFiles.current.set(item.taskId, item.job.file);
       const uploadedFiles = outcomes.flatMap((outcome) =>
         outcome.result ? [outcome.result.file] : [],
       );
@@ -325,12 +361,21 @@ export function ClassroomDetailClient({
               }
             : current,
         );
-        setMessage(
-          uploadedFiles.length === 1
-            ? "课堂文件已上传"
-            : `${uploadedFiles.length} 个课堂文件已上传`,
-        );
+        if (!failures.length)
+          setMessage(
+            uploadedFiles.length === 1
+              ? "课堂文件已上传"
+              : uploadedFiles.length + " 个课堂文件已上传",
+          );
       }
+      if (failures.length)
+        setError(
+          "上传成功 " +
+            uploadedFiles.length +
+            " 个，失败 " +
+            failures.length +
+            " 个",
+        );
     } finally {
       setUploading(false);
     }
@@ -594,7 +639,7 @@ export function ClassroomDetailClient({
     (n, exercise) => n + (exercise.canManage ? exercise.pendingReviewCount : 0),
     0,
   );
-  const firstDeck = decks[0];
+  const firstDeck = decks.find((d) => d.id === preferred) ?? decks[0];
   const members = classroom.members?.filter(({ user }) =>
     (user.displayName + " " + user.username)
       .toLowerCase()
@@ -646,14 +691,21 @@ export function ClassroomDetailClient({
                   >
                     <ChevronDown />
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="lesson-options">
+                  <DropdownMenuContent
+                    align="center"
+                    className="lesson-options"
+                  >
                     {decks.map((deck) => (
                       <DropdownMenuItem
                         key={deck.id}
+                        onClick={() => rememberDeck(deck.id)}
                         render={<Link href={teachingPresent(deck.id)} />}
                       >
                         <Presentation />
-                        {deck.title}
+                        <span>
+                          {deck.id === firstDeck.id ? "✓ " : ""}
+                          {deck.title}
+                        </span>
                       </DropdownMenuItem>
                     ))}
                   </DropdownMenuContent>
@@ -682,6 +734,11 @@ export function ClassroomDetailClient({
             </Button>
           )}
         </div>
+        {firstDeck && decks.length > 1 && (
+          <div className="lesson-current-title">
+            当前课件　{firstDeck.title}
+          </div>
+        )}
       </header>
       <FeedbackNotice notice={errorNotice} tone="error" />
       <FeedbackNotice notice={messageNotice} tone="success" />
@@ -1054,14 +1111,21 @@ export function ClassroomDetailClient({
                           {exercise.title}
                         </Link>
                         <small>
-                          {exercise.questionCount} 题 ·{" "}
-                          {exercise.canManage && (
+                          {exercise.canManage ? (
                             <>
+                              {exercise.questionCount} 题 ·{" "}
                               {exercise.submissionCount} 份提交 ·{" "}
                               {exercise.pendingReviewCount} 份待批改 ·{" "}
+                              {formatRelativeTime(exercise.updatedAt)}
+                            </>
+                          ) : (
+                            <>
+                              {studentProgress(exercise)} ·{" "}
+                              {exercise.questionCount} 题
                             </>
                           )}
-                          {formatRelativeTime(exercise.updatedAt)}
+                          {exercise.dueAt &&
+                            " · 截止 " + formatDateTime(exercise.dueAt)}
                         </small>
                       </span>
                       {exercise.canManage ? (
@@ -1071,7 +1135,7 @@ export function ClassroomDetailClient({
                             size="sm"
                             render={<Link href={exerciseEdit(exercise.id)} />}
                           >
-                            编辑
+                            {exercise.submissionCount > 0 ? "查看题目" : "编辑"}
                           </ButtonLink>
                           <ButtonLink
                             variant="ghost"
@@ -1612,7 +1676,21 @@ export function ClassroomDetailClient({
       ) : null}
       <UploadTaskToast
         onCancel={cancelUpload}
-        onDismiss={dismissUpload}
+        onDismiss={(id) => {
+          retryFiles.current.delete(id);
+          dismissUpload(id);
+        }}
+        onRetry={
+          uploading
+            ? undefined
+            : (id) => {
+                const file = retryFiles.current.get(id);
+                if (!file) return;
+                retryFiles.current.delete(id);
+                dismissUpload(id);
+                void uploadBatch([file]);
+              }
+        }
         tasks={uploadTasks}
       />
       <AssetPreviewDialog
@@ -1623,6 +1701,20 @@ export function ClassroomDetailClient({
   );
 }
 
+function studentProgress(item: ExerciseSetSummary) {
+  const ended = !!item.dueAt && Date.parse(item.dueAt) < Date.now();
+  const upcoming = !!item.openAt && Date.parse(item.openAt) > Date.now();
+  if (item.latestSubmissionStatus === "not_started")
+    return ended ? "已截止，未交" : upcoming ? "未开放" : "待提交";
+  const status =
+    item.latestScore == null
+      ? submissionStatusLabel(item.latestSubmissionStatus)
+      : "已批改 " + item.latestScore + "/" + item.maxScore;
+  return (
+    status +
+    (item.allowMultipleSubmissions && !ended && !upcoming ? " · 可重做" : "")
+  );
+}
 function ClassroomEmpty({ title, detail }: { title: string; detail: string }) {
   return (
     <div className="empty-panel classroom-empty">

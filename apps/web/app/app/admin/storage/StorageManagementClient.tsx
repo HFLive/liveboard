@@ -221,7 +221,9 @@ export function StorageManagementClient() {
     }
     await run(`user-${item.user.id}`, async () => {
       await updateUserStorageQuota(item.user.id, bytes);
-      setMessage("容量上限已更新");
+      setMessage(
+        `${item.user.displayName} 的容量上限已更新为 ${formatStorageSize(bytes)}`,
+      );
     });
   }
 
@@ -243,21 +245,23 @@ export function StorageManagementClient() {
     }
     await run(`classroom-${item.id}`, async () => {
       await updateClassroom(item.id, { storageQuotaBytes: bytes });
-      setMessage("课堂容量上限已更新");
+      setMessage(
+        `课堂“${item.name}”的容量上限已更新为 ${formatStorageSize(bytes)}`,
+      );
     });
   }
 
   async function onResetUserQuota(item: UserStorageSummary) {
     await run(`user-${item.user.id}`, async () => {
       await updateUserStorageQuota(item.user.id, null);
-      setMessage("已恢复为默认容量");
+      setMessage(`${item.user.displayName} 已恢复为默认容量`);
     });
   }
 
   async function onResetClassroomQuota(item: ClassroomSummary) {
     await run(`classroom-${item.id}`, async () => {
       await updateClassroom(item.id, { storageQuotaBytes: null });
-      setMessage("课堂容量已恢复为默认值");
+      setMessage(`课堂“${item.name}”已恢复为默认容量`);
     });
   }
 

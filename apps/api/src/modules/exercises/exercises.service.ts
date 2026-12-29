@@ -8,6 +8,7 @@ import {
 } from "@nestjs/common";
 import { gradeQuestion, isSuperAdmin, isSystemAdmin } from "@liveboard/shared";
 import type { QuestionType } from "@liveboard/shared";
+import { createHash } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { requireResourceName } from "../../common/resource-name";
 import { PrismaService } from "../prisma/prisma.service";
@@ -107,6 +108,7 @@ export class ExercisesService {
           })),
         },
         questionCount: exerciseSet._count.questions,
+        allowMultipleSubmissions: exerciseSet.allowMultipleSubmissions,
         canManage: exerciseSet.classroom.members[0]?.role === "teacher",
         submissionCount: exerciseSet._count.submissions,
         pendingReviewCount: pendingByExerciseSet.get(exerciseSet.id) ?? 0,
@@ -290,12 +292,16 @@ export class ExercisesService {
       include: {
         classroom: {
           include: {
-            members: { select: { userId: true, role: true } },
+            members: {
+              where: { userId: user.id },
+              select: { userId: true, role: true },
+            },
           },
         },
         questions: {
           orderBy: { sortOrder: "asc" },
         },
+        _count: { select: { submissions: true } },
         submissions: {
           where: { userId: user.id },
           select: { id: true },
@@ -308,26 +314,28 @@ export class ExercisesService {
       throw new NotFoundException("Exercise set not found");
     }
 
-    if (
-      !isSystemAdmin(user.systemRole) &&
-      exerciseSet.classroom.members.length === 0
-    ) {
-      throw new ForbiddenException("No permission to view exercise set");
-    }
+    const role = exerciseSet.classroom.members.find(
+      (m) => m.userId === user.id,
+    )?.role;
+    if (!isSystemAdmin(user.systemRole) && !role)
+      throw new ForbiddenException("你没有权限访问这个练习");
 
     const canSeeAnswers =
-      exerciseSet.classroom.members[0]?.role === "teacher" ||
+      role === "teacher" ||
       isSystemAdmin(user.systemRole) ||
       (exerciseSet.showAnswerAfterSubmit && exerciseSet.submissions.length > 0);
     const {
       submissions: _submissions,
+      _count,
       classroom,
       ...exerciseSetWithoutSubmissions
     } = exerciseSet;
     const detail = {
       ...exerciseSetWithoutSubmissions,
       classroomName: classroom.name,
-      canManage: classroom.members[0]?.role === "teacher",
+      canManage: role === "teacher",
+      canSubmit: role === "student",
+      locked: role === "teacher" && _count.submissions > 0,
     };
 
     if (!canSeeAnswers) {
@@ -376,6 +384,23 @@ export class ExercisesService {
       throw new ForbiddenException("No permission to submit exercise");
     }
 
+    // Scope a retry to the same student and exercise. The primary key also
+    // serializes duplicate requests arriving on separate server instances.
+    const submissionId = input.requestId
+      ? "attempt_" +
+        createHash("sha256")
+          .update(JSON.stringify([user.id, exerciseSetId, input.requestId]))
+          .digest("hex")
+      : undefined;
+    const previousAttempt = () =>
+      this.prisma.submission.findUnique({
+        where: { id: submissionId, userId: user.id, exerciseSetId },
+        include: { answers: true },
+      });
+    if (submissionId) {
+      const existing = await previousAttempt();
+      if (existing) return existing;
+    }
     const now = new Date();
 
     if (exerciseSet.openAt && exerciseSet.openAt > now) {
@@ -390,7 +415,7 @@ export class ExercisesService {
       !exerciseSet.allowMultipleSubmissions &&
       exerciseSet.submissions.length > 0
     ) {
-      throw new ForbiddenException("Multiple submissions are not allowed");
+      throw new ForbiddenException("本练习只允许提交一次");
     }
 
     const answerMap = new Map(
@@ -457,18 +482,24 @@ export class ExercisesService {
       try {
         return await this.prisma.$transaction(
           async (tx) => {
+            if (submissionId) {
+              const existing = await tx.submission.findUnique({
+                where: { id: submissionId, userId: user.id, exerciseSetId },
+                include: { answers: true },
+              });
+              if (existing) return existing;
+            }
             if (!exerciseSet.allowMultipleSubmissions) {
               const existing = await tx.submission.count({
                 where: { exerciseSetId, userId: user.id },
               });
               if (existing > 0) {
-                throw new ForbiddenException(
-                  "Multiple submissions are not allowed",
-                );
+                throw new ForbiddenException("本练习只允许提交一次");
               }
             }
             const submission = await tx.submission.create({
               data: {
+                id: submissionId,
                 exerciseSetId,
                 userId: user.id,
                 status: needsManualReview
@@ -507,6 +538,14 @@ export class ExercisesService {
           { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
         );
       } catch (caught) {
+        if (
+          submissionId &&
+          caught instanceof Prisma.PrismaClientKnownRequestError &&
+          caught.code === "P2002"
+        ) {
+          const previous = await previousAttempt();
+          if (previous) return previous;
+        }
         if (
           attempt < 2 &&
           caught instanceof Prisma.PrismaClientKnownRequestError &&

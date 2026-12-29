@@ -12,7 +12,7 @@ import {
   isSystemAdmin,
   type ClassroomMemberRole,
 } from "@liveboard/shared";
-import type { PendingUpload, Prisma } from "@prisma/client";
+import { type PendingUpload, Prisma } from "@prisma/client";
 import { randomUUID } from "node:crypto";
 import type { Readable } from "node:stream";
 import { PrismaService } from "../prisma/prisma.service";
@@ -1053,47 +1053,63 @@ export class ClassroomsService {
     data: Prisma.ClassroomFileUncheckedCreateInput,
     pendingUploadId?: string,
   ) {
-    return this.prisma.$transaction(
-      async (transaction) => {
-        const [workspace, usage] = await Promise.all([
-          transaction.workspace.findUnique({
-            where: { id: classroom.workspaceId },
-            select: { classroomStorageQuotaBytes: true },
-          }),
-          transaction.classroomFile.aggregate({
-            where: { classroomId: classroom.id },
-            _sum: { sizeBytes: true },
-          }),
-        ]);
-        const duplicate = await transaction.classroomFile.findFirst({
-          where: {
-            classroomId: classroom.id,
-            filename: data.filename,
+    // Recheck both quota and name on every serialization retry.
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await this.prisma.$transaction(
+          async (transaction) => {
+            const [workspace, usage] = await Promise.all([
+              transaction.workspace.findUnique({
+                where: { id: classroom.workspaceId },
+                select: { classroomStorageQuotaBytes: true },
+              }),
+              transaction.classroomFile.aggregate({
+                where: { classroomId: classroom.id },
+                _sum: { sizeBytes: true },
+              }),
+            ]);
+            const duplicate = await transaction.classroomFile.findFirst({
+              where: {
+                classroomId: classroom.id,
+                filename: data.filename,
+              },
+              select: { id: true },
+            });
+            if (duplicate) {
+              throw new ConflictException("当前课堂中已存在同名文件");
+            }
+            const quotaBytes =
+              classroom.storageQuotaBytes ??
+              workspace?.classroomStorageQuotaBytes ??
+              DEFAULT_CLASSROOM_STORAGE_QUOTA_BYTES;
+            if ((usage._sum.sizeBytes ?? 0) + incomingBytes > quotaBytes) {
+              throw new BadRequestException(
+                `课堂文件容量不足，当前上限为 ${formatStorageSize(quotaBytes)}`,
+              );
+            }
+            const record = await transaction.classroomFile.create({ data });
+            if (pendingUploadId) {
+              await transaction.pendingUpload.delete({
+                where: { id: pendingUploadId },
+              });
+            }
+            return record;
           },
-          select: { id: true },
-        });
-        if (duplicate) {
-          throw new ConflictException("当前课堂中已存在同名文件");
-        }
-        const quotaBytes =
-          classroom.storageQuotaBytes ??
-          workspace?.classroomStorageQuotaBytes ??
-          DEFAULT_CLASSROOM_STORAGE_QUOTA_BYTES;
-        if ((usage._sum.sizeBytes ?? 0) + incomingBytes > quotaBytes) {
-          throw new BadRequestException(
-            `课堂文件容量不足，当前上限为 ${formatStorageSize(quotaBytes)}`,
-          );
-        }
-        const record = await transaction.classroomFile.create({ data });
-        if (pendingUploadId) {
-          await transaction.pendingUpload.delete({
-            where: { id: pendingUploadId },
-          });
-        }
-        return record;
-      },
-      { isolationLevel: "Serializable" },
-    );
+          { isolationLevel: "Serializable" },
+        );
+      } catch (error) {
+        if (
+          !(error instanceof Prisma.PrismaClientKnownRequestError) ||
+          error.code !== "P2034"
+        )
+          throw error;
+        if (attempt >= 3)
+          throw new ConflictException("其他文件正在写入，请重试此文件");
+        await new Promise((resolve) =>
+          setTimeout(resolve, 15 * 2 ** attempt + Math.random() * 20),
+        );
+      }
+    }
   }
 
   private toUserSummary(user: {

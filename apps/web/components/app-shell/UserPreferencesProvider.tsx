@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { DraftOwner } from "@/lib/use-local-draft";
 import { getMe } from "@/lib/api";
 
 interface UserPreferences {
@@ -24,6 +25,7 @@ const UserPreferencesContext = createContext<UserPreferences>({
  * 未登录 / 加载失败时保持默认值（新标签页）。
  */
 export function UserPreferencesProvider({ children }: { children: ReactNode }) {
+  const [owner, setOwner] = useState<string | null>(null);
   const [openContentInCurrentTab, setOpenContentInCurrentTab] = useState(false);
 
   useEffect(() => {
@@ -33,6 +35,7 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
       getMe()
         .then((result) => {
           if (active) {
+            setOwner(result.user.id);
             setOpenContentInCurrentTab(result.user.openContentInCurrentTab);
           }
         })
@@ -52,7 +55,7 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
 
   return (
     <UserPreferencesContext.Provider value={{ openContentInCurrentTab }}>
-      {children}
+      <DraftOwner.Provider value={owner}>{children}</DraftOwner.Provider>
     </UserPreferencesContext.Provider>
   );
 }

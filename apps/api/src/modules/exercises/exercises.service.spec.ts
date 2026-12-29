@@ -122,6 +122,65 @@ describe("ExercisesService", () => {
     expect(result.questions[0]).not.toHaveProperty("answerJson");
   });
 
+  it("uses the current member's role for answers, submission and editing", async () => {
+    prisma.exerciseSet.findUnique.mockResolvedValue({
+      classroom: {
+        members: [
+          { userId: "teacher", role: "teacher" },
+          { userId: "student", role: "student" },
+        ],
+      },
+      _count: { submissions: 1 },
+      questions: [{ id: "q", answerJson: "B" }],
+      submissions: [],
+      showAnswerAfterSubmit: true,
+    });
+    const learner = await service.getExerciseSet("student", "quiz");
+    expect(learner).toMatchObject({
+      canManage: false,
+      canSubmit: true,
+      questions: [{ id: "q" }],
+    });
+    expect(learner.questions[0]).not.toHaveProperty("answerJson");
+    await expect(
+      service.getExerciseSet("teacher", "quiz"),
+    ).resolves.toMatchObject({
+      canManage: true,
+      canSubmit: false,
+      locked: true,
+    });
+    await expect(service.getExerciseSet("outsider", "quiz")).rejects.toThrow(
+      "没有权限",
+    );
+  });
+  it("returns the original receipt even when a retry arrives after the due date", async () => {
+    prisma.exerciseSet.findUnique.mockResolvedValue({
+      classroom: { members: [{ userId: "student", role: "student" }] },
+      submissions: [{ id: "original" }],
+      allowMultipleSubmissions: false,
+      dueAt: new Date(0),
+    });
+    const receipt = { id: "original", answers: [] };
+    prisma.submission.findUnique.mockResolvedValue(receipt);
+    await expect(
+      service.submitExercise("student", "quiz", {
+        requestId: "a".repeat(32),
+        answers: [],
+      }),
+    ).resolves.toEqual(receipt);
+    expect(prisma.submission.findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          id: expect.stringMatching(/^attempt_/),
+          userId: "student",
+          exerciseSetId: "quiz",
+        },
+      }),
+    );
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(notifications.create).not.toHaveBeenCalled();
+  });
+
   it("rejects duplicate choice options before creating a quiz", async () => {
     await expect(
       service.createExerciseSet("lecturer-1", {

@@ -10,5 +10,5 @@ export default async function EditExercisePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <NewExerciseClient exerciseId={id} />;
+  return <NewExerciseClient key={id} exerciseId={id} />;
 }

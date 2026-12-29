@@ -19,6 +19,7 @@ export function WorkspaceSearch({ toolbar = false }: { toolbar?: boolean }) {
   const [failed, setFailed] = useState(false);
   const sameTab = useContentOpenMode();
   function start() {
+    window.dispatchEvent(new Event("liveboard:open-search"));
     setQuery("");
     setCourses(null);
     setDocs(null);
@@ -48,6 +49,8 @@ export function WorkspaceSearch({ toolbar = false }: { toolbar?: boolean }) {
   useEffect(() => {
     if (!open) return;
     let active = true;
+    const close = () => setOpen(false);
+    window.addEventListener("popstate", close);
     listClassrooms()
       .then((r) => {
         if (active) setCourses(r.classrooms);
@@ -69,6 +72,7 @@ export function WorkspaceSearch({ toolbar = false }: { toolbar?: boolean }) {
         }
       });
     return () => {
+      window.removeEventListener("popstate", close);
       active = false;
     };
   }, [open]);

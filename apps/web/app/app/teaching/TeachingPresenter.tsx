@@ -20,6 +20,7 @@ import {
   getExerciseSet,
   getTeachingDeck,
   submitExerciseSet,
+  newAttemptId,
   TeachingDeckDetail,
   TeachingDeckItem,
 } from "@/lib/api";
@@ -481,6 +482,7 @@ function EmbeddedExercise({ exerciseSetId }: { exerciseSetId: string }) {
   const [answers, setAnswers] = useState<Record<string, AnswerValue>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const attempt = useRef<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -503,6 +505,7 @@ function EmbeddedExercise({ exerciseSetId }: { exerciseSetId: string }) {
           questionId: question.id,
           answerJson: normalizeAnswer(question, answers[question.id]),
         })),
+        (attempt.current ??= newAttemptId()),
       );
       setMessage(
         result.submission.score === null
@@ -539,9 +542,15 @@ function EmbeddedExercise({ exerciseSetId }: { exerciseSetId: string }) {
             <QuestionField
               question={question}
               value={answers[question.id]}
-              onChange={(value) =>
-                setAnswers((current) => ({ ...current, [question.id]: value }))
-              }
+              onChange={(value) => {
+                if (!submitting && !message) {
+                  attempt.current = null;
+                  setAnswers((current) => ({
+                    ...current,
+                    [question.id]: value,
+                  }));
+                }
+              }}
             />
           </div>
         ))}
@@ -551,14 +560,16 @@ function EmbeddedExercise({ exerciseSetId }: { exerciseSetId: string }) {
           {error ? <p className="error-text">{error}</p> : null}
           {message ? <p className="success-text">{message}</p> : null}
         </div>
-        <Button
-          className="button"
-          disabled={!exercise || submitting || Boolean(message)}
-          onClick={() => void submit()}
-          type="button"
-        >
-          {submitting ? "提交中" : message ? "已提交" : "提交练习"}
-        </Button>
+        {exercise?.canSubmit && (
+          <Button
+            className="button"
+            disabled={!exercise || submitting || Boolean(message)}
+            onClick={() => void submit()}
+            type="button"
+          >
+            {submitting ? "提交中" : message ? "已提交" : "提交练习"}
+          </Button>
+        )}
       </div>
     </div>
   );
@@ -628,12 +639,14 @@ function QuestionField({
   return question.type === "short_answer" ? (
     <AutoTextarea
       onChange={(event) => onChange(event.target.value)}
+      aria-label={promptText(question)}
       placeholder="输入回答"
       value={typeof value === "string" ? value : ""}
     />
   ) : (
     <input
       onChange={(event) => onChange(event.target.value)}
+      aria-label={promptText(question)}
       placeholder="输入答案"
       value={typeof value === "string" ? value : ""}
     />

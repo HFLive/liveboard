@@ -1,4 +1,5 @@
 "use client";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import {
@@ -185,15 +186,7 @@ export function ProfileClient() {
       bio.trim() !== (user.bio ?? "")),
   );
 
-  useEffect(() => {
-    const protectUnsavedChanges = (event: BeforeUnloadEvent) => {
-      if (!profileDirty) return;
-      event.preventDefault();
-    };
-    window.addEventListener("beforeunload", protectUnsavedChanges);
-    return () =>
-      window.removeEventListener("beforeunload", protectUnsavedChanges);
-  }, [profileDirty]);
+  useUnsavedChanges(profileDirty, "个人资料尚未保存。确定放弃修改并离开吗？");
 
   async function onSaveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -481,6 +474,7 @@ export function ProfileClient() {
                   accept="image/png,image/jpeg,image/webp"
                   className="sr-only"
                   onChange={(event) => selectCropFile(event, "banner")}
+                  aria-label="选择主页背景图片"
                   ref={bannerInputRef}
                   type="file"
                 />
@@ -522,6 +516,7 @@ export function ProfileClient() {
                   accept="image/png,image/jpeg,image/webp"
                   className="sr-only"
                   onChange={(event) => selectCropFile(event, "avatar")}
+                  aria-label="选择头像图片"
                   ref={avatarInputRef}
                   type="file"
                 />

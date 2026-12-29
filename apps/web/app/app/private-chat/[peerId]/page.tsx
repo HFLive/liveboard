@@ -1,5 +1,6 @@
 import { PrivateChatClient } from "../PrivateChatClient";
 
+export const metadata = { title: "私聊" };
 export default async function PrivateConversationPage({
   params,
 }: {

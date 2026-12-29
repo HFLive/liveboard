@@ -141,7 +141,7 @@ export function LibraryClient() {
   useEffect(() => {
     load()
       .catch((caught) => {
-        setError(caught instanceof Error ? caught.message : "加载网盘失败");
+        setError(caught instanceof Error ? caught.message : "加载文档附件失败");
       })
       .finally(() => setLoadingAssets(false));
   }, []);
@@ -803,7 +803,7 @@ export function LibraryClient() {
 function LibraryEmpty({ assetsCount }: { assetsCount: number }) {
   return (
     <div className="empty-panel asset-empty">
-      <strong>{assetsCount === 0 ? "网盘为空" : "没有匹配的文件"}</strong>
+      <strong>{assetsCount === 0 ? "暂无文档附件" : "没有匹配的文件"}</strong>
       <span>
         {assetsCount === 0
           ? "上传过的图片和附件会自动收录在这里。"

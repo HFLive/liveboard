@@ -1,11 +1,9 @@
+import { appReturnTo } from "./lib/routes";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 const HTTPS_SESSION_COOKIE = "liveboard_session";
 const HTTP_SESSION_COOKIE = "liveboard_session_http";
-
-// 与 lib/routes.ts 的 APP_ROUTES.classrooms 保持一致。
-const APP_CLASSROOMS_URL = "/app/classrooms";
 
 /**
  * 会话 Cookie 名由 API 端 SESSION_COOKIE_SECURE 决定，与中间件能观测到的
@@ -37,12 +35,21 @@ export function middleware(request: NextRequest) {
     (pathname === "/login" || pathname === "/") &&
     !bouncedFromApp
   ) {
-    return NextResponse.redirect(new URL(APP_CLASSROOMS_URL, request.url));
+    return NextResponse.redirect(
+      new URL(
+        appReturnTo(request.nextUrl.searchParams.get("returnTo")),
+        request.url,
+      ),
+    );
   }
 
   // 未登录访问应用区：引导到登录页。
   if (pathname.startsWith("/app") && !hasSession) {
     const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set(
+      "returnTo",
+      appReturnTo(pathname + request.nextUrl.search),
+    );
     return NextResponse.redirect(loginUrl);
   }
 

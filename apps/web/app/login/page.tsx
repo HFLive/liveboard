@@ -1,3 +1,4 @@
+import { appReturnTo } from "@/lib/routes";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { LoginForm } from "./LoginForm";
@@ -10,9 +11,9 @@ export const metadata: Metadata = { title: "登录" };
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ reason?: string }>;
+  searchParams: Promise<{ reason?: string; returnTo?: string }>;
 }) {
-  const { reason } = await searchParams;
+  const { reason, returnTo } = await searchParams;
   return (
     <main className="login-wrap">
       <aside className="login-aside">
@@ -45,7 +46,7 @@ export default async function LoginPage({
           <div className="login-card-head">
             <h1>登录</h1>
           </div>
-          <LoginForm reason={reason} />
+          <LoginForm reason={reason} returnTo={appReturnTo(returnTo)} />
           <p className="login-support">账号问题请联系管理员。</p>
         </div>
       </section>

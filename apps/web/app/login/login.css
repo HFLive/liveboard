@@ -352,6 +352,13 @@
   background-position: 83% bottom;
   mask-image: linear-gradient(transparent, black 54%);
 }
+.login-aside .login-aside-foot {
+  margin: -10px -44px -30px;
+  padding: 10px 44px 30px;
+  background: color-mix(in srgb, var(--hero-ink) 70%, transparent);
+  box-shadow: 0 -12px 24px 0
+    color-mix(in srgb, var(--hero-ink) 24%, transparent);
+}
 .login-aside .login-aside-foot,
 .login-aside .login-aside-foot a {
   color: var(--surface);
